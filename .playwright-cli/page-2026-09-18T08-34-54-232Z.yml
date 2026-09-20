@@ -1,0 +1,124 @@
+- generic [ref=f33e5]:
+  - banner [ref=f33e6]:
+    - generic [ref=f33e7]:
+      - link [ref=f33e8] [cursor=pointer]:
+        - /url: /
+        - img "PHIBOSS" [ref=f33e10]
+      - button "Toggle navigation" [ref=f33e12] [cursor=pointer]
+    - generic [ref=f33e13]:
+      - button "Log In" [ref=f33e14] [cursor=pointer]
+      - button "Sign Up" [ref=f33e15] [cursor=pointer]
+  - complementary "Primary navigation" [ref=f33e16]:
+    - navigation [ref=f33e17]:
+      - link "Casino" [ref=f33e18] [cursor=pointer]:
+        - /url: /
+      - link "Shop" [ref=f33e21] [cursor=pointer]:
+        - /url: /recharge
+      - link "Game" [ref=f33e24] [cursor=pointer]:
+        - /url: /games
+      - link "Bronze" [ref=f33e27] [cursor=pointer]:
+        - /url: /vip
+      - link "Redeem" [ref=f33e30] [cursor=pointer]:
+        - /url: /redeem
+      - link "Promos" [ref=f33e33] [cursor=pointer]:
+        - /url: /promotions
+      - button "Install" [ref=f33e36] [cursor=pointer]
+  - main [ref=f33e39]:
+    - generic [ref=f33e41]:
+      - generic [ref=f33e43]:
+        - heading "Redeem Cash Prizes" [level=1] [ref=f33e44]
+        - paragraph [ref=f33e45]: Loading redemption requirements…
+      - heading "Redeem" [level=2] [ref=f33e46]
+      - region "Redeem SC to USD" [ref=f33e47]:
+        - generic [ref=f33e49]:
+          - heading "Redeem SC to USD" [level=3] [ref=f33e50]
+          - paragraph [ref=f33e51]: You do not have any redeemable SC available right now
+        - generic [ref=f33e52]:
+          - paragraph [ref=f33e53]: Redeem sweepstakes coins directly to your bank account or as a gift card
+          - generic [ref=f33e54]:
+            - generic [ref=f33e55]: Total Sweepstakes coins
+            - strong [ref=f33e56]:
+              - img "SC" [ref=f33e57]
+              - text: "0"
+          - generic [ref=f33e58]:
+            - generic [ref=f33e59]: Available to redeem
+            - strong [ref=f33e60]:
+              - img "SC" [ref=f33e61]
+              - text: "0"
+          - generic [ref=f33e62]:
+            - generic [ref=f33e63]: Amount
+            - textbox "Amount to redeem" [disabled] [ref=f33e64]:
+              - /placeholder: Loading…
+            - generic [ref=f33e65]: SC
+          - paragraph [ref=f33e66]: Loading your balance and redemption requirements…
+          - button "Redeem" [disabled] [ref=f33e67]
+      - heading "Redemption history" [level=2] [ref=f33e68]
+      - generic [ref=f33e71]:
+        - generic [ref=f33e72]:
+          - generic [ref=f33e73]: Order
+          - generic [ref=f33e74]: Amount
+          - generic [ref=f33e75]: Status
+          - generic [ref=f33e76]: Date
+        - status [ref=f33e77]: No redemptions yet
+  - contentinfo [ref=f33e79]:
+    - generic [ref=f33e80]:
+      - generic [ref=f33e81]:
+        - generic [ref=f33e82]:
+          - img "PHIBOSS" [ref=f33e84]
+          - paragraph [ref=f33e85]: Join the Boss and discover casino-style games, daily rewards, and fresh promotions.
+        - generic [ref=f33e86]:
+          - heading "Games" [level=4] [ref=f33e87]
+          - list [ref=f33e88]:
+            - listitem [ref=f33e89]:
+              - link "Hot & Win" [ref=f33e90] [cursor=pointer]:
+                - /url: /games/HOT_WIN
+            - listitem [ref=f33e91]:
+              - link "New Game" [ref=f33e92] [cursor=pointer]:
+                - /url: /games/NewGame
+            - listitem [ref=f33e93]:
+              - link "All Games" [ref=f33e94] [cursor=pointer]:
+                - /url: /games
+            - listitem [ref=f33e95]:
+              - link "Slots" [ref=f33e96] [cursor=pointer]:
+                - /url: /games/SLOT
+            - listitem [ref=f33e97]:
+              - link "Mini Game" [ref=f33e98] [cursor=pointer]:
+                - /url: /games/MINIGAME
+        - generic [ref=f33e99]:
+          - heading "Legal" [level=4] [ref=f33e100]
+          - list [ref=f33e101]:
+            - listitem [ref=f33e102]:
+              - link "Terms of Service" [ref=f33e103] [cursor=pointer]:
+                - /url: /terms
+            - listitem [ref=f33e104]:
+              - link "Privacy Policy" [ref=f33e105] [cursor=pointer]:
+                - /url: /privacy
+            - listitem [ref=f33e106]:
+              - link "Responsible Gaming" [ref=f33e107] [cursor=pointer]:
+                - /url: /responsible
+            - listitem [ref=f33e108]:
+              - link "Game Statement" [ref=f33e109] [cursor=pointer]:
+                - /url: /game-statement
+            - listitem [ref=f33e110]:
+              - link "Sweepstakes Rules" [ref=f33e111] [cursor=pointer]:
+                - /url: /sweepstakes-rules
+        - generic [ref=f33e112]:
+          - heading "Account" [level=4] [ref=f33e113]
+          - list [ref=f33e114]:
+            - listitem [ref=f33e115]:
+              - link "Buy Coins" [ref=f33e116] [cursor=pointer]:
+                - /url: /recharge
+            - listitem [ref=f33e117]:
+              - link "Redeem" [ref=f33e118] [cursor=pointer]:
+                - /url: /redeem
+            - listitem [ref=f33e119]:
+              - link "VIP Program" [ref=f33e120] [cursor=pointer]:
+                - /url: /vip
+            - listitem [ref=f33e121]:
+              - link "Promotions" [ref=f33e122] [cursor=pointer]:
+                - /url: /promotions
+      - generic [ref=f33e123]:
+        - paragraph [ref=f33e124]: © 2026 PhiBoss Casino. All rights reserved. Virtual currency only. No real money gambling.
+        - paragraph [ref=f33e125]: 18+ | Play Responsibly
+  - button "Open Daily Fortune GM tool" [ref=f33e126] [cursor=pointer]:
+    - generic [ref=f33e128]: GM

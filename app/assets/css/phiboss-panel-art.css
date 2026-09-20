@@ -1,0 +1,68 @@
+/* BK_2 is the source of both the panel fill and the luminous rim.
+   Nine-slice rendering preserves its corners on tall dialogs and wide banners.
+   Homepage and activity scene artwork retain their existing presentation. */
+:root[data-brand='phiboss'][data-page-surface='inner'] {
+  --pb-panel-art: url('/images/common/panel-purple.webp');
+}
+
+:root[data-brand='phiboss'][data-page-surface='inner'] :is(
+  .cashout-banner, .cashout-panel, .cashout-history,
+  .vip-design__overview, .vip-design__panel,
+  .profile-card, .profile-mobile-card, .profile-mobile-nav-card,
+  .profile-top-panel, .profile-account-panel, .signup-reward,
+  .redeem-history-panel, .purchase-history-panel, .static-page__panel,
+  .search-modal-panel, .payment-method-modal, .payout-method-modal,
+  .payout-modal, .payout-profile-modal, .payout-cancel-modal, .payout-limit-modal,
+  .redeem-history-order-popover, .notification-modal, .mail-modal,
+  .mail-claim-summary__panel, .install-guide-modal, .install-guide-ios,
+  .daily-pwa-modal, .install-reward-claimed__panel, .browser-compatibility__panel,
+  .payment-redirect-lock__panel, .recharge-loading-modal__panel,
+  .logout-confirm-panel, .profile-mobile-logout-confirm__panel, .profile-mobile-picker__sheet,
+  .currency-guide-coachmark, .top-game-launch-guide__card,
+  .mobile-landscape-blocker__panel, .auth-google-lock__panel, .auth-modal-shell
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-style: solid !important;
+  border-image-source: var(--pb-panel-art) !important;
+  border-image-slice: 24 fill !important;
+  border-image-width: 16px !important;
+  border-image-outset: 0 !important;
+  border-image-repeat: stretch !important;
+  box-shadow: none !important;
+}
+
+:root[data-brand='phiboss'][data-page-surface='inner'] :is(
+  .catalog-category--active, .catalog-provider-rail button[aria-pressed='true'],
+  .search-modal-tabs .search-modal-tab--active, .phiboss-auth .auth-tab--active,
+  .games-category-card--active, .games-provider-filter button[aria-pressed='true']
+) {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-image: var(--pb-panel-art) 24 fill / 8px / 0 stretch !important;
+  box-shadow: none !important;
+}
+
+/* Headings share the parent artwork rather than adding another gradient/frame. */
+:root[data-brand='phiboss'][data-page-surface='inner'] :is(
+  .vip-design__panel-heading, .redemption-table__head,
+  .auth-modal-form-panel, .search-modal-header, .mail-modal__header,
+  .profile-card__inner
+) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root[data-brand='phiboss'][data-page-surface='inner'] :is(
+  .cashout-banner, .cashout-panel, .vip-design__overview, .vip-design__panel,
+  .profile-top-panel, .profile-account-panel, .profile-card, .profile-mobile-card,
+  .auth-modal-shell, .search-modal-panel, .payment-method-modal, .payout-method-modal,
+  .payout-profile-modal, .daily-pwa-modal, .logout-confirm-panel
+)::before,
+:root[data-brand='phiboss'][data-page-surface='inner'] :is(
+  .cashout-banner, .cashout-panel, .vip-design__overview, .vip-design__panel,
+  .profile-top-panel, .profile-account-panel, .profile-card, .profile-mobile-card,
+  .auth-modal-shell, .search-modal-panel, .daily-pwa-modal, .logout-confirm-panel
+)::after {
+  display: none !important;
+}

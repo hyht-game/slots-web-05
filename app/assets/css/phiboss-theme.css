@@ -1,0 +1,850 @@
+/* PhiBoss shared application theme. Keep feature artwork intact and normalize UI chrome. */
+html[data-brand='phiboss'] {
+  --pb-bg: #080d28;
+  --nova-bg: #080d28;
+  --color-bg-base: #080d28;
+  --pb-surface: #090e2d;
+  --pb-surface-raised: #0d1438;
+  --pb-surface-hover: #121943;
+  --pb-border: #303276;
+  --pb-border-strong: #4944a2;
+  --pb-accent: #8b5bd7;
+  --pb-accent-strong: #a777ef;
+  --pb-text: #f5f4ff;
+  --pb-muted: #8f98c0;
+  --pb-shadow: 0 4px 16px rgba(102, 42, 190, 0.2);
+  --pb-shadow-raised: 0 12px 32px rgba(1, 3, 20, 0.42), 0 4px 18px rgba(104, 48, 190, 0.18);
+}
+
+html[data-brand='phiboss'],
+html[data-brand='phiboss'] body,
+html[data-brand='phiboss'] #__nuxt {
+  background: var(--pb-bg);
+  color: var(--pb-text);
+}
+
+html[data-brand='phiboss'] :is(
+  .games-catalog-panel,
+  .redeem-panel,
+  .redeem-history-panel,
+  .purchase-history-panel,
+  .profile-card,
+  .profile-mobile-card,
+  .profile-mobile-nav-card,
+  .vip-glass-panel,
+  .mobile-vip-progress-card,
+  .static-page__panel,
+  .legal-content,
+  .access-blocked-card
+) {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 12px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .profile-top-panel,
+  .profile-account-panel,
+  .profile-card__inner,
+  .vip-benefit-item,
+  .vip-detail-benefit,
+  .history-row,
+  .redeem-history-item
+) {
+  border-color: rgba(63, 67, 145, 0.74) !important;
+  border-radius: 10px !important;
+  background: var(--pb-surface-raised) !important;
+  box-shadow: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .profile-field,
+  .profile-mobile-field,
+  .redeem-amount-field,
+  .games-search,
+  .auth-page__field,
+  .search-modal-input-shell
+) {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 10px !important;
+  background: #070c28 !important;
+  box-shadow: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .profile-field,
+  .profile-mobile-field,
+  .redeem-amount-field input,
+  .games-search input,
+  .auth-page__field input,
+  .search-modal-input
+) {
+  color: var(--pb-text) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .profile-field:focus,
+  .profile-mobile-field:focus,
+  .redeem-amount-field:focus-within,
+  .games-search:focus-within,
+  .auth-page__field:focus-within,
+  .search-modal-input-shell:focus-within
+) {
+  border-color: var(--pb-accent-strong) !important;
+  box-shadow: 0 0 0 3px rgba(139, 91, 215, 0.13) !important;
+  outline: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .redeem-primary-button,
+  .profile-section-action,
+  .profile-mobile-vip-action,
+  .purchase-history-empty a,
+  .purchase-history-empty button,
+  .search-modal-view-all,
+  .payout-limit-modal button,
+  .auth-page__primary
+) {
+  border: 2px solid #6d48b5 !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg, #8050ca 0%, #53309e 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(103, 47, 185, 0.3) !important;
+  text-shadow: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .redeem-primary-button,
+  .profile-section-action,
+  .profile-mobile-vip-action,
+  .purchase-history-empty a,
+  .purchase-history-empty button,
+  .search-modal-view-all,
+  .payout-limit-modal button,
+  .auth-page__primary
+):hover:not(:disabled) {
+  border-color: #9670dc !important;
+  background: linear-gradient(180deg, #9161d8 0%, #623caf 100%) !important;
+  filter: none !important;
+  transform: translateY(-1px);
+}
+
+html[data-brand='phiboss'] :is(
+  .purchase-history-back,
+  .auth-page__secondary,
+  .auth-page__google,
+  .search-modal-close,
+  .payment-method-modal__close,
+  .payout-method-modal__close,
+  .vip-level-controls button
+) {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 9px !important;
+  background: var(--pb-surface-raised) !important;
+  color: #d8dcf3 !important;
+  box-shadow: none !important;
+}
+
+html[data-brand='phiboss'] .games-category-card {
+  width: 180px !important;
+  min-width: 180px !important;
+  height: 72px !important;
+  flex-basis: 180px !important;
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 10px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow) !important;
+}
+
+html[data-brand='phiboss'] .games-category-card > img {
+  width: 28px !important;
+  height: 28px !important;
+}
+
+html[data-brand='phiboss'] .games-category-card__copy strong {
+  font-size: 16px !important;
+}
+
+html[data-brand='phiboss'] .games-category-card__copy small {
+  font-size: 12px !important;
+}
+
+html[data-brand='phiboss'] .games-category-card--active {
+  border-color: #6550b7 !important;
+  background: linear-gradient(90deg, #17184d, #28144f) !important;
+  box-shadow: 0 4px 16px rgba(111, 57, 201, 0.28) !important;
+}
+
+html[data-brand='phiboss'] .games-category-card--active::before,
+html[data-brand='phiboss'] .games-provider-filter button::before {
+  display: none !important;
+  animation: none !important;
+}
+
+html[data-brand='phiboss'] .games-provider-filter button {
+  border: 2px solid var(--pb-border) !important;
+  background: #080d2a !important;
+  color: var(--pb-muted) !important;
+  box-shadow: none !important;
+}
+
+html[data-brand='phiboss'] .games-provider-filter button[aria-pressed='true'] {
+  border-color: #7653c2 !important;
+  background: #21194e !important;
+  color: #fff !important;
+}
+
+html[data-brand='phiboss'] .promotion-collection-card {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 10px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow) !important;
+}
+
+html[data-brand='phiboss'] .promotion-collection-card:focus-visible,
+html[data-brand='phiboss'] .promotion-collection-card:hover {
+  border-color: #7452c1 !important;
+  box-shadow: 0 5px 20px rgba(122, 63, 209, 0.3) !important;
+  outline: none !important;
+}
+
+html[data-brand='phiboss'] .purchase-card__button {
+  border-color: #6d48b5 !important;
+  background: linear-gradient(180deg, #8050ca, #53309e) !important;
+  box-shadow: 0 4px 14px rgba(103, 47, 185, 0.26) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .search-modal-panel,
+  .payment-method-modal,
+  .payout-method-modal,
+  .payout-order-modal,
+  .payout-profile-modal,
+  .payout-cancel-modal,
+  .payout-limit-modal,
+  .browser-compatibility-modal,
+  .pwa-install-guide,
+  .daily-pwa-modal,
+  .install-reward-modal,
+  .profile-mobile-picker__sheet,
+  .profile-mobile-logout-confirm__panel
+) {
+  border: 2px solid var(--pb-border-strong) !important;
+  border-radius: 12px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow-raised) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .payment-method-modal,
+  .payout-method-modal,
+  .payout-order-modal,
+  .payout-profile-modal
+)::before,
+html[data-brand='phiboss'] :is(
+  .payment-method-modal__shine,
+  .payout-method-modal__shine
+) {
+  display: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .payment-method-modal__option,
+  .payout-method-modal__option,
+  .search-modal-tabs button
+) {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 9px !important;
+  background: var(--pb-surface-raised) !important;
+  color: var(--pb-muted) !important;
+  box-shadow: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .payment-method-modal__option,
+  .payout-method-modal__option,
+  .search-modal-tabs button
+):hover:not(:disabled),
+html[data-brand='phiboss'] .search-modal-tabs .search-modal-tab--active {
+  border-color: #7653c2 !important;
+  background: var(--pb-surface-hover) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 12px rgba(126, 65, 211, 0.2) !important;
+}
+
+html[data-brand='phiboss'] .auth-page {
+  background: var(--pb-bg) !important;
+}
+
+html[data-brand='phiboss'] .auth-page__panel {
+  border: 2px solid var(--pb-border-strong) !important;
+  border-radius: 12px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow-raised) !important;
+}
+
+html[data-brand='phiboss'] .auth-page__panel::after,
+html[data-brand='phiboss'] .auth-page__primary::before {
+  display: none !important;
+}
+
+html[data-brand='phiboss'] :is(.vip-tier-card, .vip-level-option) {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 12px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .vip-summary-benefits,
+  .vip-summary-rule,
+  .vip-mobile-layout > .vip-page-entry:not(button)
+) {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 12px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow) !important;
+}
+
+html[data-brand='phiboss'] .vip-mobile-layout > button.vip-page-entry {
+  border: 2px solid #6d48b5 !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg, #8050ca, #53309e) !important;
+  box-shadow: 0 4px 14px rgba(103, 47, 185, 0.28) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .vip-summary-benefits [class*='rounded-full'],
+  .vip-progress-track,
+  .mobile-vip-progress-card__bar
+) {
+  background: #11173b !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .vip-progress-fill,
+  .mobile-vip-progress-card__fill
+) {
+  background: linear-gradient(90deg, #6740b0, #9b68df) !important;
+  box-shadow: 0 0 10px rgba(139, 91, 215, 0.34) !important;
+}
+
+html[data-brand='phiboss'] :is(.vip-tier-card--current, .vip-level-option--selected) {
+  border-color: var(--pb-accent) !important;
+  background: var(--pb-surface-raised) !important;
+  box-shadow: 0 4px 18px rgba(125, 69, 210, 0.3) !important;
+}
+
+html[data-brand='phiboss'] .vip-tier-card--current::before,
+html[data-brand='phiboss'] .vip-level-option--current::after {
+  animation: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .profile-mobile-action,
+  .profile-mobile-nav-card,
+  .mobile-vip-tier-scroll__item,
+  .mobile-bottom-nav
+) {
+  border-color: var(--pb-border) !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .profile-mobile-action,
+  .profile-mobile-nav-card,
+  .mobile-vip-tier-scroll__item
+):focus-visible,
+html[data-brand='phiboss'] .mobile-vip-tier-scroll__item--active {
+  border-color: var(--pb-accent) !important;
+  background: var(--pb-surface-raised) !important;
+  outline: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .search-modal-tabs .search-modal-tab--active,
+  .games-category-card--active,
+  .vip-level-option--selected
+)::before {
+  animation: none !important;
+}
+
+@media (max-width: 1000px) {
+  html[data-brand='phiboss'] :is(
+    .search-modal-panel,
+    .payment-method-modal,
+    .payout-method-modal,
+    .profile-mobile-picker__sheet
+  ) {
+    border-radius: 12px 12px 0 0 !important;
+  }
+}
+
+html[data-brand='phiboss'] :is(
+  .auth-modal-shell,
+  .auth-modal-form-panel,
+  .install-guide-modal,
+  .install-guide-ios,
+  .install-reward-claimed__panel,
+  .browser-compatibility__panel,
+  .payment-redirect-lock__panel,
+  .currency-guide-coachmark,
+  .top-game-launch-guide__card,
+  .mail-modal,
+  .mail-claim-summary__panel,
+  .payout-modal,
+  .payout-profile-modal,
+  .payout-cancel-modal,
+  .redeem-history-order-popover
+) {
+  border: 2px solid var(--pb-border-strong) !important;
+  border-radius: 12px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow-raised) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .auth-input,
+  .payout-modal input,
+  .payout-modal select,
+  .payout-profile-modal input,
+  .payout-profile-modal select
+) {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 9px !important;
+  background: #070c28 !important;
+  color: var(--pb-text) !important;
+  box-shadow: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .auth-input:focus-within,
+  .payout-modal input:focus,
+  .payout-modal select:focus,
+  .payout-profile-modal input:focus,
+  .payout-profile-modal select:focus
+) {
+  border-color: var(--pb-accent-strong) !important;
+  box-shadow: 0 0 0 3px rgba(139, 91, 215, 0.13) !important;
+  outline: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .auth-submit,
+  .auth-code-row__button,
+  .install-guide-modal__button,
+  .install-reward-claimed__button,
+  .browser-compatibility__button,
+  .currency-guide-coachmark__next,
+  .mail-action--claim,
+  .mail-claim-summary__confirm,
+  .payout-modal__submit,
+  .payout-profile-modal__submit
+) {
+  border: 2px solid #6d48b5 !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg, #8050ca, #53309e) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px rgba(103, 47, 185, 0.28) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .auth-switch-action,
+  .auth-google-custom,
+  .auth-close,
+  .install-guide-modal__close,
+  .install-guide-ios__close,
+  .payout-modal__close,
+  .payout-profile-modal__close,
+  .payout-cancel-modal__close,
+  .payout-cancel-modal__ghost,
+  .mail-modal__icon-button
+) {
+  border-color: var(--pb-border) !important;
+  border-radius: 9px !important;
+  background: var(--pb-surface-raised) !important;
+  color: #d8dcf3 !important;
+  box-shadow: none !important;
+}
+
+html[data-brand='phiboss'] .auth-tabs__row {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 10px !important;
+  background: #070c28 !important;
+}
+
+html[data-brand='phiboss'] .auth-tab {
+  border-radius: 7px !important;
+  color: var(--pb-muted) !important;
+}
+
+html[data-brand='phiboss'] .auth-tab--active {
+  background: #21194e !important;
+  color: #fff !important;
+  box-shadow: 0 3px 12px rgba(126, 65, 211, 0.22) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .mail-list-frame,
+  .mail-row,
+  .mail-detail,
+  .mail-reward,
+  .redeem-history-order-card,
+  .redeem-history-row,
+  .payout-modal__selected-method,
+  .payout-modal__fee-preview
+) {
+  border-color: var(--pb-border) !important;
+  border-radius: 10px !important;
+  background: var(--pb-surface-raised) !important;
+  box-shadow: none !important;
+}
+
+html[data-brand='phiboss'] .payout-cancel-modal__danger {
+  border: 2px solid #a84470 !important;
+  border-radius: 9px !important;
+  background: #74274e !important;
+  box-shadow: 0 4px 14px rgba(117, 36, 76, 0.26) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .auth-modal-shell,
+  .browser-compatibility__panel,
+  .install-guide-modal,
+  .install-reward-claimed__panel,
+  .payment-redirect-lock__panel,
+  .currency-guide-coachmark,
+  .mail-modal,
+  .payout-modal,
+  .payout-profile-modal,
+  .payout-cancel-modal
+)::before,
+html[data-brand='phiboss'] :is(
+  .auth-modal-shell,
+  .browser-compatibility__panel,
+  .install-guide-modal,
+  .install-reward-claimed__panel,
+  .payment-redirect-lock__panel,
+  .currency-guide-coachmark,
+  .mail-modal,
+  .payout-modal,
+  .payout-profile-modal,
+  .payout-cancel-modal
+)::after {
+  animation: none !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .home-game-loading,
+  .games-page-loading,
+  .desktop-home-section-placeholder,
+  .desktop-standalone-placeholder
+) {
+  border-color: var(--pb-border) !important;
+  border-radius: 12px !important;
+  background: var(--pb-surface) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .legal-nav,
+  .legal-article,
+  .static-page__panel
+) {
+  border: 2px solid var(--pb-border) !important;
+  border-radius: 12px !important;
+  background: var(--pb-surface) !important;
+  box-shadow: var(--pb-shadow) !important;
+}
+
+html[data-brand='phiboss'] :is(
+  .purchase-history-heading__bar,
+  .profile-page-heading__bar
+) {
+  background: var(--pb-accent) !important;
+  box-shadow: 0 0 10px rgba(139, 91, 215, 0.34) !important;
+}
+
+@media (max-width: 1000px) {
+  html[data-brand='phiboss'] .games-category-card {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    flex-basis: auto !important;
+    border-radius: 9px !important;
+  }
+
+  html[data-brand='phiboss'] .games-category-card > img {
+    width: 15px !important;
+    height: 15px !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  html[data-brand='phiboss'] .mobile-header-shell { height: 52px; background: #111135 !important; border-bottom: 1px solid #242455; }
+  html[data-brand='phiboss'] .mobile-header-panel { height: 52px; min-height: 52px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  html[data-brand='phiboss'] .default-layout-main { padding-top: 52px; }
+  html[data-brand='phiboss'] .nova-mobile-home { padding-bottom: 0 !important; }
+  .mobile-header-single { display: flex; box-sizing: border-box; align-items: center; gap: 6px; width: 100%; height: 52px; padding-inline: 10px; }
+  .mobile-header-single__brand { flex: 0 0 76px; }
+  .mobile-header-single__brand img { width: 76px; height: 30px; object-fit: contain; }
+  .mobile-header-single__support { display: grid; place-items: center; width: 26px; height: 32px; padding: 0; flex-shrink: 0; }
+  .mobile-header-single__support img { width: 21px; height: 23px; object-fit: contain; }
+  .mobile-header-single__install-wrap { position: relative; display: inline-flex; flex: 0 0 26px; height: 32px; align-items: center; justify-content: center; overflow: visible; }
+  .mobile-header-single__install { display: grid; width: 26px !important; height: 32px !important; min-width: 26px !important; flex: 0 0 26px !important; align-items: center; justify-content: center; border: 0; padding: 0; background: transparent; }
+  .mobile-header-single__install .mobile-download-button__icon { width: 30px !important; height: 30px !important; }
+  .mobile-header-single__install-wrap .mobile-download-button__reward { top: -6px; right: -10px; }
+  .mobile-header-single__vip { display: grid; place-items: center; flex: 0 0 30px; height: 34px; margin-left: auto; }
+  .mobile-header-single__vip img { width: 42px; height: 42px; max-width: none; object-fit: contain; transform: translateY(-2px); }
+  .mobile-header-single__wallet { --wallet-accent: #f69843; display: flex; align-items: center; flex: 0 1 116px; min-width: 88px; height: 34px; border: 1px solid var(--wallet-accent); border-radius: 7px; padding: 0 6px 0 0; gap: 5px; background: #090b20; color: #fff; box-shadow: inset 0 0 5px #f88b3b66; }
+  .mobile-header-single__wallet--sc { --wallet-accent: #71d586; box-shadow: inset 0 0 5px #71d58655; }
+  .mobile-header-single__coin { display: grid; place-items: center; align-self: stretch; flex: 0 0 29px; border-radius: 5px; background: var(--wallet-accent); }
+  .mobile-header-single__coin img { width: 25px; height: 26px; object-fit: contain; }
+  .mobile-header-single__amount { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+  .mobile-header-single__arrow { width: 0; height: 0; flex-shrink: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--wallet-accent); }
+  .mobile-header-single__buy { display: flex; align-items: center; justify-content: center; gap: 3px; height: 34px; flex: 0 0 62px; border: 1px solid #c577ec; border-radius: 6px; background: #8526dc; box-shadow: inset 0 2px 5px #f3a3ff99, 0 0 7px #bd43ff44; color: #fff; font-size: 13px; font-weight: 700; }
+  .mobile-header-single__buy img { width: 17px; height: 18px; object-fit: contain; }
+  html[data-brand='phiboss'] .mobile-bottom-nav { --nav-height: 60px; background: #14163d !important; border-top: 1px solid #353264 !important; box-shadow: none !important; }
+  html[data-brand='phiboss'] .mobile-bottom-nav::before,
+  html[data-brand='phiboss'] .mobile-bottom-nav::after { display: none; }
+  .mobile-bottom-nav__item--active { background: transparent !important; }
+  html[data-brand='phiboss'] .mobile-bottom-nav__item { justify-content: center; }
+  html[data-brand='phiboss'] .mobile-bottom-nav__icon-wrap { width: 100%; height: 34px; flex-basis: 34px; }
+  html[data-brand='phiboss'] .mobile-bottom-nav__icon-img { width: 36px; max-width: 36px; height: 36px; }
+  html[data-brand='phiboss'] .mobile-bottom-nav__item--active .mobile-bottom-nav__icon-img { width: 36px; max-width: 36px; height: 36px; }
+  html[data-brand='phiboss'] .mobile-bottom-nav__label { margin-top: 2px; font-size: 12px; font-weight: 400; color: #8796c5; }
+  html[data-brand='phiboss'] .mobile-bottom-nav__item--active .mobile-bottom-nav__label { color: #fff; text-shadow: none; }
+}
+@media (max-width: 360px) {
+  .mobile-header-single { gap: 4px; padding-inline: 8px; }
+  .mobile-header-single__brand { flex-basis: 56px; }
+  .mobile-header-single__brand img { width: 56px; }
+  .mobile-header-single__buy { flex-basis: 54px; }
+  .mobile-header-single__amount { font-size: 11px; }
+}
+
+/* Currency changes animate independently of balance polling. */
+html[data-brand='phiboss'] .header-currency-tab { transition: color 200ms ease, border-color 200ms ease, box-shadow 200ms ease, font-size 200ms ease; }
+html[data-brand='phiboss'] .header-currency-tab { isolation: isolate; }
+html[data-brand='phiboss'] .header-currency-tab.header-currency-tab--active { background: transparent; }
+/* 选中药丸在原位淡入并轻微放大（不做位移），底色随币种平滑过渡。 */
+.header-currency-bar { transition: border-color 240ms ease, box-shadow 240ms ease; }
+.header-currency-tab::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, #ffb429, #ff8638); opacity: 0; transform: scale(.96); transition: opacity 240ms ease, transform 320ms cubic-bezier(.22, 1, .36, 1); pointer-events: none; }
+.header-currency-tab[data-wallet-fly-target='SC']::before { background: linear-gradient(180deg, #b6f344, #38cc83); }
+.header-currency-tab--active::before { opacity: 1; transform: scale(1); }
+.header-currency-symbol { position: relative; display: inline-block; flex: 0 0 26px; width: 26px; height: 28px; }
+/* 原地翻转配合明暗变化，保留金币的立体感。 */
+.header-currency-symbol > img, .header-currency-symbol > span { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 160ms ease, transform 220ms cubic-bezier(.4, 0, .6, 1), filter 220ms ease; }
+.header-currency-symbol > img { opacity: 0; transform: perspective(100px) rotateY(-90deg) scale(.86); filter: brightness(.72); }
+.header-currency-symbol > span { opacity: 1; font-size: 11px; }
+.header-currency-tab--active .header-currency-symbol > img { opacity: 1; transform: perspective(100px) rotateY(0deg) scale(1); filter: brightness(1); transition: opacity 70ms linear, transform 520ms cubic-bezier(.45, 0, .35, 1) 30ms, filter 520ms ease; }
+.header-currency-tab--active .header-currency-symbol > span { opacity: 0; transform: scale(.9); transition: opacity 140ms ease, transform 200ms ease; }
+html[data-brand='phiboss'] .mobile-header-single__wallet { transition: border-color 220ms ease, box-shadow 220ms ease, transform 120ms ease; }
+html[data-brand='phiboss'] .mobile-header-single__wallet:active { transform: scale(.97); }
+html[data-brand='phiboss'] .mobile-header-single__coin { transition: background-color 220ms ease; }
+/* 两枚金币叠在同一网格格子里做原地淡入淡出，不依赖绝对定位，避免部分移动端浏览器不绘制。 */
+html[data-brand='phiboss'] .mobile-header-single__coin img { grid-area: 1 / 1; place-self: center; transition: opacity 180ms ease, transform 280ms cubic-bezier(.22, 1, .36, 1); }
+html[data-brand='phiboss'] .mobile-header-single__coin img.mobile-header-single__coin-image--idle { opacity: 0; transform: scale(.88); }
+html[data-brand='phiboss'] .mobile-header-single__coin img.mobile-header-single__coin-image--active { opacity: 1; transform: scale(1); }
+@keyframes mobile-coin-flip {
+  0% { opacity: 0; transform: perspective(100px) rotateY(-90deg) scale(.86); filter: brightness(.72); }
+  12% { opacity: 1; transform: perspective(100px) rotateY(-82deg) scale(.88); filter: brightness(.76); }
+  50% { opacity: 1; transform: perspective(100px) rotateY(-48deg) scale(.94); filter: brightness(.88); }
+  80% { opacity: 1; transform: perspective(100px) rotateY(-12deg) scale(.99); filter: brightness(.98); }
+  100% { opacity: 1; transform: perspective(100px) rotateY(0deg) scale(1); filter: brightness(1); }
+}
+html[data-brand='phiboss'] .mobile-header-single__wallet--switching .mobile-header-single__coin img.mobile-header-single__coin-image--active { animation: mobile-coin-flip 520ms linear; }
+.mobile-currency-amount-enter { animation: currency-amount-in 240ms cubic-bezier(.22, 1, .36, 1); }
+.mobile-header-single__arrow { transition: border-top-color 220ms ease; }
+@keyframes currency-amount-in { from { opacity: .4; transform: translateY(2px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .header-currency-symbol > img, .header-currency-symbol > span, .header-currency-tab::before,
+  .header-currency-bar,
+  html[data-brand='phiboss'] .header-currency-tab,
+  html[data-brand='phiboss'] .mobile-header-single__wallet,
+  html[data-brand='phiboss'] .mobile-header-single__coin,
+  html[data-brand='phiboss'] .mobile-header-single__coin img,
+  .mobile-header-single__arrow { transition: none; }
+  .mobile-currency-amount-enter,
+  html[data-brand='phiboss'] .mobile-header-single__wallet--switching .mobile-header-single__coin,
+  html[data-brand='phiboss'] .mobile-header-single__wallet--switching .mobile-header-single__coin img.mobile-header-single__coin-image--active { animation: none; }
+}
+
+/* Shared authentication dialog: compact violet panel over the current page. */
+html[data-brand='phiboss'] .phiboss-auth {
+  align-items: center;
+  padding: 20px 16px;
+  background: rgba(2, 4, 17, 0.74);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-modal-shell {
+  display: block;
+  position: relative;
+  width: 380px;
+  max-width: 100%;
+  min-height: 0;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  border: 1px solid #7154ac !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, #121432, #251750 70%, #361c65) !important;
+  box-shadow: 0 24px 80px #0009, 0 0 20px #7749bb26 !important;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: #66508f transparent;
+}
+@media (min-width: 1001px) {
+  html[data-brand='phiboss'] .phiboss-auth .auth-modal-shell { width: 440px; flex-shrink: 0; }
+  html[data-brand='phiboss'] .phiboss-auth .auth-modal-shell .auth-modal-form-panel { padding: 44px 24px 28px; }
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-modal-shell::after { display: none; }
+html[data-brand='phiboss'] .phiboss-auth .auth-modal-form-panel {
+  padding: 40px 20px 20px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  top: 7px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  color: #aaa0c6 !important;
+  background: transparent !important;
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-close:hover { color: #fff !important; }
+html[data-brand='phiboss'] .phiboss-auth .auth-brand,
+html[data-brand='phiboss'] .phiboss-auth .auth-input__leading,
+html[data-brand='phiboss'] .phiboss-auth .auth-submit__arrow,
+html[data-brand='phiboss'] .phiboss-auth .auth-switch-action { display: none; }
+html[data-brand='phiboss'] .phiboss-auth .auth-tabs { display: block; margin: 0; border: 0; }
+html[data-brand='phiboss'] .phiboss-auth .auth-tabs__row {
+  padding: 3px;
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: #0d102d !important;
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-tab {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 22px !important;
+  font: 500 16px var(--font-body);
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-tab::after { display: none; }
+html[data-brand='phiboss'] .phiboss-auth .auth-tab--active {
+  border-color: #a066d9;
+  background: linear-gradient(110deg, #60307f, #4631b3) !important;
+  box-shadow: inset 0 1px 4px #e7adff40, 0 0 8px #a052d233 !important;
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-form { margin-top: 18px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-fields { display: flex; flex-direction: column; gap: 12px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-fields > * { margin-block: 0; }
+html[data-brand='phiboss'] .phiboss-auth .auth-field__label {
+  display: block;
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  white-space: normal;
+  font: 400 12px/1.4 var(--font-body);
+  color: #d2cbe4;
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-input {
+  height: 42px;
+  min-height: 42px;
+  position: relative;
+  padding: 0 13px;
+  border: 1px solid #494064 !important;
+  border-radius: 9px !important;
+  background: #0c1029 !important;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-input--with-icon { padding-right: 46px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-input__control { min-width: 0; height: 100%; padding: 0; font: 400 14px var(--font-body); color: #f0eafa; caret-color: #c394f2; }
+html[data-brand='phiboss'] .phiboss-auth .auth-input__control::placeholder { color: #9286a7; opacity: 1; }
+html[data-brand='phiboss'] .phiboss-auth .auth-input__icon { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 6px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-input__icon img { display: block; width: 20px; height: 20px; object-fit: contain; }
+html[data-brand='phiboss'] .phiboss-auth .auth-input__icon:hover { background: #29213e; }
+html[data-brand='phiboss'] .phiboss-auth .auth-input:has(input:disabled) { opacity: .55; }
+html[data-brand='phiboss'] .phiboss-auth .auth-input:focus-within { border-color: #a073da !important; box-shadow: 0 0 0 2px #ac79db1f !important; }
+html[data-brand='phiboss'] .phiboss-auth .auth-field__hint { color: #a99dc1; font-size: 10px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-code-row { grid-template-columns: minmax(0, 1fr) 102px; gap: 8px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-code-row__button,
+html[data-brand='phiboss'] .phiboss-auth .auth-submit {
+  border: 1px solid #b675e2 !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, #c967e6, #8338d6 48%, #5f2bb9) !important;
+  box-shadow: inset 0 1px 2px #f8d0ff66, 0 3px 12px #a443d52e !important;
+  font-family: var(--font-body);
+  font-weight: 600;
+  text-transform: none;
+}
+html[data-brand='phiboss'] .phiboss-auth .auth-code-row__button { height: 42px; font-size: 12px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-submit { width: 100%; height: 42px; min-height: 42px; margin-top: 18px; font-size: 15px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-submit::before,
+html[data-brand='phiboss'] .phiboss-auth .auth-submit::after { display: none; }
+html[data-brand='phiboss'] .phiboss-auth .auth-divider { margin-top: 18px; color: #b4a7cc; font-size: 11px; letter-spacing: 0; }
+html[data-brand='phiboss'] .phiboss-auth .auth-google-custom { height: 40px; min-height: 40px; border: 1px solid #705099 !important; background: #21183f !important; }
+html[data-brand='phiboss'] .phiboss-auth .auth-social__label { max-width: none; font: 500 14px var(--font-body); }
+html[data-brand='phiboss'] .phiboss-auth .auth-social__content { width: auto; max-width: 100%; }
+html[data-brand='phiboss'] .phiboss-auth .auth-google-custom[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+html[data-brand='phiboss'] .phiboss-auth .auth-google-custom[aria-disabled='true'] .auth-google-button { pointer-events: none; }
+html[data-brand='phiboss'] .phiboss-auth .auth-signin-copy { font-size: 11px; }
+html[data-brand='phiboss'] .phiboss-auth .auth-signin-copy button { color: #dab7ff; }
+html[data-brand='phiboss'] .phiboss-auth .auth-helper,
+html[data-brand='phiboss'] .phiboss-auth .auth-remember { font-size: 11px; color: #b9acd1; }
+html[data-brand='phiboss'] .phiboss-auth .auth-reset-title { color: #eee8ff; font-size: 20px; font-weight: 500; }
+html[data-brand='phiboss'] .phiboss-auth button:focus-visible { outline: 2px solid #d2a4ff; outline-offset: 2px; }
+html[data-brand='phiboss'] :is(.guest-action--login, .guest-action--register, .mobile-guest-login, .mobile-guest-signup) {
+  height: 40px !important;
+  border: 2px solid transparent !important;
+  border-radius: 9px !important;
+  min-width: 0 !important;
+  padding: 0 12px !important;
+  color: #fff !important;
+  font: 800 15px var(--font-body) !important;
+  text-transform: uppercase !important;
+  white-space: nowrap !important;
+  box-shadow: inset 0 1px 0 #ffffff66, 0 0 10px #398dff66 !important;
+  transition: border-color 160ms ease, filter 160ms ease;
+}
+html[data-brand='phiboss'] :is(.guest-action--register, .mobile-guest-signup) {
+  border-color: #8aff9a !important;
+  background: linear-gradient(180deg, #55ee72, #10bb55 58%, #08a647) !important;
+  box-shadow: inset 0 1px 1px #d8ffdc99, 0 0 12px #36e56b99 !important;
+}
+html[data-brand='phiboss'] :is(.guest-action--login, .mobile-guest-login) {
+  border-color: #7cc8ff !important;
+  background: linear-gradient(180deg, #54b8ff, #1972ed 58%, #1257d5) !important;
+  box-shadow: inset 0 1px 1px #d8f2ff99, 0 0 12px #398dff99 !important;
+}
+html[data-brand='phiboss'] :is(.guest-action, .mobile-guest-login, .mobile-guest-signup):hover { filter: brightness(1.1); }
+@media (max-width: 1000px) {
+  html[data-brand='phiboss'] .phiboss-auth { padding: 12px; }
+  html[data-brand='phiboss'] .phiboss-auth .auth-modal-shell { max-height: calc(100dvh - 24px); }
+  html[data-brand='phiboss'] .phiboss-auth .auth-modal-form-panel { padding-inline: 18px; }
+  html[data-brand='phiboss'] .phiboss-auth .auth-input__control { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-brand='phiboss'] *,
+  html[data-brand='phiboss'] *::before,
+  html[data-brand='phiboss'] *::after {
+    scroll-behavior: auto !important;
+  }
+}

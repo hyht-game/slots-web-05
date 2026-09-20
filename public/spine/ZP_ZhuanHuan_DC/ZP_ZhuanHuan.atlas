@@ -1,0 +1,12 @@
+ZP_ZhuanHuan.webp
+size:256,256
+filter:Linear,Linear
+FG
+bounds:2,113,165,137
+offsets:3,2,171,141
+LiuGuang
+bounds:169,36,43,214
+offsets:6,0,49,214
+ZhuanHuan
+bounds:2,2,137,109
+offsets:1,1,139,111

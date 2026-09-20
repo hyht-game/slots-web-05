@@ -1,0 +1,2361 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "AntonLocal";
+  src: url("/fonts/Anton-Regular-2.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterLocal";
+  src: url("/fonts/Inter-Regular-9.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterLocal";
+  src: url("/fonts/Inter-Medium-8.otf") format("opentype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterLocal";
+  src: url("/fonts/Inter-SemiBold-10.otf") format("opentype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterLocal";
+  src: url("/fonts/Inter-Bold-4.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterLocal";
+  src: url("/fonts/Inter-ExtraBold-5.otf") format("opentype");
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "InterLocal";
+  src: url("/fonts/Inter-Black-3.otf") format("opentype");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+/* ============================================
+   HTHY THEME — CSS VARIABLES
+   ============================================ */
+@theme {
+  /* Keep every layout on the mobile branch through 1000px. */
+  --breakpoint-sm: 62.5625rem;
+  --breakpoint-md: 62.5625rem;
+
+  /* Brand Colors */
+  --color-hthy-purple: #A639F5;
+  --color-hthy-purple-dark: #7B2FBE;
+  --color-hthy-purple-light: #C065FF;
+  --color-purple-light: #C065FF;
+
+  /* Gold accent */
+  --color-gold: #f0a500;
+
+  /* Surface Colors */
+  --color-bg-base: #151920;
+  --color-bg-elevated: #0f0f15;
+  --color-bg-card: #141419;
+  --color-bg-card-hover: #1c1c22;
+
+  /* Text Colors */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: rgba(255, 255, 255, 0.5);
+  --color-text-muted: rgba(255, 255, 255, 0.3);
+
+  /* Borders */
+  --color-border: rgba(255, 255, 255, 0.06);
+  --color-border-hover: rgba(255, 255, 255, 0.12);
+
+  /* Typography */
+  --font-heading: "Montserrat", "InterLocal", "Inter", sans-serif;
+  --font-body: "InterLocal", "Inter", sans-serif;
+  --font-display-condensed: "AntonLocal", "Impact", sans-serif;
+  --font-subheading: "Montserrat", "InterLocal", "Inter", sans-serif;
+
+  /* Shadows */
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+:root {
+  --nova-bg: #03050f;
+  --nova-surface: #071226;
+  --nova-cyan: #20dcff;
+  --nova-pink: #ff43c8;
+  --nova-violet: #7d4dff;
+  --nova-gradient-primary: linear-gradient(103.24deg, #00f5ff 0%, #7d3dff 47.62%, #ff2bd6 95.24%);
+  --nova-accent-secondary: #7efaff;
+  --nova-text: #f7f8ff;
+  --nova-text-muted: #8f96b5;
+  --nova-page-gutter: clamp(14px, 3.45vw, 54px);
+
+  /* 统一内容栅格：桌面端正文列、页头右侧操作区、页脚共用同一列宽。
+     侧边栏宽度由 .default-layout-shell 覆写（收起 72px / 窄屏 220px）。 */
+  --app-sidebar-width: 0px;
+  --app-content-max: 1440px;
+}
+
+/* 超宽屏把内容列放宽一档，避免两侧留出大片空白。 */
+@media (min-width: 1800px) {
+  :root {
+    --app-content-max: 1620px;
+  }
+}
+
+/* 内容列容器：等宽居中。等价于旧的 max-w-[1440px] mx-auto，改为跟随 token。 */
+.app-content-shell {
+  width: 100%;
+  max-width: var(--app-content-max);
+  margin-inline: auto;
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[data-animation-layer-released] {
+  will-change: auto !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--nova-bg);
+  -webkit-text-size-adjust: 100%;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+/* Keep authored typography stable on older mobile Chromium. */
+@supports not (height: 1dvh) {
+  html,
+  html * {
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+  }
+}
+
+html.app-legacy-viewport-units {
+  scroll-behavior: auto;
+}
+
+html.app-legacy-viewport-units .game-carousel__track,
+html.app-legacy-viewport-units .mobile-promo-track {
+  scroll-behavior: auto !important;
+  scroll-snap-type: x proximity !important;
+  overscroll-behavior-x: contain;
+  touch-action: pan-y pinch-zoom !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.app-legacy-viewport-units .mobile-header-panel,
+html.app-legacy-viewport-units .mobile-wallet-add,
+html.app-legacy-viewport-units .mobile-back-to-top-button {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--nova-bg);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  touch-action: pan-x pan-y pinch-zoom;
+  overscroll-behavior-x: none;
+}
+
+#__nuxt {
+  min-height: 100vh;
+  background-color: var(--color-bg-base);
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+@media (pointer: coarse) {
+  :where(html, body, #__nuxt, #__nuxt *) {
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+}
+
+/* ============================================
+   UNIFIED MODAL MOTION
+   ============================================
+   Use <Transition name="app-modal" appear> on the backdrop
+   and add .app-modal-motion to the visible modal panel/wrapper.
+   This keeps future dialogs consistent without touching modal-specific layouts.
+*/
+html.app-legacy-viewport-units .app-legacy-modal-backdrop {
+  top: 0 !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: 0 !important;
+  width: var(--app-visual-viewport-width, 100vw) !important;
+  height: var(--app-visual-viewport-height, 100vh) !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+html.app-legacy-viewport-units .new-user-reward-backdrop {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.app-legacy-viewport-units .new-user-reward-backdrop::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  content: '';
+  pointer-events: none;
+}
+
+html.app-legacy-viewport-units .new-user-reward {
+  z-index: 1;
+}
+
+@media (max-width: 1000px) {
+  html.app-legacy-viewport-units .fortune-modal-motion {
+    --fortune-modal-offset: 10px !important;
+    --fortune-modal-width: min(
+      86vw,
+      calc((var(--app-visual-viewport-height, 100vh) - 96px) * 0.59263)
+    ) !important;
+  }
+
+  html.app-legacy-viewport-units .vault-modal-motion {
+    width: min(
+      calc(100vw - 64px),
+      calc((var(--app-visual-viewport-height, 100vh) - 80px) * 0.56)
+    ) !important;
+    max-height: calc(var(--app-visual-viewport-height, 100vh) - 80px) !important;
+  }
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  :where(.checkin-backdrop, .new-user-reward-backdrop) {
+    backdrop-filter: blur(4px);
+  }
+
+  :where(
+    .bonus-ladder-modal__backdrop,
+    .safari-backdrop,
+    .carnival-modal__backdrop,
+    .power-up-backdrop,
+    .vault-backdrop,
+    .fortune-backdrop
+  ) {
+    backdrop-filter: blur(8px);
+  }
+}
+
+.app-modal-enter-active,
+.app-modal-appear-active,
+.app-modal-leave-active {
+  transition: opacity 260ms cubic-bezier(0.18, 0.9, 0.24, 1);
+}
+
+.app-modal-enter-active .app-modal-motion,
+.app-modal-appear-active .app-modal-motion,
+.app-modal-leave-active .app-modal-motion {
+  transform-origin: center;
+  backface-visibility: hidden;
+  transition:
+    opacity 240ms cubic-bezier(0.18, 0.9, 0.24, 1),
+    transform 280ms cubic-bezier(0.18, 0.9, 0.24, 1);
+  will-change: opacity, transform;
+}
+
+.app-modal-enter-from .app-modal-motion,
+.app-modal-appear-from .app-modal-motion {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.975);
+}
+
+.app-modal-enter-active .app-modal-motion,
+.app-modal-appear-active .app-modal-motion {
+  animation: none;
+}
+
+.app-modal-leave-active {
+  transition: opacity 100ms linear 150ms;
+}
+
+.app-modal-leave-active .app-modal-motion {
+  animation: none !important;
+  transition:
+    opacity 140ms cubic-bezier(0.32, 0, 0.67, 0),
+    transform 170ms cubic-bezier(0.32, 0, 0.67, 0) !important;
+  will-change: opacity, transform;
+}
+
+.app-modal-enter-from,
+.app-modal-appear-from,
+.app-modal-leave-to {
+  opacity: 0;
+}
+
+.app-modal-leave-to .app-modal-motion {
+  opacity: 0;
+  filter: none;
+  transform: translate3d(0, 6px, 0) scale(0.985);
+}
+
+/* WebGL surfaces can expose their clear color while an activity modal is leaving. */
+.app-modal-leave-active:is(.promo-copy-locked, .checkin-backdrop) :is(spine-overlay, spine-skeleton, canvas),
+.bonus-ladder-modal-leave-active.promo-copy-locked :is(spine-overlay, spine-skeleton, canvas) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.app-modal-enter-active .checkin-modal-static,
+.app-modal-appear-active .checkin-modal-static,
+.app-modal-leave-active .checkin-modal-static,
+.app-modal-enter-from .checkin-modal-static,
+.app-modal-appear-from .checkin-modal-static,
+.app-modal-leave-to .checkin-modal-static,
+.app-modal-enter-active .vault-modal-static,
+.app-modal-appear-active .vault-modal-static,
+.app-modal-leave-active .vault-modal-static,
+.app-modal-enter-from .vault-modal-static,
+.app-modal-appear-from .vault-modal-static,
+.app-modal-leave-to .vault-modal-static {
+  animation: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Daily Check-In keeps its static WebGL-safe leave, but should still reveal smoothly. */
+.app-modal-enter-active .checkin-modal-static,
+.app-modal-appear-active .checkin-modal-static {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+  transition:
+    opacity 260ms cubic-bezier(0.18, 0.9, 0.24, 1),
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: opacity, transform;
+}
+
+.app-modal-enter-from .checkin-modal-static,
+.app-modal-appear-from .checkin-modal-static {
+  opacity: 0 !important;
+  transform: translate3d(0, 20px, 0) scale(0.94) !important;
+}
+
+@keyframes app-modal-pop {
+  0% {
+    opacity: 0;
+    filter: blur(1.2px);
+    transform: translate3d(0, 24px, 0) scale(0.88);
+    animation-timing-function: cubic-bezier(0.14, 0.96, 0.24, 1);
+  }
+
+  38% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, -6px, 0) scale(1.038);
+    animation-timing-function: cubic-bezier(0.22, 1.28, 0.42, 1);
+  }
+
+  58% {
+    transform: translate3d(0, 2px, 0) scale(0.988);
+    animation-timing-function: cubic-bezier(0.18, 0.88, 0.24, 1);
+  }
+
+  76% {
+    transform: translate3d(0, -0.75px, 0) scale(1.006);
+    animation-timing-function: cubic-bezier(0.18, 0.88, 0.24, 1);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.app-modal-enter-active .gift-modal-motion,
+.app-modal-appear-active .gift-modal-motion,
+.app-modal-enter-active .coinback-modal-motion,
+.app-modal-appear-active .coinback-modal-motion,
+.app-modal-enter-active .power-up-modal-motion,
+.app-modal-appear-active .power-up-modal-motion,
+.app-modal-enter-active .safari-modal-motion,
+.app-modal-appear-active .safari-modal-motion {
+  animation: none;
+}
+
+.app-modal-enter-active .gift-modal-motion,
+.app-modal-appear-active .gift-modal-motion,
+.app-modal-enter-from .gift-modal-motion,
+.app-modal-appear-from .gift-modal-motion,
+.app-modal-leave-to .gift-modal-motion,
+.app-modal-leave-active .gift-modal-motion,
+.app-modal-enter-active .coinback-modal-motion,
+.app-modal-appear-active .coinback-modal-motion,
+.app-modal-enter-from .coinback-modal-motion,
+.app-modal-appear-from .coinback-modal-motion,
+.app-modal-leave-to .coinback-modal-motion,
+.app-modal-leave-active .coinback-modal-motion,
+.app-modal-enter-active .power-up-modal-motion,
+.app-modal-appear-active .power-up-modal-motion,
+.app-modal-enter-from .power-up-modal-motion,
+.app-modal-appear-from .power-up-modal-motion,
+.app-modal-leave-to .power-up-modal-motion,
+.app-modal-leave-active .power-up-modal-motion,
+.app-modal-enter-active .safari-modal-motion,
+.app-modal-appear-active .safari-modal-motion,
+.app-modal-enter-from .safari-modal-motion,
+.app-modal-appear-from .safari-modal-motion,
+.app-modal-leave-to .safari-modal-motion,
+.app-modal-leave-active .safari-modal-motion {
+  filter: none !important;
+  transition:
+    opacity 240ms cubic-bezier(0.18, 0.9, 0.24, 1),
+    transform 300ms cubic-bezier(0.18, 0.9, 0.24, 1);
+}
+
+@keyframes promo-modal-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 34px, 0) scale(0.88);
+    animation-timing-function: cubic-bezier(0.14, 0.96, 0.24, 1);
+  }
+
+  36% {
+    opacity: 1;
+    transform: translate3d(0, -7px, 0) scale(1.024);
+    animation-timing-function: cubic-bezier(0.22, 1.18, 0.42, 1);
+  }
+
+  58% {
+    transform: translate3d(0, 2.5px, 0) scale(0.992);
+    animation-timing-function: cubic-bezier(0.18, 0.88, 0.24, 1);
+  }
+
+  76% {
+    transform: translate3d(0, -1px, 0) scale(1.006);
+    animation-timing-function: cubic-bezier(0.18, 0.88, 0.24, 1);
+  }
+
+  90% {
+    transform: translate3d(0, 0.35px, 0) scale(0.9985);
+    animation-timing-function: cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-modal-enter-active,
+  .app-modal-appear-active,
+  .app-modal-leave-active,
+  .app-modal-enter-active .app-modal-motion,
+  .app-modal-appear-active .app-modal-motion,
+  .app-modal-leave-active .app-modal-motion {
+    animation: none;
+    transition-duration: 1ms;
+  }
+
+  .app-modal-enter-from .app-modal-motion,
+  .app-modal-appear-from .app-modal-motion,
+  .app-modal-leave-to .app-modal-motion {
+    filter: none;
+    transform: none;
+  }
+
+  .app-modal-enter-active .checkin-modal-static,
+  .app-modal-appear-active .checkin-modal-static {
+    transition-duration: 1ms !important;
+  }
+
+  .app-modal-enter-from .checkin-modal-static,
+  .app-modal-appear-from .checkin-modal-static {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  .app-modal-motion {
+    max-width: calc(100vw - 12px);
+    max-height: calc(100vh - max(18px, env(safe-area-inset-top)) - max(18px, env(safe-area-inset-bottom)));
+    max-height: calc(100dvh - max(18px, env(safe-area-inset-top)) - max(18px, env(safe-area-inset-bottom)));
+  }
+
+  html.app-legacy-viewport-units .app-modal-motion {
+    max-height: calc(var(--app-visual-viewport-height, 100vh) - max(18px, env(safe-area-inset-top)) - max(18px, env(safe-area-inset-bottom)));
+  }
+}
+
+@media (max-width: 390px) {
+  .app-modal-motion {
+    max-width: calc(100vw - 10px);
+  }
+}
+
+/* ============================================
+   SCROLLBAR
+   ============================================ */
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ============================================
+   FOCUS STYLES
+   ============================================ */
+:root {
+  --app-focus-ring-color: var(--color-hthy-purple);
+  --app-focus-ring-width: 2px;
+  --app-focus-ring-offset: 2px;
+}
+
+:focus-visible {
+  outline: var(--app-focus-ring-width) solid var(--app-focus-ring-color);
+  outline-offset: var(--app-focus-ring-offset);
+  border-radius: 4px;
+}
+
+/* 仅鼠标/触摸点击不显示焦点环，键盘导航（Tab）始终保留可见焦点。
+   不要改回 :focus-visible，否则会一并屏蔽键盘用户。 */
+:where(button, [role='button'], a[href], summary, [tabindex]):focus:not(:focus-visible) {
+  outline: none;
+}
+
+html.is-esc-closing-modal :focus,
+html.is-esc-closing-modal :focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* 全平台默认禁止选中文字和拖拽图片，表单输入保留正常选择能力。 */
+html,
+body,
+#__nuxt {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+* {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable='true'],
+[contenteditable=''],
+.allow-select,
+.allow-select * {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+}
+
+/* Prevent mobile browsers, especially iOS Safari, from auto-zooming focused fields. */
+@media (hover: none) and (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+button,
+a,
+[role='button'] {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+img,
+svg,
+picture,
+video,
+canvas {
+  -khtml-user-drag: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+  user-select: none;
+}
+
+img {
+  pointer-events: auto;
+}
+
+.mobile-header-shell {
+  isolation: isolate;
+  padding: 8px 10px 0;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.mobile-header-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 66px;
+  pointer-events: none;
+  background: linear-gradient(180deg, #151920 0%, rgba(21, 25, 32, 0.98) 74%, rgba(21, 25, 32, 0) 100%);
+  z-index: 0;
+}
+
+.mobile-header-panel {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  width: 100%;
+  min-height: 56px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom-color: rgba(255, 255, 255, 0.04);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(36, 38, 48, 0.97) 0%, rgba(21, 24, 32, 0.99) 58%, rgba(21, 25, 32, 0.99) 100%);
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.34),
+    0 0 34px rgba(164, 31, 253, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 rgba(255, 255, 255, 0.04);
+  background-clip: padding-box;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.mobile-header-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(205, 118, 255, 0.22), transparent 36%),
+    radial-gradient(circle at 100% 16%, rgba(42, 222, 166, 0.08), transparent 30%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08), transparent 20%, transparent 80%, rgba(255, 255, 255, 0.04));
+  opacity: 0.9;
+  z-index: 0;
+}
+
+.mobile-header-panel::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 21px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.82), transparent 78%);
+  opacity: 0.32;
+  z-index: 0;
+}
+
+.mobile-header-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.mobile-wallet-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 56px;
+  padding: 0 7px;
+}
+
+.mobile-wallet-header--locked-sc {
+  gap: 5px;
+}
+
+.mobile-wallet-balance,
+.mobile-wallet-add,
+.mobile-locked-sc,
+.mobile-download-button,
+.mobile-vip-button {
+  height: 40px;
+  border-radius: 15px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.045);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.035),
+    0 8px 18px rgba(0, 0, 0, 0.16);
+}
+
+.mobile-wallet-compact-switch {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 70px;
+}
+
+.mobile-wallet-compact-switch__label {
+  font-size: 15px;
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: 0 0 7px currentColor;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+
+.mobile-wallet-compact-switch__arrows {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  filter: drop-shadow(0 0 4px rgba(199, 116, 255, 0.16));
+}
+
+.mobile-wallet-compact-switch__arrow {
+  width: 0;
+  height: 0;
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.mobile-wallet-compact-switch__arrow--up {
+  border-bottom: 6px solid rgba(255, 255, 255, 0.34);
+}
+
+.mobile-wallet-compact-switch__arrow--down {
+  border-top: 6px solid rgba(255, 255, 255, 0.34);
+}
+
+.mobile-wallet-balance {
+  position: relative;
+  overflow: hidden;
+  contain: paint;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 7px;
+  min-width: 0;
+  padding: 4px 8px 4px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(circle at 8% 18%, var(--mobile-wallet-balance-left-glow, rgba(84, 255, 145, 0.09)), transparent 40%),
+    radial-gradient(circle at 92% 82%, var(--mobile-wallet-balance-right-glow, rgba(199, 116, 255, 0.07)), transparent 48%),
+    linear-gradient(160deg, rgba(24, 25, 34, 0.96), rgba(10, 11, 16, 0.96));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 6px 14px rgba(0, 0, 0, 0.18);
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  color: #fff;
+  transition: transform 0.2s ease;
+}
+
+.mobile-wallet-balance:active {
+  transform: scale(0.985);
+}
+
+.mobile-wallet-balance:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--mobile-wallet-accent, #c774ff) 68%, white);
+  outline-offset: 2px;
+}
+
+.mobile-wallet-header--locked-sc .mobile-wallet-balance {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+.mobile-wallet-header--standard .mobile-wallet-balance {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+.mobile-wallet-header--install-visible {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px 42px 48px;
+  column-gap: 5px;
+}
+
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-visible {
+  grid-template-columns: minmax(0, 1fr) 32px minmax(72px, 0.72fr) 42px 48px;
+}
+
+.mobile-wallet-header--install-visible .mobile-wallet-balance,
+.mobile-wallet-header--install-visible .mobile-wallet-add,
+.mobile-wallet-header--install-visible .mobile-locked-sc,
+.mobile-wallet-header--install-visible .mobile-download-button,
+.mobile-wallet-header--install-visible .mobile-vip-button {
+  width: 100%;
+}
+
+.mobile-wallet-header--install-visible .mobile-wallet-balance,
+.mobile-wallet-header--install-visible .mobile-locked-sc {
+  max-width: none;
+}
+
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-wallet-balance {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-locked-sc {
+  flex: 0 1 120px;
+  max-width: 120px;
+}
+
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px minmax(74px, auto) 48px;
+  column-gap: 5px;
+}
+
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-wallet-balance,
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-wallet-add,
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-locked-sc,
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-vip-button {
+  width: 100%;
+}
+
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-wallet-balance,
+.mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-locked-sc {
+  max-width: none;
+}
+
+.mobile-wallet-balance::before {
+  content: none;
+}
+
+.mobile-wallet-balance--coin .mobile-wallet-balance__amount {
+  color: #fff;
+  font-size: 15px;
+}
+
+
+.mobile-wallet-balance__amount {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 2px 0 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 15.5px;
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 14px rgba(255, 255, 255, 0.12);
+}
+
+.mobile-wallet-balance--long .mobile-wallet-balance__amount {
+  padding-inline: 5px;
+  font-size: 13.5px;
+  letter-spacing: -0.05em;
+}
+
+.mobile-wallet-balance--very-long .mobile-wallet-balance__amount {
+  padding-inline: 4px;
+  font-size: 12px;
+  letter-spacing: -0.07em;
+}
+
+.mobile-wallet-balance--long .mobile-wallet-balance__char--digit,
+.mobile-wallet-balance--very-long .mobile-wallet-balance__char--digit {
+  min-width: 0.5em;
+}
+
+.mobile-wallet-balance--very-long .mobile-wallet-balance__char--symbol {
+  transform: scaleX(0.88);
+  transform-origin: center;
+}
+
+.mobile-wallet-add {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 0 0 32px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 32px;
+  min-width: 0;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--mobile-wallet-add-bg, linear-gradient(180deg, rgba(164, 31, 253, 0.76) 0%, rgba(87, 0, 217, 0.68) 100%));
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 5px 12px rgba(68, 0, 145, 0.2);
+  backdrop-filter: blur(8px) saturate(1.08);
+  -webkit-backdrop-filter: blur(8px) saturate(1.08);
+  transition: border-color 0.2s ease, filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mobile-wallet-add::after {
+  content: none;
+}
+
+.mobile-wallet-header--locked-sc .mobile-wallet-add {
+  margin-left: -2px;
+  margin-right: -1px;
+}
+
+.mobile-wallet-add:active {
+  transform: scale(0.92);
+  filter: brightness(1.08) saturate(1.08);
+}
+
+.mobile-wallet-add svg {
+  position: relative;
+  z-index: 1;
+  width: 15px;
+  height: 15px;
+  filter: none;
+}
+
+.mobile-locked-sc {
+  position: relative;
+  overflow: visible;
+  display: inline-grid;
+  flex: 0 1 auto;
+  width: max-content;
+  min-width: 0;
+  max-width: 104px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: flex-start;
+  column-gap: 2px;
+  padding: 0 8px 0 10px;
+  border-radius: 15px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.052), transparent 48%),
+    radial-gradient(circle at 24% 0%, rgba(108, 222, 38, 0.08), transparent 54%),
+    #38394E;
+  color: rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.14),
+    0 8px 18px rgba(0, 0, 0, 0.16);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-locked-sc:active {
+  transform: scale(0.96);
+}
+
+.mobile-locked-sc__label {
+  flex: 0 0 auto;
+  color: #6CDE26;
+  font-size: 13.5px;
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.mobile-locked-sc__amount {
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: none;
+  overflow: hidden;
+  color: rgba(226, 230, 238, 0.72);
+  font-size: 13px;
+  font-weight: 850;
+  line-height: 1;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-locked-sc__info {
+  display: inline-flex;
+  justify-self: end;
+  margin-left: -1px;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.mobile-locked-sc__info svg {
+  width: 13px;
+  height: 13px;
+}
+
+.mobile-locked-sc__tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 8;
+  width: 188px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 16, 22, 0.96);
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -6px, 0) scale(0.96);
+  transform-origin: 88% 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.mobile-locked-sc__tooltip::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  bottom: 100%;
+  width: 9px;
+  height: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 16, 22, 0.96);
+  transform: translateY(50%) rotate(45deg);
+}
+
+.mobile-locked-sc--open .mobile-locked-sc__tooltip {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.mobile-download-button {
+  position: relative;
+  overflow: visible;
+  display: inline-flex;
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075), transparent 46%),
+    radial-gradient(circle at 50% 12%, rgba(199, 116, 255, 0.14), transparent 42%),
+    linear-gradient(145deg, rgba(8, 10, 15, 0.88), rgba(25, 20, 35, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.035),
+    0 8px 18px rgba(0, 0, 0, 0.16);
+  color: #fff;
+  transition: border-color 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+}
+
+.mobile-download-button::before {
+  content: none;
+}
+
+.mobile-download-button::after {
+  content: none;
+}
+
+.mobile-download-button:active {
+  transform: scale(0.96);
+}
+
+.mobile-download-button__icon {
+  position: relative;
+  z-index: 1;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.28));
+}
+
+.mobile-download-button__reward {
+  position: absolute;
+  z-index: 3;
+  top: -7px;
+  right: -8px;
+  display: inline-flex;
+  height: 17px;
+  min-width: 43px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px 8px 8px 0;
+  border: 0;
+  background: #ffd21f;
+  color: #241600;
+  font-size: 8px;
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: 0;
+  text-shadow: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.mobile-vip-button {
+  position: relative;
+  overflow: visible;
+  display: inline-flex;
+  flex: 0 0 48px;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-width: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.075), transparent 46%),
+    radial-gradient(circle at 50% 12%, var(--mobile-vip-glow-soft, rgba(255, 216, 106, 0.2)), transparent 42%),
+    linear-gradient(145deg, var(--mobile-vip-bg-start, rgba(255, 210, 105, 0.34)) 0%, var(--mobile-vip-bg-mid, rgba(255, 210, 105, 0.18)) 44%, var(--mobile-vip-bg-end, rgba(24, 18, 8, 0.94)) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.035),
+    0 8px 18px rgba(0, 0, 0, 0.18),
+    0 0 14px var(--mobile-vip-glow-mid, rgba(255, 194, 64, 0.08));
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.mobile-vip-button::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  z-index: -1;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 50%, var(--mobile-vip-glow-strong, rgba(255, 202, 82, 0.18)), transparent 64%);
+  opacity: 0.56;
+}
+
+.mobile-vip-button:active {
+  transform: scale(0.96);
+}
+
+.mobile-vip-button__icon {
+  width: 30px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.32));
+}
+
+.mobile-vip-button__placeholder {
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.72);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.mobile-guest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.mobile-guest-brand {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  height: 40px;
+  align-items: center;
+  gap: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: #fff;
+  box-shadow: none;
+  isolation: isolate;
+}
+
+.mobile-guest-brand::before {
+  display: none;
+}
+
+.mobile-guest-brand:active::before {
+  display: none;
+}
+
+.mobile-guest-brand__badge {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 37px;
+  height: 37px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.mobile-guest-brand__logo {
+  position: relative;
+  z-index: 1;
+  display: block;
+  min-width: 0;
+  width: auto;
+  height: 28px;
+  flex: 0 1 auto;
+  object-fit: contain;
+}
+
+.mobile-guest-brand__word {
+  position: relative;
+  z-index: 1;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mobile-guest-actions {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+
+.mobile-header-icon-button,
+.mobile-guest-login,
+.mobile-guest-signup {
+  display: inline-flex;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #fff;
+  transition: border-color 0.2s ease, background 0.2s ease, filter 0.2s ease, transform 0.2s ease;
+}
+
+.mobile-header-icon-button {
+  width: 38px;
+  background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.66);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.mobile-guest-login {
+  padding: 0 12px;
+  border: 1px solid rgba(73, 207, 255, 0.7);
+  background: rgba(12, 33, 86, 0.9);
+  color: #d8f8ff;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.mobile-guest-signup {
+  padding: 0 12px;
+  border: 0;
+  background: linear-gradient(103.24deg, #00d9ff 0%, #635bff 52%, #a82bff 100%);
+  background-clip: padding-box;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 2px 12px rgba(99, 91, 255, 0.32);
+}
+
+.mobile-header-icon-button:active,
+.mobile-guest-login:active,
+.mobile-guest-signup:active {
+  transform: scale(0.96);
+}
+
+@media (max-width: 420px) {
+  .mobile-wallet-header {
+    gap: 5px;
+    padding: 0 7px;
+  }
+
+  .mobile-wallet-header--locked-sc {
+    gap: 4px;
+  }
+
+  .mobile-wallet-balance,
+  .mobile-wallet-add,
+  .mobile-locked-sc,
+  .mobile-download-button,
+  .mobile-vip-button {
+    height: 38px;
+    border-radius: 13px;
+  }
+
+  .mobile-wallet-balance {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 6px;
+    padding: 3px 7px 3px 4px;
+  }
+
+  .mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-wallet-balance {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-locked-sc {
+    flex: 0 1 112px;
+    max-width: 112px;
+  }
+
+  .mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden {
+    grid-template-columns: minmax(0, 1fr) 30px minmax(70px, auto) 46px;
+    column-gap: 4px;
+  }
+
+  .mobile-wallet-header--install-visible {
+    grid-template-columns: minmax(0, 1fr) 30px 38px 46px;
+    column-gap: 4px;
+  }
+
+  .mobile-wallet-header--locked-sc.mobile-wallet-header--install-visible {
+    grid-template-columns: minmax(0, 1fr) 30px minmax(64px, 0.72fr) 38px 46px;
+  }
+
+  .mobile-wallet-balance__amount {
+    font-size: 15px;
+  }
+
+  .mobile-wallet-balance--coin .mobile-wallet-balance__amount {
+    font-size: 15px;
+  }
+
+  .mobile-wallet-balance--long .mobile-wallet-balance__amount {
+    padding: 0 2px 0 7px;
+    font-size: 13px;
+  }
+
+  .mobile-wallet-balance--very-long .mobile-wallet-balance__amount {
+    padding: 0 1px 0 6px;
+    font-size: 11.5px;
+  }
+
+  .mobile-wallet-add {
+    flex-basis: 29px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+  }
+
+  .mobile-locked-sc {
+    max-width: 98px;
+    column-gap: 1px;
+    padding: 0 7px 0 9px;
+    border-radius: 13px;
+  }
+
+  .mobile-locked-sc__label {
+    font-size: 13px;
+  }
+
+  .mobile-locked-sc__amount {
+    font-size: 12.5px;
+  }
+
+  .mobile-locked-sc__info {
+    width: 15px;
+    height: 15px;
+  }
+
+  .mobile-locked-sc__info svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .mobile-vip-button {
+    flex-basis: 46px;
+    width: 46px;
+  }
+
+  .mobile-download-button {
+    flex-basis: 38px;
+    width: 38px;
+  }
+
+  .mobile-download-button__icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .mobile-download-button__reward {
+    top: -6px;
+    right: -8px;
+    height: 16px;
+    min-width: 41px;
+    border-radius: 8px 8px 8px 0;
+    font-size: 7.6px;
+  }
+
+  .mobile-vip-button__icon {
+    width: 29px;
+    height: auto;
+  }
+
+  .mobile-vip-button__placeholder {
+    font-size: 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .mobile-wallet-header {
+    gap: 4px;
+    height: 52px;
+    padding: 0 6px;
+  }
+
+  .mobile-wallet-header--locked-sc {
+    gap: 3px;
+  }
+
+  .mobile-wallet-balance,
+  .mobile-wallet-add,
+  .mobile-locked-sc,
+  .mobile-download-button,
+  .mobile-vip-button {
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .mobile-wallet-balance__amount {
+    padding: 0 1px 0 6px;
+    font-size: 14px;
+  }
+
+  .mobile-wallet-balance--coin .mobile-wallet-balance__amount {
+    font-size: 14px;
+  }
+
+  .mobile-wallet-balance--long .mobile-wallet-balance__amount {
+    padding: 0 1px 0 6px;
+    font-size: 12px;
+  }
+
+  .mobile-wallet-balance--very-long .mobile-wallet-balance__amount {
+    padding: 0 1px 0 5px;
+    font-size: 10.8px;
+  }
+
+  .mobile-wallet-balance {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 5px;
+    padding: 3px 4px;
+  }
+
+  .mobile-wallet-compact-switch {
+    gap: 4px;
+    min-width: 39px;
+  }
+
+  .mobile-wallet-compact-switch__label {
+    font-size: 14px;
+  }
+
+  .mobile-wallet-compact-switch__arrows {
+    transform: scale(0.9);
+  }
+
+  .mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-wallet-balance {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden .mobile-locked-sc {
+    flex: 0 1 98px;
+    max-width: 98px;
+  }
+
+  .mobile-wallet-header--locked-sc.mobile-wallet-header--install-hidden {
+    grid-template-columns: minmax(0, 1fr) 28px minmax(62px, auto) 40px;
+    column-gap: 3px;
+  }
+
+  .mobile-wallet-header--install-visible {
+    grid-template-columns: minmax(0, 1fr) 28px 34px 40px;
+    column-gap: 3px;
+  }
+
+  .mobile-wallet-header--locked-sc.mobile-wallet-header--install-visible {
+    grid-template-columns: minmax(0, 1fr) 28px minmax(54px, 0.68fr) 34px 40px;
+  }
+
+  .mobile-wallet-add {
+    flex-basis: 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+  }
+
+  .mobile-wallet-add svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .mobile-locked-sc {
+    max-width: 84px;
+    column-gap: 0;
+    padding: 0 5px;
+    border-radius: 12px;
+  }
+
+  .mobile-locked-sc__label {
+    font-size: 12px;
+  }
+
+  .mobile-locked-sc__amount {
+    font-size: 11px;
+  }
+
+  .mobile-locked-sc__info {
+    width: 13px;
+    height: 13px;
+  }
+
+  .mobile-locked-sc__info svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  .mobile-locked-sc__tooltip {
+    right: -4px;
+    width: 174px;
+    font-size: 10.5px;
+  }
+
+  .mobile-vip-button {
+    flex-basis: 40px;
+    width: 40px;
+  }
+
+  .mobile-download-button {
+    flex-basis: 34px;
+    width: 34px;
+  }
+
+  .mobile-download-button__icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .mobile-download-button__reward {
+    top: -6px;
+    right: -7px;
+    height: 15px;
+    min-width: 39px;
+    border-radius: 8px 8px 8px 0;
+    font-size: 7.2px;
+  }
+
+  .mobile-vip-button__icon {
+    width: 26px;
+    height: auto;
+  }
+
+  .mobile-header-shell {
+    padding: 7px 8px 0;
+  }
+
+  .mobile-header-shell::before {
+    height: 62px;
+  }
+
+  .mobile-header-panel,
+  .mobile-guest-header {
+    min-height: 52px;
+  }
+
+  .mobile-guest-brand {
+    height: 36px;
+    gap: 0;
+    padding: 0;
+  }
+
+  .mobile-guest-brand__badge {
+    width: 31px;
+    height: 31px;
+  }
+
+  .mobile-guest-brand__logo {
+    height: 24px;
+  }
+
+  .mobile-guest-actions {
+    gap: 4px;
+  }
+
+  .mobile-header-icon-button,
+  .mobile-guest-login,
+  .mobile-guest-signup {
+    height: 34px;
+    border-radius: 12px;
+    font-size: 11px;
+  }
+
+  .mobile-header-icon-button {
+    width: 34px;
+  }
+
+  .mobile-guest-login,
+  .mobile-guest-signup {
+    padding: 0 9px;
+  }
+}
+
+/* ============================================
+   INTERACTIVE CURSORS
+   ============================================ */
+button:not(:disabled),
+a[href],
+summary,
+select,
+label[for],
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  cursor: pointer !important;
+}
+
+button:not(:disabled) *,
+a[href] *,
+summary *,
+label[for] *,
+[role="button"] *,
+input[type="button"] *,
+input[type="submit"] *,
+input[type="reset"] * {
+  cursor: inherit !important;
+}
+
+button:disabled,
+[aria-disabled='true'],
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed !important;
+}
+
+/* ============================================
+   HTHY PURPLE BUTTON
+   ============================================ */
+.btn-hthy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--color-hthy-purple) 0%, var(--color-hthy-purple-dark) 100%);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-hthy:hover {
+  background: linear-gradient(135deg, var(--color-hthy-purple-light) 0%, var(--color-hthy-purple) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(166, 57, 245, 0.3);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 24px;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent;
+  color: white;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-outline:hover {
+  background: var(--color-bg-card);
+  border-color: var(--color-border-hover);
+  color: white;
+}
+
+/* ============================================
+   PREMIUM BUTTON MATERIAL
+   ============================================ */
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .payment-method-modal__option,
+  .checkin-cta
+) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-tap-highlight-color: transparent;
+  background-blend-mode: screen, normal;
+  transition:
+    transform 0.22s cubic-bezier(0.18, 0.9, 0.24, 1),
+    filter 0.22s ease,
+    box-shadow 0.22s cubic-bezier(0.18, 0.9, 0.24, 1);
+}
+
+:where(
+  .btn-hthy,
+  .header-cta,
+  .guest-action--primary,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button--ready,
+  .safari-modal__deposit,
+  .checkin-cta
+) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 9px 16px rgba(255, 255, 255, 0.13),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.22),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.12),
+    0 12px 0 rgba(0, 0, 0, 0.08),
+    0 18px 34px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+:where(
+  .btn-outline,
+  .guest-action--ghost,
+  .payment-method-modal__option,
+  .mobile-bonus-strip__button--idle
+) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 8px 14px rgba(255, 255, 255, 0.055),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.28),
+    0 10px 0 rgba(0, 0, 0, 0.06),
+    0 14px 26px rgba(0, 0, 0, 0.2);
+}
+
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .checkin-cta
+)::before {
+  content: '';
+  position: absolute;
+  inset: 1px 1px auto;
+  z-index: -1;
+  height: 48%;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.46), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+  opacity: 0.62;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s cubic-bezier(0.18, 0.9, 0.24, 1);
+}
+
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .checkin-cta
+)::after {
+  content: '';
+  position: absolute;
+  top: -75%;
+  bottom: -75%;
+  left: -78%;
+  z-index: -1;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.02) 21%,
+    rgba(255, 255, 255, 0.42) 48%,
+    rgba(255, 255, 255, 0.15) 59%,
+    transparent 82%
+  );
+  filter: blur(0.6px);
+  opacity: 0;
+  transform: skewX(-20deg) translateX(0);
+}
+
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .payment-method-modal__option,
+  .checkin-cta
+):hover:not(:disabled) {
+  filter: brightness(1.055) saturate(1.04);
+}
+
+:where(
+  .btn-hthy,
+  .header-cta,
+  .guest-action--primary,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button--ready,
+  .safari-modal__deposit,
+  .checkin-cta
+):hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 10px 18px rgba(255, 255, 255, 0.16),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.2),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.1),
+    0 13px 0 rgba(0, 0, 0, 0.075),
+    0 22px 40px rgba(0, 0, 0, 0.28),
+    0 0 0 1px rgba(255, 255, 255, 0.11);
+}
+
+:where(
+  .btn-outline,
+  .guest-action--ghost,
+  .payment-method-modal__option,
+  .mobile-bonus-strip__button--idle
+):hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 9px 16px rgba(255, 255, 255, 0.075),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.26),
+    0 11px 0 rgba(0, 0, 0, 0.055),
+    0 18px 30px rgba(0, 0, 0, 0.22);
+}
+
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .checkin-cta
+):hover:not(:disabled)::after {
+  animation: premium-button-shine-sweep 0.82s cubic-bezier(0.18, 0.9, 0.24, 1) both;
+}
+
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .checkin-cta
+):hover:not(:disabled)::before {
+  opacity: 0.82;
+  transform: translateY(-1px);
+}
+
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .payment-method-modal__option,
+  .checkin-cta
+):active:not(:disabled) {
+  transform: translateY(2px) scale(0.982);
+  filter: brightness(0.96) saturate(1.01);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 3px 8px rgba(0, 0, 0, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16),
+    0 5px 12px rgba(0, 0, 0, 0.18);
+}
+
+@keyframes premium-button-shine-sweep {
+  0% {
+    opacity: 0;
+    transform: skewX(-20deg) translateX(0);
+  }
+
+  22% {
+    opacity: 0.82;
+  }
+
+  72% {
+    opacity: 0.64;
+  }
+
+  100% {
+    opacity: 0;
+    transform: skewX(-20deg) translateX(430%);
+  }
+}
+
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .payment-method-modal__option,
+  .checkin-cta
+):disabled {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 18px rgba(0, 0, 0, 0.12);
+}
+
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .checkin-cta
+):disabled::before,
+:where(
+  .btn-hthy,
+  .btn-outline,
+  .header-cta,
+  .guest-action,
+  .auth-submit,
+  .auth-code-row__button,
+  .purchase-card__button,
+  .quick-buy-card__button,
+  .activity-banner-card__button,
+  .deal-ticket__price,
+  .game-card-play-button,
+  .mobile-bonus-strip__button,
+  .safari-modal__deposit,
+  .checkin-cta
+):disabled::after {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    .btn-hthy,
+    .btn-outline,
+    .header-cta,
+    .guest-action,
+    .auth-submit,
+    .auth-code-row__button,
+    .purchase-card__button,
+    .quick-buy-card__button,
+    .activity-banner-card__button,
+    .deal-ticket__price,
+    .game-card-play-button,
+    .mobile-bonus-strip__button,
+    .safari-modal__deposit,
+    .payment-method-modal__option,
+    .checkin-cta
+  ),
+  :where(
+    .btn-hthy,
+    .btn-outline,
+    .header-cta,
+    .guest-action,
+    .auth-submit,
+    .auth-code-row__button,
+    .purchase-card__button,
+    .quick-buy-card__button,
+    .activity-banner-card__button,
+    .deal-ticket__price,
+    .game-card-play-button,
+    .mobile-bonus-strip__button,
+    .safari-modal__deposit,
+    .payment-method-modal__option,
+    .checkin-cta
+  )::before,
+  :where(
+    .btn-hthy,
+    .btn-outline,
+    .header-cta,
+    .guest-action,
+    .auth-submit,
+    .auth-code-row__button,
+    .purchase-card__button,
+    .quick-buy-card__button,
+    .activity-banner-card__button,
+    .deal-ticket__price,
+    .game-card-play-button,
+    .mobile-bonus-strip__button,
+    .safari-modal__deposit,
+    .payment-method-modal__option,
+    .checkin-cta
+  )::after {
+    animation: none;
+    transition-duration: 1ms;
+  }
+
+  :where(
+    .btn-hthy,
+    .btn-outline,
+    .header-cta,
+    .guest-action,
+    .auth-submit,
+    .auth-code-row__button,
+    .purchase-card__button,
+    .quick-buy-card__button,
+    .activity-banner-card__button,
+    .deal-ticket__price,
+    .game-card-play-button,
+    .mobile-bonus-strip__button,
+    .safari-modal__deposit,
+    .payment-method-modal__option,
+    .checkin-cta
+  )::after {
+    opacity: 0;
+  }
+}
+
+.game-card-entry-shell {
+  min-width: 0;
+}
+
+.wallet-switch-tug--to-end {
+  transform-origin: left center;
+  animation: wallet-switch-track-tug-end 560ms cubic-bezier(0.2, 0.82, 0.22, 1) both;
+}
+
+.wallet-switch-tug--to-start {
+  transform-origin: right center;
+  animation: wallet-switch-track-tug-start 560ms cubic-bezier(0.2, 0.82, 0.22, 1) both;
+}
+
+.wallet-switch-tug--to-end .wallet-switch-tug__thumb {
+  transform-origin: right center;
+  animation: wallet-switch-thumb-tug-end 560ms cubic-bezier(0.18, 0.88, 0.22, 1) both;
+}
+
+.wallet-switch-tug--to-start .wallet-switch-tug__thumb {
+  transform-origin: left center;
+  animation: wallet-switch-thumb-tug-start 560ms cubic-bezier(0.18, 0.88, 0.22, 1) both;
+}
+
+@keyframes wallet-switch-track-tug-end {
+  0%, 100% { transform: translateX(0) scale(1); }
+  24% { transform: translateX(1px) scaleX(1.045) scaleY(0.97); }
+  50% { transform: translateX(-0.5px) scaleX(0.988) scaleY(1.015); }
+  72% { transform: translateX(0.25px) scaleX(1.01) scaleY(0.993); }
+}
+
+@keyframes wallet-switch-track-tug-start {
+  0%, 100% { transform: translateX(0) scale(1); }
+  24% { transform: translateX(-1px) scaleX(1.045) scaleY(0.97); }
+  50% { transform: translateX(0.5px) scaleX(0.988) scaleY(1.015); }
+  72% { transform: translateX(-0.25px) scaleX(1.01) scaleY(0.993); }
+}
+
+@keyframes wallet-switch-thumb-tug-end {
+  0% { transform: translate3d(calc(var(--wallet-switch-thumb-x) - var(--wallet-switch-thumb-travel)), -50%, 0) scale(1); }
+  30% { transform: translate3d(calc(var(--wallet-switch-thumb-x) + 2px), -50%, 0) scaleX(1.08) scaleY(0.94); }
+  54% { transform: translate3d(calc(var(--wallet-switch-thumb-x) - 1.5px), -50%, 0) scaleX(0.98) scaleY(1.03); }
+  76% { transform: translate3d(calc(var(--wallet-switch-thumb-x) + 0.5px), -50%, 0) scaleX(1.015) scaleY(0.992); }
+  100% { transform: translate3d(var(--wallet-switch-thumb-x), -50%, 0) scale(1); }
+}
+
+@keyframes wallet-switch-thumb-tug-start {
+  0% { transform: translate3d(calc(var(--wallet-switch-thumb-x) + var(--wallet-switch-thumb-travel)), -50%, 0) scale(1); }
+  30% { transform: translate3d(calc(var(--wallet-switch-thumb-x) - 2px), -50%, 0) scaleX(1.08) scaleY(0.94); }
+  54% { transform: translate3d(calc(var(--wallet-switch-thumb-x) + 1.5px), -50%, 0) scaleX(0.98) scaleY(1.03); }
+  76% { transform: translate3d(calc(var(--wallet-switch-thumb-x) - 0.5px), -50%, 0) scaleX(1.015) scaleY(0.992); }
+  100% { transform: translate3d(var(--wallet-switch-thumb-x), -50%, 0) scale(1); }
+}
+
+@media (max-width: 1000px) {
+  .wallet-switch-tug--to-end {
+    animation-name: mobile-wallet-switch-track-tug-end;
+  }
+
+  .wallet-switch-tug--to-start {
+    animation-name: mobile-wallet-switch-track-tug-start;
+  }
+
+  .wallet-switch-tug--to-end .wallet-switch-tug__thumb {
+    animation-name: mobile-wallet-switch-thumb-tug-end;
+  }
+
+  .wallet-switch-tug--to-start .wallet-switch-tug__thumb {
+    animation-name: mobile-wallet-switch-thumb-tug-start;
+  }
+
+  @keyframes mobile-wallet-switch-track-tug-end {
+    0%, 100% { transform: translateX(0) scale(1); }
+    24% { transform: translateX(0.5px) scaleX(1.02) scaleY(0.985); }
+    50% { transform: translateX(-0.25px) scaleX(0.994) scaleY(1.008); }
+    72% { transform: translateX(0.1px) scaleX(1.004) scaleY(0.997); }
+  }
+
+  @keyframes mobile-wallet-switch-track-tug-start {
+    0%, 100% { transform: translateX(0) scale(1); }
+    24% { transform: translateX(-0.5px) scaleX(1.02) scaleY(0.985); }
+    50% { transform: translateX(0.25px) scaleX(0.994) scaleY(1.008); }
+    72% { transform: translateX(-0.1px) scaleX(1.004) scaleY(0.997); }
+  }
+
+  @keyframes mobile-wallet-switch-thumb-tug-end {
+    0% { transform: translate3d(calc(var(--wallet-switch-thumb-x) - var(--wallet-switch-thumb-travel)), -50%, 0) scale(1); }
+    30% { transform: translate3d(calc(var(--wallet-switch-thumb-x) + 1px), -50%, 0) scaleX(1.04) scaleY(0.97); }
+    54% { transform: translate3d(calc(var(--wallet-switch-thumb-x) - 0.75px), -50%, 0) scaleX(0.99) scaleY(1.015); }
+    76% { transform: translate3d(calc(var(--wallet-switch-thumb-x) + 0.25px), -50%, 0) scaleX(1.008) scaleY(0.996); }
+    100% { transform: translate3d(var(--wallet-switch-thumb-x), -50%, 0) scale(1); }
+  }
+
+  @keyframes mobile-wallet-switch-thumb-tug-start {
+    0% { transform: translate3d(calc(var(--wallet-switch-thumb-x) + var(--wallet-switch-thumb-travel)), -50%, 0) scale(1); }
+    30% { transform: translate3d(calc(var(--wallet-switch-thumb-x) - 1px), -50%, 0) scaleX(1.04) scaleY(0.97); }
+    54% { transform: translate3d(calc(var(--wallet-switch-thumb-x) + 0.75px), -50%, 0) scaleX(0.99) scaleY(1.015); }
+    76% { transform: translate3d(calc(var(--wallet-switch-thumb-x) - 0.25px), -50%, 0) scaleX(1.008) scaleY(0.996); }
+    100% { transform: translate3d(var(--wallet-switch-thumb-x), -50%, 0) scale(1); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-switch-tug,
+  .wallet-switch-tug__thumb {
+    animation: none !important;
+  }
+}
+
+/* Activity dialogs share the Daily Check-In close control while each modal
+   keeps ownership of its top/right positioning. */
+.activity-modal-close {
+  --activity-modal-close-position: translate(0, 0);
+  --activity-modal-close-scale: 1;
+  display: inline-flex !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  cursor: pointer !important;
+  filter: none !important;
+  opacity: 1 !important;
+  transform: var(--activity-modal-close-position) scale(var(--activity-modal-close-scale)) !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+}
+
+.activity-modal-close:hover:not(:disabled) {
+  --activity-modal-close-scale: 1.05;
+  filter: none !important;
+  opacity: 0.95 !important;
+}
+
+.activity-modal-close:disabled {
+  --activity-modal-close-scale: 1;
+  cursor: default !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.activity-modal-close > img {
+  display: block !important;
+  width: 24px !important;
+  height: 24px !important;
+  opacity: 0.95 !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)) !important;
+}
+
+@media (max-width: 1000px) {
+  .activity-modal-close {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+  }
+
+  .activity-modal-close > img {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
+/* Pinch zoom multiplies fixed-layer backing stores on mobile. Keep navigation
+   usable while dropping effects that can exhaust the browser GPU process. */
+@media (hover: none) and (pointer: coarse) {
+  html.is-home-pinch-zoomed .mobile-header-shell,
+  html.is-home-pinch-zoomed .mobile-header-panel,
+  html.is-home-pinch-zoomed .mobile-bottom-nav,
+  html.is-home-pinch-zoomed .mobile-bottom-nav__active,
+  html.is-home-pinch-zoomed .mobile-bottom-nav__icon-wrap,
+  html.is-home-pinch-zoomed .mobile-bottom-nav__inner-circle,
+  html.is-home-pinch-zoomed .mobile-back-to-top-button {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+
+  html.is-home-pinch-zoomed .mobile-header-shell,
+  html.is-home-pinch-zoomed .mobile-header-panel,
+  html.is-home-pinch-zoomed .mobile-bottom-nav {
+    transform: none !important;
+  }
+
+  html.is-home-pinch-zoomed .mobile-header-panel::before,
+  html.is-home-pinch-zoomed .mobile-header-panel::after,
+  html.is-home-pinch-zoomed .mobile-back-to-top-button__glow {
+    animation: none !important;
+    display: none !important;
+  }
+
+  html.is-home-pinch-zoomed .mobile-guest-brand__logo {
+    visibility: hidden !important;
+  }
+}
+/* Shared compact controls and game-card tokens. */
+:root {
+  --app-control-surface: #17152f;
+  --app-control-border: #51436f;
+  --app-control-hover: #29203f;
+  --app-game-radius: 8px;
+  --app-game-border: #65569b;
+  --app-game-shadow: 0 3px 10px #7749bb33;
+}

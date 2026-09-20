@@ -1,0 +1,372 @@
+- generic [ref=f32e3]:
+  - status [ref=f32e4]: PhiBoss Casino
+  - generic [ref=f32e6]:
+    - banner [ref=f32e7]:
+      - generic [ref=f32e8]:
+        - link [ref=f32e9] [cursor=pointer]:
+          - /url: /
+          - img "PHIBOSS" [ref=f32e11]
+        - button "Toggle navigation" [ref=f32e13] [cursor=pointer]
+      - generic [ref=f32e14]:
+        - button "Log In" [ref=f32e15] [cursor=pointer]
+        - button "Sign Up" [ref=f32e16] [cursor=pointer]
+    - complementary "Primary navigation" [ref=f32e17]:
+      - navigation [ref=f32e18]:
+        - link "Casino" [ref=f32e19] [cursor=pointer]:
+          - /url: /
+        - link "Shop" [ref=f32e22] [cursor=pointer]:
+          - /url: /recharge
+        - link "Game" [ref=f32e25] [cursor=pointer]:
+          - /url: /games
+        - link "Bronze" [ref=f32e28] [cursor=pointer]:
+          - /url: /vip
+        - link "Redeem" [ref=f32e31] [cursor=pointer]:
+          - /url: /redeem
+        - link "Promos" [ref=f32e34] [cursor=pointer]:
+          - /url: /promotions
+        - button "Install" [ref=f32e37] [cursor=pointer]
+    - main [ref=f32e40]:
+      - generic [ref=f32e41]:
+        - generic [ref=f32e42]:
+          - generic [ref=f32e44] [cursor=pointer]:
+            - img "PhiBoss Casino" [ref=f32e46]
+            - generic "Choose featured banner" [ref=f32e48]:
+              - button "Go to banner 1" [ref=f32e49]
+              - button "Go to banner 2" [ref=f32e50]
+              - button "Go to banner 3" [ref=f32e51]
+              - button "Go to banner 4" [ref=f32e52]
+            - button "Previous banner"
+            - button "Next banner"
+          - generic [ref=f32e56]:
+            - button "Daily Check-In" [ref=f32e58] [cursor=pointer]:
+              - img "Daily Check-In"
+            - button "SC Treasure Vault" [ref=f32e60] [cursor=pointer]:
+              - img "SC Treasure Vault"
+            - button "New Player Gift" [ref=f32e62] [cursor=pointer]:
+              - img "New Player Gift"
+            - button "Savings Safari Collect SC as you play" [ref=f32e64] [cursor=pointer]:
+              - img "Savings Safari"
+              - generic [ref=f32e65]: Collect SC as you play
+            - button "Fortune Day By Day" [ref=f32e69] [cursor=pointer]:
+              - img "Fortune Day By Day"
+            - button "Bonus Ladder" [ref=f32e71] [cursor=pointer]:
+              - img "Bonus Ladder"
+            - button "Carnival of Rewards Spin Progress" [ref=f32e73] [cursor=pointer]:
+              - img "Carnival of Rewards"
+              - generic [ref=f32e75]:
+                - generic [ref=f32e76]: Spin Progress
+                - progressbar "Spin progress, seven stages" [ref=f32e77]
+            - button "Install Rewards" [ref=f32e86] [cursor=pointer]:
+              - img "Install Rewards"
+            - button "More Promotions For You" [ref=f32e88] [cursor=pointer]:
+              - img "More Promotions For You"
+          - region [ref=f32e89]:
+            - generic [ref=f32e90]:
+              - heading "Top Games" [level=2] [ref=f32e93]
+              - generic [ref=f32e94]:
+                - button "Previous top games" [disabled] [ref=f32e95]
+                - button "Next top games" [ref=f32e98] [cursor=pointer]
+            - generic [ref=f32e103]:
+              - article [ref=f32e105]:
+                - generic [aria-hidden]:
+                  - generic: TOP 1
+                - button [ref=f32e108] [cursor=pointer]:
+                  - generic [ref=f32e109]:
+                    - img "Lucky Piggy" [ref=f32e111]
+                    - generic [ref=f32e112]:
+                      - heading "Lucky Piggy" [level=3] [ref=f32e113]
+                      - paragraph [ref=f32e114]: PG
+              - article [ref=f32e116]:
+                - generic [aria-hidden]:
+                  - generic: TOP 2
+                - button [ref=f32e119] [cursor=pointer]:
+                  - generic [ref=f32e120]:
+                    - img "Fortune Coins" [ref=f32e122]
+                    - generic [ref=f32e123]:
+                      - heading "Fortune Coins" [level=3] [ref=f32e124]
+                      - paragraph [ref=f32e125]: TADA
+              - article [ref=f32e127]:
+                - generic [aria-hidden]:
+                  - generic: TOP 3
+                - button [ref=f32e130] [cursor=pointer]:
+                  - generic [ref=f32e131]:
+                    - img "7 Clovers of Fortune" [ref=f32e133]
+                    - generic [ref=f32e134]:
+                      - heading "7 Clovers of Fortune" [level=3] [ref=f32e135]
+                      - paragraph [ref=f32e136]: PP
+              - article [ref=f32e138]:
+                - generic [aria-hidden]:
+                  - generic: TOP 4
+                - button [ref=f32e141] [cursor=pointer]:
+                  - generic [ref=f32e142]:
+                    - img "Devil Fire 2" [ref=f32e144]
+                    - generic [ref=f32e145]:
+                      - heading "Devil Fire 2" [level=3] [ref=f32e146]
+                      - paragraph [ref=f32e147]: JILI
+              - article [ref=f32e149]:
+                - generic [aria-hidden]:
+                  - generic: TOP 5
+                - button [ref=f32e152] [cursor=pointer]:
+                  - generic [ref=f32e153]:
+                    - img "Starlight Princess" [ref=f32e155]
+                    - generic [ref=f32e156]:
+                      - heading "Starlight Princess" [level=3] [ref=f32e157]
+                      - paragraph [ref=f32e158]: PP
+              - article [ref=f32e160]:
+                - generic [aria-hidden]:
+                  - generic: TOP 6
+                - button [ref=f32e163] [cursor=pointer]:
+                  - generic [ref=f32e164]:
+                    - img "Gates of Olympus 1000" [ref=f32e166]
+                    - generic [ref=f32e167]:
+                      - heading "Gates of Olympus 1000" [level=3] [ref=f32e168]
+                      - paragraph [ref=f32e169]: PP
+              - article [ref=f32e171]:
+                - generic [aria-hidden]:
+                  - generic: TOP 7
+                - button [ref=f32e174] [cursor=pointer]:
+                  - generic [ref=f32e175]:
+                    - img "Sugar Rush 1000" [ref=f32e177]
+                    - generic [ref=f32e178]:
+                      - heading "Sugar Rush 1000" [level=3] [ref=f32e179]
+                      - paragraph [ref=f32e180]: PP
+              - article [ref=f32e182]:
+                - generic [aria-hidden]:
+                  - generic: TOP 8
+                - button [ref=f32e185] [cursor=pointer]:
+                  - generic [ref=f32e186]:
+                    - img "Big Bass Halloween 2" [ref=f32e188]
+                    - generic [ref=f32e189]:
+                      - heading "Big Bass Halloween 2" [level=3] [ref=f32e190]
+                      - paragraph [ref=f32e191]: PP
+          - generic [ref=f32e192]:
+            - button "Search games" [ref=f32e193] [cursor=pointer]:
+              - generic [ref=f32e194]: Search Game
+            - generic [ref=f32e195]:
+              - button [ref=f32e196] [cursor=pointer]:
+                - strong [ref=f32e198]: Hot & Win
+              - button [ref=f32e199] [cursor=pointer]:
+                - strong [ref=f32e201]: All
+              - button [ref=f32e202] [cursor=pointer]:
+                - strong [ref=f32e204]: Slots
+              - button [ref=f32e205] [cursor=pointer]:
+                - strong [ref=f32e207]: Mini Game
+        - generic [ref=f32e208]:
+          - generic [ref=f32e209]:
+            - generic [ref=f32e210]:
+              - heading "Hot & Win" [level=2] [ref=f32e214]
+              - generic [ref=f32e215]:
+                - link "View All" [ref=f32e216] [cursor=pointer]:
+                  - /url: /games/HOT_WIN
+                - button "Previous games" [disabled]
+                - button "Next games" [ref=f32e217] [cursor=pointer]
+            - generic [ref=f32e221]:
+              - button [ref=f32e224] [cursor=pointer]:
+                - generic [ref=f32e225]:
+                  - img "Zeus" [ref=f32e227]
+                  - generic [ref=f32e228]:
+                    - heading "Zeus" [level=3] [ref=f32e229]
+                    - paragraph [ref=f32e230]: JILI
+              - button [ref=f32e233] [cursor=pointer]:
+                - generic [ref=f32e234]:
+                  - img "Chilli Heat Megaways" [ref=f32e236]
+                  - generic [ref=f32e237]:
+                    - heading "Chilli Heat Megaways" [level=3] [ref=f32e238]
+                    - paragraph [ref=f32e239]: PP
+              - button [ref=f32e242] [cursor=pointer]:
+                - generic [ref=f32e243]:
+                  - img "Devil Fire 2" [ref=f32e245]
+                  - generic [ref=f32e246]:
+                    - heading "Devil Fire 2" [level=3] [ref=f32e247]
+                    - paragraph [ref=f32e248]: JILI
+              - button [ref=f32e251] [cursor=pointer]:
+                - generic [ref=f32e252]:
+                  - img "Big Bass Bonanza 1000" [ref=f32e254]
+                  - generic [ref=f32e255]:
+                    - heading "Big Bass Bonanza 1000" [level=3] [ref=f32e256]
+                    - paragraph [ref=f32e257]: PP
+              - button [ref=f32e260] [cursor=pointer]:
+                - generic [ref=f32e261]:
+                  - img "Money Coming" [ref=f32e263]
+                  - generic [ref=f32e264]:
+                    - heading "Money Coming" [level=3] [ref=f32e265]
+                    - paragraph [ref=f32e266]: JILI
+              - button [ref=f32e269] [cursor=pointer]:
+                - generic [ref=f32e270]:
+                  - img "Buffalo King Megaways" [ref=f32e272]
+                  - generic [ref=f32e273]:
+                    - heading "Buffalo King Megaways" [level=3] [ref=f32e274]
+                    - paragraph [ref=f32e275]: PP
+              - button [ref=f32e278] [cursor=pointer]:
+                - generic [ref=f32e279]:
+                  - img "Gold Party" [ref=f32e281]
+                  - generic [ref=f32e282]:
+                    - heading "Gold Party" [level=3] [ref=f32e283]
+                    - paragraph [ref=f32e284]: PP
+              - button [ref=f32e287] [cursor=pointer]:
+                - generic [ref=f32e288]:
+                  - img "Crypto Gold" [ref=f32e290]
+                  - generic [ref=f32e291]:
+                    - heading "Crypto Gold" [level=3] [ref=f32e292]
+                    - paragraph [ref=f32e293]: PG
+          - generic [ref=f32e294]:
+            - generic [ref=f32e295]:
+              - heading "All" [level=2] [ref=f32e299]
+              - generic [ref=f32e300]:
+                - link "View All" [ref=f32e301] [cursor=pointer]:
+                  - /url: /games?category=ALL
+                - button "Previous games" [disabled]
+                - button "Next games" [ref=f32e302] [cursor=pointer]
+            - generic [ref=f32e306]:
+              - button [ref=f32e309] [cursor=pointer]:
+                - generic [ref=f32e310]:
+                  - img "Temple of Thunder II" [ref=f32e312]
+                  - generic [ref=f32e313]:
+                    - heading "Temple of Thunder II" [level=3] [ref=f32e314]
+                    - paragraph [ref=f32e315]: EVO
+              - button [ref=f32e318] [cursor=pointer]:
+                - generic [ref=f32e319]:
+                  - img "Devil Fire 2" [ref=f32e321]
+                  - generic [ref=f32e322]:
+                    - heading "Devil Fire 2" [level=3] [ref=f32e323]
+                    - paragraph [ref=f32e324]: TADA
+              - button [ref=f32e327] [cursor=pointer]:
+                - generic [ref=f32e328]:
+                  - img "Charge Buffalo" [ref=f32e330]
+                  - generic [ref=f32e331]:
+                    - heading "Charge Buffalo" [level=3] [ref=f32e332]
+                    - paragraph [ref=f32e333]: TADA
+              - button [ref=f32e336] [cursor=pointer]:
+                - generic [ref=f32e337]:
+                  - img "Fortune Coins" [ref=f32e339]
+                  - generic [ref=f32e340]:
+                    - heading "Fortune Coins" [level=3] [ref=f32e341]
+                    - paragraph [ref=f32e342]: TADA
+              - button [ref=f32e345] [cursor=pointer]:
+                - generic [ref=f32e346]:
+                  - img "Fortune Rabbit" [ref=f32e348]
+                  - generic [ref=f32e349]:
+                    - heading "Fortune Rabbit" [level=3] [ref=f32e350]
+                    - paragraph [ref=f32e351]: PG
+              - button [ref=f32e354] [cursor=pointer]:
+                - generic [ref=f32e355]:
+                  - img "Hot Chilli" [ref=f32e357]
+                  - generic [ref=f32e358]:
+                    - heading "Hot Chilli" [level=3] [ref=f32e359]
+                    - paragraph [ref=f32e360]: JILI
+              - button [ref=f32e363] [cursor=pointer]:
+                - generic [ref=f32e364]:
+                  - img "Mr. Miser" [ref=f32e366]
+                  - generic [ref=f32e367]:
+                    - heading "Mr. Miser" [level=3] [ref=f32e368]
+                    - paragraph [ref=f32e369]: CQ9
+              - button [ref=f32e372] [cursor=pointer]:
+                - generic [ref=f32e373]:
+                  - img "Treasure-snipes Bonus Buy" [ref=f32e375]
+                  - generic [ref=f32e376]:
+                    - heading "Treasure-snipes Bonus Buy" [level=3] [ref=f32e377]
+                    - paragraph [ref=f32e378]: EVO
+    - contentinfo [ref=f32e410]:
+      - generic [ref=f32e411]:
+        - generic [ref=f32e412]:
+          - generic [ref=f32e413]:
+            - img "PHIBOSS" [ref=f32e415]
+            - paragraph [ref=f32e416]: Join the Boss and discover casino-style games, daily rewards, and fresh promotions.
+          - generic [ref=f32e417]:
+            - heading "Games" [level=4] [ref=f32e418]
+            - list [ref=f32e419]:
+              - listitem [ref=f32e420]:
+                - link "Hot & Win" [ref=f32e421] [cursor=pointer]:
+                  - /url: /games/HOT_WIN
+              - listitem [ref=f32e422]:
+                - link "New Game" [ref=f32e423] [cursor=pointer]:
+                  - /url: /games/NewGame
+              - listitem [ref=f32e424]:
+                - link "All Games" [ref=f32e425] [cursor=pointer]:
+                  - /url: /games
+              - listitem [ref=f32e426]:
+                - link "Slots" [ref=f32e427] [cursor=pointer]:
+                  - /url: /games/SLOT
+              - listitem [ref=f32e428]:
+                - link "Mini Game" [ref=f32e429] [cursor=pointer]:
+                  - /url: /games/MINIGAME
+          - generic [ref=f32e430]:
+            - heading "Legal" [level=4] [ref=f32e431]
+            - list [ref=f32e432]:
+              - listitem [ref=f32e433]:
+                - link "Terms of Service" [ref=f32e434] [cursor=pointer]:
+                  - /url: /terms
+              - listitem [ref=f32e435]:
+                - link "Privacy Policy" [ref=f32e436] [cursor=pointer]:
+                  - /url: /privacy
+              - listitem [ref=f32e437]:
+                - link "Responsible Gaming" [ref=f32e438] [cursor=pointer]:
+                  - /url: /responsible
+              - listitem [ref=f32e439]:
+                - link "Game Statement" [ref=f32e440] [cursor=pointer]:
+                  - /url: /game-statement
+              - listitem [ref=f32e441]:
+                - link "Sweepstakes Rules" [ref=f32e442] [cursor=pointer]:
+                  - /url: /sweepstakes-rules
+          - generic [ref=f32e443]:
+            - heading "Account" [level=4] [ref=f32e444]
+            - list [ref=f32e445]:
+              - listitem [ref=f32e446]:
+                - link "Buy Coins" [ref=f32e447] [cursor=pointer]:
+                  - /url: /recharge
+              - listitem [ref=f32e448]:
+                - link "Redeem" [ref=f32e449] [cursor=pointer]:
+                  - /url: /redeem
+              - listitem [ref=f32e450]:
+                - link "VIP Program" [ref=f32e451] [cursor=pointer]:
+                  - /url: /vip
+              - listitem [ref=f32e452]:
+                - link "Promotions" [ref=f32e453] [cursor=pointer]:
+                  - /url: /promotions
+        - generic [ref=f32e454]:
+          - paragraph [ref=f32e455]: © 2026 PhiBoss Casino. All rights reserved. Virtual currency only. No real money gambling.
+          - paragraph [ref=f32e456]: 18+ | Play Responsibly
+    - button "Open Daily Fortune GM tool" [ref=f32e457] [cursor=pointer]:
+      - generic [ref=f32e459]: GM
+    - dialog "Sign up" [active] [ref=f32e461]:
+      - generic [ref=f32e462]:
+        - button "Close auth modal" [ref=f32e463] [cursor=pointer]
+        - generic [ref=f32e467]:
+          - button "Sign Up" [ref=f32e468] [cursor=pointer]
+          - button "Log In" [ref=f32e469] [cursor=pointer]
+        - region "New player reward" [ref=f32e470]:
+          - generic [ref=f32e471]:
+            - paragraph [ref=f32e472]: Your welcome reward
+            - paragraph [ref=f32e473]: Loading your welcome reward…
+        - generic [ref=f32e474]:
+          - generic [ref=f32e475]:
+            - generic [ref=f32e476]:
+              - generic [ref=f32e477]: Username*
+              - textbox "Username*" [ref=f32e479]:
+                - /placeholder: Enter Username
+            - generic [ref=f32e480]:
+              - generic [ref=f32e481] [cursor=pointer]: Email*
+              - combobox "Email*" [ref=f32e483]
+            - generic [ref=f32e484]:
+              - generic [ref=f32e485]: Verification Code*
+              - generic [ref=f32e486]:
+                - textbox "Verification Code* Send Code Didn't get the email? Check your junk or spam folder." [ref=f32e488]:
+                  - /placeholder: Enter Code
+                - button "Send Code" [ref=f32e489] [cursor=pointer]
+              - generic [ref=f32e490]: Didn't get the email? Check your junk or spam folder.
+            - generic [ref=f32e491]:
+              - generic [ref=f32e492]: Password*
+              - generic [ref=f32e493]:
+                - textbox "Password* Show password" [ref=f32e494]:
+                  - /placeholder: 8-20 characters
+                - button "Show password" [ref=f32e495] [cursor=pointer]
+          - button "Sign Up & Claim" [ref=f32e496] [cursor=pointer]
+          - paragraph [ref=f32e498]:
+            - text: Already have an account?
+            - button "Log In" [ref=f32e499] [cursor=pointer]
+          - generic [ref=f32e500]: Or continue with
+          - generic [ref=f32e502]:
+            - generic [aria-hidden]:
+              - generic: Google unavailable
+    - region "Notifications alt+T":
+      - list

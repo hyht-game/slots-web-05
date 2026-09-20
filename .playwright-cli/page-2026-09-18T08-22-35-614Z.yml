@@ -1,0 +1,464 @@
+- generic [ref=f8e3]:
+  - status [ref=f8e4]: PhiBoss Casino
+  - generic [ref=f8e6]:
+    - banner [ref=f8e7]:
+      - generic [ref=f8e8]:
+        - link [ref=f8e9] [cursor=pointer]:
+          - /url: /
+          - img "PHIBOSS" [ref=f8e11]
+        - button "Toggle navigation" [ref=f8e13] [cursor=pointer]
+      - generic [ref=f8e14]:
+        - button "Log In" [ref=f8e15] [cursor=pointer]
+        - button "Sign Up" [ref=f8e16] [cursor=pointer]
+    - complementary "Primary navigation" [ref=f8e17]:
+      - navigation [ref=f8e18]:
+        - link "Casino" [ref=f8e19] [cursor=pointer]:
+          - /url: /
+        - link "Shop" [ref=f8e22] [cursor=pointer]:
+          - /url: /recharge
+        - link "Game" [ref=f8e25] [cursor=pointer]:
+          - /url: /games
+        - link "Bronze" [ref=f8e28] [cursor=pointer]:
+          - /url: /vip
+        - link "Redeem" [ref=f8e31] [cursor=pointer]:
+          - /url: /redeem
+        - link "Promos" [ref=f8e34] [cursor=pointer]:
+          - /url: /promotions
+        - button "Install" [ref=f8e37] [cursor=pointer]
+    - main [ref=f8e40]:
+      - generic [ref=f8e41]:
+        - generic [ref=f8e42]:
+          - generic [ref=f8e44]:
+            - heading "Games" [level=1] [ref=f8e45]
+            - paragraph [ref=f8e46]: Find your next favorite.
+          - searchbox "Search games or providers" [ref=f8e51]
+        - navigation "Game categories" [ref=f8e52]:
+          - generic [ref=f8e53]:
+            - button "Hot & Win 79" [pressed] [ref=f8e54] [cursor=pointer]:
+              - generic [ref=f8e56]: Hot & Win
+              - generic [ref=f8e57]: "79"
+            - button "All 765" [ref=f8e58] [cursor=pointer]:
+              - generic [ref=f8e60]: All
+              - generic [ref=f8e61]: "765"
+            - button "Slots 757" [ref=f8e62] [cursor=pointer]:
+              - generic [ref=f8e64]: Slots
+              - generic [ref=f8e65]: "757"
+            - button "Mini Game 8" [ref=f8e66] [cursor=pointer]:
+              - generic [ref=f8e68]: Mini Game
+              - generic [ref=f8e69]: "8"
+        - region [ref=f8e70]:
+          - generic [ref=f8e72]:
+            - heading "Hot & Win" [level=2] [ref=f8e73]
+            - generic [ref=f8e74]: 79 games available
+          - generic [ref=f8e75]:
+            - generic [ref=f8e76]: Providers
+            - group "Filter games by provider" [ref=f8e77]:
+              - button "All providers" [pressed] [ref=f8e78] [cursor=pointer]
+              - button "PP" [ref=f8e79] [cursor=pointer]
+              - button "JILI" [ref=f8e80] [cursor=pointer]
+              - button "TADA" [ref=f8e81] [cursor=pointer]
+              - button "EVO" [ref=f8e82] [cursor=pointer]
+              - button "PG" [ref=f8e83] [cursor=pointer]
+              - button "BG" [ref=f8e84] [cursor=pointer]
+              - button "CQ9" [ref=f8e85] [cursor=pointer]
+              - button "FaChai" [ref=f8e86] [cursor=pointer]
+              - button "RT" [ref=f8e87] [cursor=pointer]
+              - button "Hacksaw" [ref=f8e88] [cursor=pointer]
+              - button "JDB" [ref=f8e89] [cursor=pointer]
+          - generic [ref=f8e90]:
+            - generic [ref=f8e91]:
+              - button [ref=f8e93] [cursor=pointer]:
+                - generic [ref=f8e94]:
+                  - img "Zeus" [ref=f8e96]
+                  - generic [ref=f8e97]:
+                    - heading "Zeus" [level=3] [ref=f8e98]
+                    - paragraph [ref=f8e99]: JILI
+              - button [ref=f8e101] [cursor=pointer]:
+                - generic [ref=f8e102]:
+                  - img "Chilli Heat Megaways" [ref=f8e104]
+                  - generic [ref=f8e105]:
+                    - heading "Chilli Heat Megaways" [level=3] [ref=f8e106]
+                    - paragraph [ref=f8e107]: PP
+              - button [ref=f8e109] [cursor=pointer]:
+                - generic [ref=f8e110]:
+                  - img "Devil Fire 2" [ref=f8e112]
+                  - generic [ref=f8e113]:
+                    - heading "Devil Fire 2" [level=3] [ref=f8e114]
+                    - paragraph [ref=f8e115]: JILI
+              - button [ref=f8e117] [cursor=pointer]:
+                - generic [ref=f8e118]:
+                  - img "Big Bass Bonanza 1000" [ref=f8e120]
+                  - generic [ref=f8e121]:
+                    - heading "Big Bass Bonanza 1000" [level=3] [ref=f8e122]
+                    - paragraph [ref=f8e123]: PP
+              - button [ref=f8e125] [cursor=pointer]:
+                - generic [ref=f8e126]:
+                  - img "Money Coming" [ref=f8e128]
+                  - generic [ref=f8e129]:
+                    - heading "Money Coming" [level=3] [ref=f8e130]
+                    - paragraph [ref=f8e131]: JILI
+              - button [ref=f8e133] [cursor=pointer]:
+                - generic [ref=f8e134]:
+                  - img "Buffalo King Megaways" [ref=f8e136]
+                  - generic [ref=f8e137]:
+                    - heading "Buffalo King Megaways" [level=3] [ref=f8e138]
+                    - paragraph [ref=f8e139]: PP
+            - generic [ref=f8e140]:
+              - button [ref=f8e142] [cursor=pointer]:
+                - generic [ref=f8e143]:
+                  - img "Gold Party" [ref=f8e145]
+                  - generic [ref=f8e146]:
+                    - heading "Gold Party" [level=3] [ref=f8e147]
+                    - paragraph [ref=f8e148]: PP
+              - button [ref=f8e150] [cursor=pointer]:
+                - generic [ref=f8e151]:
+                  - img "Crypto Gold" [ref=f8e153]
+                  - generic [ref=f8e154]:
+                    - heading "Crypto Gold" [level=3] [ref=f8e155]
+                    - paragraph [ref=f8e156]: PG
+              - button [ref=f8e158] [cursor=pointer]:
+                - generic [ref=f8e159]:
+                  - 'img "Medusa 1: The Curse of Athena" [ref=f8e161]'
+                  - generic [ref=f8e162]:
+                    - 'heading "Medusa 1: The Curse of Athena" [level=3] [ref=f8e163]'
+                    - paragraph [ref=f8e164]: PG
+              - button [ref=f8e166] [cursor=pointer]:
+                - generic [ref=f8e167]:
+                  - img "Poseidon" [ref=f8e169]
+                  - generic [ref=f8e170]:
+                    - heading "Poseidon" [level=3] [ref=f8e171]
+                    - paragraph [ref=f8e172]: JILI
+              - button [ref=f8e174] [cursor=pointer]:
+                - generic [ref=f8e175]:
+                  - img "Temple of Thunder II Bonus Buy" [ref=f8e177]
+                  - generic [ref=f8e178]:
+                    - heading "Temple of Thunder II Bonus Buy" [level=3] [ref=f8e179]
+                    - paragraph [ref=f8e180]: EVO
+              - button [ref=f8e182] [cursor=pointer]:
+                - generic [ref=f8e183]:
+                  - img "Temple of Thunder II" [ref=f8e185]
+                  - generic [ref=f8e186]:
+                    - heading "Temple of Thunder II" [level=3] [ref=f8e187]
+                    - paragraph [ref=f8e188]: EVO
+            - generic [ref=f8e189]:
+              - generic:
+                - button "Big Bass Halloween 2 Big Bass Halloween 2 PP":
+                  - generic:
+                    - img "Big Bass Halloween 2" [ref=f8e190] [cursor=pointer]
+                    - generic:
+                      - heading "Big Bass Halloween 2" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "Charge Buffalo Charge Buffalo TADA":
+                  - generic:
+                    - img "Charge Buffalo" [ref=f8e191] [cursor=pointer]
+                    - generic:
+                      - heading "Charge Buffalo" [level=3]
+                      - paragraph: TADA
+              - generic:
+                - button "Fortune Coins Fortune Coins TADA":
+                  - generic:
+                    - img "Fortune Coins" [ref=f8e192] [cursor=pointer]
+                    - generic:
+                      - heading "Fortune Coins" [level=3]
+                      - paragraph: TADA
+              - generic:
+                - button "Fortune Rabbit Fortune Rabbit PG":
+                  - generic:
+                    - img "Fortune Rabbit" [ref=f8e193] [cursor=pointer]
+                    - generic:
+                      - heading "Fortune Rabbit" [level=3]
+                      - paragraph: PG
+              - generic:
+                - button "Hot Chilli Hot Chilli JILI":
+                  - generic:
+                    - img "Hot Chilli" [ref=f8e194] [cursor=pointer]
+                    - generic:
+                      - heading "Hot Chilli" [level=3]
+                      - paragraph: JILI
+              - generic:
+                - button "Mr. Miser Mr. Miser CQ9":
+                  - generic:
+                    - img "Mr. Miser" [ref=f8e195] [cursor=pointer]
+                    - generic:
+                      - heading "Mr. Miser" [level=3]
+                      - paragraph: CQ9
+            - generic [ref=f8e196]:
+              - generic:
+                - button "Treasure-snipes Bonus Buy Treasure-snipes Bonus Buy EVO":
+                  - generic:
+                    - img "Treasure-snipes Bonus Buy" [ref=f8e197] [cursor=pointer]
+                    - generic:
+                      - heading "Treasure-snipes Bonus Buy" [level=3]
+                      - paragraph: EVO
+              - generic:
+                - button "Zeus Zeus TADA":
+                  - generic:
+                    - img "Zeus" [ref=f8e198] [cursor=pointer]
+                    - generic:
+                      - heading "Zeus" [level=3]
+                      - paragraph: TADA
+              - generic:
+                - button "Big Bass Floats My Boat Big Bass Floats My Boat PP":
+                  - generic:
+                    - img "Big Bass Floats My Boat" [ref=f8e199] [cursor=pointer]
+                    - generic:
+                      - heading "Big Bass Floats My Boat" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "Lucky Piggy Lucky Piggy PG":
+                  - generic:
+                    - img "Lucky Piggy" [ref=f8e200] [cursor=pointer]
+                    - generic:
+                      - heading "Lucky Piggy" [level=3]
+                      - paragraph: PG
+              - generic:
+                - button "Irish Weekend Irish Weekend EVO":
+                  - generic:
+                    - img "Irish Weekend" [ref=f8e201] [cursor=pointer]
+                    - generic:
+                      - heading "Irish Weekend" [level=3]
+                      - paragraph: EVO
+              - generic:
+                - button "Pirate Queen 2 Pirate Queen 2 JILI":
+                  - generic:
+                    - img "Pirate Queen 2" [ref=f8e202] [cursor=pointer]
+                    - generic:
+                      - heading "Pirate Queen 2" [level=3]
+                      - paragraph: JILI
+            - generic [ref=f8e203]:
+              - generic:
+                - button "Fortune Tiger Fortune Tiger PG":
+                  - generic:
+                    - img "Fortune Tiger" [ref=f8e204] [cursor=pointer]
+                    - generic:
+                      - heading "Fortune Tiger" [level=3]
+                      - paragraph: PG
+              - generic:
+                - button "Big Bass Bonanza 3 Reeler Big Bass Bonanza 3 Reeler PP":
+                  - generic:
+                    - img "Big Bass Bonanza 3 Reeler" [ref=f8e205] [cursor=pointer]
+                    - generic:
+                      - heading "Big Bass Bonanza 3 Reeler" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "Forge of Olympus Forge of Olympus PP":
+                  - generic:
+                    - img "Forge of Olympus" [ref=f8e206] [cursor=pointer]
+                    - generic:
+                      - heading "Forge of Olympus" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "ZEUS ZEUS FaChai":
+                  - generic:
+                    - img "ZEUS" [ref=f8e207] [cursor=pointer]
+                    - generic:
+                      - heading "ZEUS" [level=3]
+                      - paragraph: FaChai
+              - generic:
+                - button "Treasure-snipes Treasure-snipes EVO":
+                  - generic:
+                    - img "Treasure-snipes" [ref=f8e208] [cursor=pointer]
+                    - generic:
+                      - heading "Treasure-snipes" [level=3]
+                      - paragraph: EVO
+              - generic:
+                - button "Irish Weekend Bonus Buy Irish Weekend Bonus Buy EVO":
+                  - generic:
+                    - img "Irish Weekend Bonus Buy" [ref=f8e209] [cursor=pointer]
+                    - generic:
+                      - heading "Irish Weekend Bonus Buy" [level=3]
+                      - paragraph: EVO
+            - generic [ref=f8e210]:
+              - generic:
+                - button "Gates of Olympus Xmas 1000 Gates of Olympus Xmas 1000 PP":
+                  - generic:
+                    - img "Gates of Olympus Xmas 1000" [ref=f8e211] [cursor=pointer]
+                    - generic:
+                      - heading "Gates of Olympus Xmas 1000" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "Gates of Olympus Super Scatter Gates of Olympus Super Scatter PP":
+                  - generic:
+                    - img "Gates of Olympus Super Scatter" [ref=f8e212] [cursor=pointer]
+                    - generic:
+                      - heading "Gates of Olympus Super Scatter" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "Big Bass Vegas Double Down Deluxe Big Bass Vegas Double Down Deluxe PP":
+                  - generic:
+                    - img "Big Bass Vegas Double Down Deluxe" [ref=f8e213] [cursor=pointer]
+                    - generic:
+                      - heading "Big Bass Vegas Double Down Deluxe" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "CRAZY BUFFALO CRAZY BUFFALO FaChai":
+                  - generic:
+                    - img "CRAZY BUFFALO" [ref=f8e214] [cursor=pointer]
+                    - generic:
+                      - heading "CRAZY BUFFALO" [level=3]
+                      - paragraph: FaChai
+              - generic:
+                - button "Pirate Queen Pirate Queen TADA":
+                  - generic:
+                    - img "Pirate Queen" [ref=f8e215] [cursor=pointer]
+                    - generic:
+                      - heading "Pirate Queen" [level=3]
+                      - paragraph: TADA
+              - generic:
+                - button "Gates of Olympus Dice Gates of Olympus Dice PP":
+                  - generic:
+                    - img "Gates of Olympus Dice" [ref=f8e216] [cursor=pointer]
+                    - generic:
+                      - heading "Gates of Olympus Dice" [level=3]
+                      - paragraph: PP
+            - generic [ref=f8e217]:
+              - generic:
+                - button "Thor X Thor X JILI":
+                  - generic:
+                    - img "Thor X" [ref=f8e218] [cursor=pointer]
+                    - generic:
+                      - heading "Thor X" [level=3]
+                      - paragraph: JILI
+              - generic:
+                - button "Devil Fire Devil Fire JILI":
+                  - generic:
+                    - img "Devil Fire" [ref=f8e219] [cursor=pointer]
+                    - generic:
+                      - heading "Devil Fire" [level=3]
+                      - paragraph: JILI
+              - generic:
+                - button "Poseidon Poseidon TADA":
+                  - generic:
+                    - img "Poseidon" [ref=f8e220] [cursor=pointer]
+                    - generic:
+                      - heading "Poseidon" [level=3]
+                      - paragraph: TADA
+              - generic:
+                - button "Buffalo Win Buffalo Win PG":
+                  - generic:
+                    - img "Buffalo Win" [ref=f8e221] [cursor=pointer]
+                    - generic:
+                      - heading "Buffalo Win" [level=3]
+                      - paragraph: PG
+              - generic:
+                - button "Big Bass - Secrets of the Golden Lake Big Bass - Secrets of the Golden Lake PP":
+                  - generic:
+                    - img "Big Bass - Secrets of the Golden Lake" [ref=f8e222] [cursor=pointer]
+                    - generic:
+                      - heading "Big Bass - Secrets of the Golden Lake" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "Money Coming Money Coming TADA":
+                  - generic:
+                    - img "Money Coming" [ref=f8e223] [cursor=pointer]
+                    - generic:
+                      - heading "Money Coming" [level=3]
+                      - paragraph: TADA
+            - generic [ref=f8e224]:
+              - generic:
+                - button "Savage Buffalo Spirit Megaways Savage Buffalo Spirit Megaways BG":
+                  - generic:
+                    - img "Savage Buffalo Spirit Megaways" [ref=f8e225] [cursor=pointer]
+                    - generic:
+                      - heading "Savage Buffalo Spirit Megaways" [level=3]
+                      - paragraph: BG
+              - generic:
+                - button "3 Coin Treasures 3 Coin Treasures JILI":
+                  - generic:
+                    - img "3 Coin Treasures" [ref=f8e226] [cursor=pointer]
+                    - generic:
+                      - heading "3 Coin Treasures" [level=3]
+                      - paragraph: JILI
+              - generic:
+                - button "Pirate Queen Pirate Queen JILI":
+                  - generic:
+                    - img "Pirate Queen" [ref=f8e227] [cursor=pointer]
+                    - generic:
+                      - heading "Pirate Queen" [level=3]
+                      - paragraph: JILI
+              - generic:
+                - button "Christmas Big Bass Bonanza Christmas Big Bass Bonanza PP":
+                  - generic:
+                    - img "Christmas Big Bass Bonanza" [ref=f8e228] [cursor=pointer]
+                    - generic:
+                      - heading "Christmas Big Bass Bonanza" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "Irish Crown Irish Crown PP":
+                  - generic:
+                    - img "Irish Crown" [ref=f8e229] [cursor=pointer]
+                    - generic:
+                      - heading "Irish Crown" [level=3]
+                      - paragraph: PP
+              - generic:
+                - button "Lucky Oak Lucky Oak BG":
+                  - generic:
+                    - img "Lucky Oak" [ref=f8e230] [cursor=pointer]
+                    - generic:
+                      - heading "Lucky Oak" [level=3]
+                      - paragraph: BG
+    - contentinfo [ref=f8e232]:
+      - generic [ref=f8e233]:
+        - generic [ref=f8e234]:
+          - generic [ref=f8e235]:
+            - img "PHIBOSS" [ref=f8e237]
+            - paragraph [ref=f8e238]: Join the Boss and discover casino-style games, daily rewards, and fresh promotions.
+          - generic [ref=f8e239]:
+            - heading "Games" [level=4] [ref=f8e240]
+            - list [ref=f8e241]:
+              - listitem [ref=f8e242]:
+                - link "Hot & Win" [ref=f8e243] [cursor=pointer]:
+                  - /url: /games/HOT_WIN
+              - listitem [ref=f8e244]:
+                - link "New Game" [ref=f8e245] [cursor=pointer]:
+                  - /url: /games/NewGame
+              - listitem [ref=f8e246]:
+                - link "All Games" [ref=f8e247] [cursor=pointer]:
+                  - /url: /games
+              - listitem [ref=f8e248]:
+                - link "Slots" [ref=f8e249] [cursor=pointer]:
+                  - /url: /games/SLOT
+              - listitem [ref=f8e250]:
+                - link "Mini Game" [ref=f8e251] [cursor=pointer]:
+                  - /url: /games/MINIGAME
+          - generic [ref=f8e252]:
+            - heading "Legal" [level=4] [ref=f8e253]
+            - list [ref=f8e254]:
+              - listitem [ref=f8e255]:
+                - link "Terms of Service" [ref=f8e256] [cursor=pointer]:
+                  - /url: /terms
+              - listitem [ref=f8e257]:
+                - link "Privacy Policy" [ref=f8e258] [cursor=pointer]:
+                  - /url: /privacy
+              - listitem [ref=f8e259]:
+                - link "Responsible Gaming" [ref=f8e260] [cursor=pointer]:
+                  - /url: /responsible
+              - listitem [ref=f8e261]:
+                - link "Game Statement" [ref=f8e262] [cursor=pointer]:
+                  - /url: /game-statement
+              - listitem [ref=f8e263]:
+                - link "Sweepstakes Rules" [ref=f8e264] [cursor=pointer]:
+                  - /url: /sweepstakes-rules
+          - generic [ref=f8e265]:
+            - heading "Account" [level=4] [ref=f8e266]
+            - list [ref=f8e267]:
+              - listitem [ref=f8e268]:
+                - link "Buy Coins" [ref=f8e269] [cursor=pointer]:
+                  - /url: /recharge
+              - listitem [ref=f8e270]:
+                - link "Redeem" [ref=f8e271] [cursor=pointer]:
+                  - /url: /redeem
+              - listitem [ref=f8e272]:
+                - link "VIP Program" [ref=f8e273] [cursor=pointer]:
+                  - /url: /vip
+              - listitem [ref=f8e274]:
+                - link "Promotions" [ref=f8e275] [cursor=pointer]:
+                  - /url: /promotions
+        - generic [ref=f8e276]:
+          - paragraph [ref=f8e277]: © 2026 PhiBoss Casino. All rights reserved. Virtual currency only. No real money gambling.
+          - paragraph [ref=f8e278]: 18+ | Play Responsibly
+    - button "Open Daily Fortune GM tool" [ref=f8e279] [cursor=pointer]:
+      - generic [ref=f8e281]: GM
+    - region "Notifications alt+T":
+      - list

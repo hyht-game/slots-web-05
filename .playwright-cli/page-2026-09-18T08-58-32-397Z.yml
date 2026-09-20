@@ -1,0 +1,91 @@
+- generic [ref=e5]:
+  - banner [ref=e6]:
+    - generic [ref=e7]:
+      - link [ref=e8] [cursor=pointer]:
+        - /url: /
+        - img "PHIBOSS" [ref=e10]
+      - button "Toggle navigation" [ref=e12] [cursor=pointer]
+    - generic [ref=e13]:
+      - button "Log In" [ref=e14] [cursor=pointer]
+      - button "Sign Up" [ref=e15] [cursor=pointer]
+  - complementary "Primary navigation" [ref=e16]:
+    - navigation [ref=e17]:
+      - link "Casino" [ref=e18] [cursor=pointer]:
+        - /url: /
+      - link "Shop" [ref=e21] [cursor=pointer]:
+        - /url: /recharge
+      - link "Game" [ref=e24] [cursor=pointer]:
+        - /url: /games
+      - link "Bronze" [ref=e27] [cursor=pointer]:
+        - /url: /vip
+      - link "Redeem" [ref=e30] [cursor=pointer]:
+        - /url: /redeem
+      - link "Promos" [ref=e33] [cursor=pointer]:
+        - /url: /promotions
+      - button "Install" [ref=e36] [cursor=pointer]
+  - main [ref=e39]:
+    - generic [ref=e41]:
+      - heading "Promotions" [level=1] [ref=e42]
+      - img "Promotions" [ref=e44]
+  - contentinfo [ref=e46]:
+    - generic [ref=e47]:
+      - generic [ref=e48]:
+        - generic [ref=e49]:
+          - img "PHIBOSS" [ref=e51]
+          - paragraph [ref=e52]: Join the Boss and discover casino-style games, daily rewards, and fresh promotions.
+        - generic [ref=e53]:
+          - heading "Games" [level=4] [ref=e54]
+          - list [ref=e55]:
+            - listitem [ref=e56]:
+              - link "Hot & Win" [ref=e57] [cursor=pointer]:
+                - /url: /games/HOT_WIN
+            - listitem [ref=e58]:
+              - link "New Game" [ref=e59] [cursor=pointer]:
+                - /url: /games/NewGame
+            - listitem [ref=e60]:
+              - link "All Games" [ref=e61] [cursor=pointer]:
+                - /url: /games
+            - listitem [ref=e62]:
+              - link "Slots" [ref=e63] [cursor=pointer]:
+                - /url: /games/SLOT
+            - listitem [ref=e64]:
+              - link "Mini Game" [ref=e65] [cursor=pointer]:
+                - /url: /games/MINIGAME
+        - generic [ref=e66]:
+          - heading "Legal" [level=4] [ref=e67]
+          - list [ref=e68]:
+            - listitem [ref=e69]:
+              - link "Terms of Service" [ref=e70] [cursor=pointer]:
+                - /url: /terms
+            - listitem [ref=e71]:
+              - link "Privacy Policy" [ref=e72] [cursor=pointer]:
+                - /url: /privacy
+            - listitem [ref=e73]:
+              - link "Responsible Gaming" [ref=e74] [cursor=pointer]:
+                - /url: /responsible
+            - listitem [ref=e75]:
+              - link "Game Statement" [ref=e76] [cursor=pointer]:
+                - /url: /game-statement
+            - listitem [ref=e77]:
+              - link "Sweepstakes Rules" [ref=e78] [cursor=pointer]:
+                - /url: /sweepstakes-rules
+        - generic [ref=e79]:
+          - heading "Account" [level=4] [ref=e80]
+          - list [ref=e81]:
+            - listitem [ref=e82]:
+              - link "Buy Coins" [ref=e83] [cursor=pointer]:
+                - /url: /recharge
+            - listitem [ref=e84]:
+              - link "Redeem" [ref=e85] [cursor=pointer]:
+                - /url: /redeem
+            - listitem [ref=e86]:
+              - link "VIP Program" [ref=e87] [cursor=pointer]:
+                - /url: /vip
+            - listitem [ref=e88]:
+              - link "Promotions" [ref=e89] [cursor=pointer]:
+                - /url: /promotions
+      - generic [ref=e90]:
+        - paragraph [ref=e91]: © 2026 PhiBoss Casino. All rights reserved. Virtual currency only. No real money gambling.
+        - paragraph [ref=e92]: 18+ | Play Responsibly
+  - button "Open Daily Fortune GM tool" [ref=e93] [cursor=pointer]:
+    - generic [ref=e95]: GM

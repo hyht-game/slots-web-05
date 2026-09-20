@@ -1,0 +1,94 @@
+- generic [ref=f21e5]:
+  - banner [ref=f21e6]:
+    - generic [ref=f21e7]:
+      - link [ref=f21e8] [cursor=pointer]:
+        - /url: /
+        - img "PHIBOSS" [ref=f21e10]
+      - button "Toggle navigation" [ref=f21e12] [cursor=pointer]
+    - generic [ref=f21e13]:
+      - button "Log In" [ref=f21e14] [cursor=pointer]
+      - button "Sign Up" [ref=f21e15] [cursor=pointer]
+  - complementary "Primary navigation" [ref=f21e16]:
+    - navigation [ref=f21e17]:
+      - link "Casino" [ref=f21e18] [cursor=pointer]:
+        - /url: /
+      - link "Shop" [ref=f21e21] [cursor=pointer]:
+        - /url: /recharge
+      - link "Game" [ref=f21e24] [cursor=pointer]:
+        - /url: /games
+      - link "Bronze" [ref=f21e27] [cursor=pointer]:
+        - /url: /vip
+      - link "Redeem" [ref=f21e30] [cursor=pointer]:
+        - /url: /redeem
+      - link "Promos" [ref=f21e33] [cursor=pointer]:
+        - /url: /promotions
+      - button "Install" [ref=f21e36] [cursor=pointer]
+  - main [ref=f21e39]:
+    - generic [ref=f21e40]:
+      - heading "Buy coins" [level=1] [ref=f21e41]
+      - img "Coin Store — More coins, more spins, more fun" [ref=f21e43]
+      - region "Coin packages" [ref=f21e44]:
+        - status "Loading coin packages" [ref=f21e45]:
+          - generic [ref=f21e55]: Loading coin packages…
+  - contentinfo [ref=f21e57]:
+    - generic [ref=f21e58]:
+      - generic [ref=f21e59]:
+        - generic [ref=f21e60]:
+          - img "PHIBOSS" [ref=f21e62]
+          - paragraph [ref=f21e63]: Join the Boss and discover casino-style games, daily rewards, and fresh promotions.
+        - generic [ref=f21e64]:
+          - heading "Games" [level=4] [ref=f21e65]
+          - list [ref=f21e66]:
+            - listitem [ref=f21e67]:
+              - link "Hot & Win" [ref=f21e68] [cursor=pointer]:
+                - /url: /games/HOT_WIN
+            - listitem [ref=f21e69]:
+              - link "New Game" [ref=f21e70] [cursor=pointer]:
+                - /url: /games/NewGame
+            - listitem [ref=f21e71]:
+              - link "All Games" [ref=f21e72] [cursor=pointer]:
+                - /url: /games
+            - listitem [ref=f21e73]:
+              - link "Slots" [ref=f21e74] [cursor=pointer]:
+                - /url: /games/SLOT
+            - listitem [ref=f21e75]:
+              - link "Mini Game" [ref=f21e76] [cursor=pointer]:
+                - /url: /games/MINIGAME
+        - generic [ref=f21e77]:
+          - heading "Legal" [level=4] [ref=f21e78]
+          - list [ref=f21e79]:
+            - listitem [ref=f21e80]:
+              - link "Terms of Service" [ref=f21e81] [cursor=pointer]:
+                - /url: /terms
+            - listitem [ref=f21e82]:
+              - link "Privacy Policy" [ref=f21e83] [cursor=pointer]:
+                - /url: /privacy
+            - listitem [ref=f21e84]:
+              - link "Responsible Gaming" [ref=f21e85] [cursor=pointer]:
+                - /url: /responsible
+            - listitem [ref=f21e86]:
+              - link "Game Statement" [ref=f21e87] [cursor=pointer]:
+                - /url: /game-statement
+            - listitem [ref=f21e88]:
+              - link "Sweepstakes Rules" [ref=f21e89] [cursor=pointer]:
+                - /url: /sweepstakes-rules
+        - generic [ref=f21e90]:
+          - heading "Account" [level=4] [ref=f21e91]
+          - list [ref=f21e92]:
+            - listitem [ref=f21e93]:
+              - link "Buy Coins" [ref=f21e94] [cursor=pointer]:
+                - /url: /recharge
+            - listitem [ref=f21e95]:
+              - link "Redeem" [ref=f21e96] [cursor=pointer]:
+                - /url: /redeem
+            - listitem [ref=f21e97]:
+              - link "VIP Program" [ref=f21e98] [cursor=pointer]:
+                - /url: /vip
+            - listitem [ref=f21e99]:
+              - link "Promotions" [ref=f21e100] [cursor=pointer]:
+                - /url: /promotions
+      - generic [ref=f21e101]:
+        - paragraph [ref=f21e102]: © 2026 PhiBoss Casino. All rights reserved. Virtual currency only. No real money gambling.
+        - paragraph [ref=f21e103]: 18+ | Play Responsibly
+  - button "Open Daily Fortune GM tool" [ref=f21e104] [cursor=pointer]:
+    - generic [ref=f21e106]: GM

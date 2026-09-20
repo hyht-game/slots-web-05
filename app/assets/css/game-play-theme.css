@@ -1,0 +1,57 @@
+/* Only the host UI is themed; the provider iframe keeps its own rendering. */
+:root[data-brand='phiboss'] .game-play-page { background: #080d28; color: #eee8ff; }
+:root[data-brand='phiboss'] .game-topbar { min-height: 60px; border: 1px solid transparent; border-image: url('/images/common/panel-purple.webp') 24 fill / 12px / 0 stretch; border-radius: 12px; background: transparent; padding: 10px 12px; box-shadow: none; backdrop-filter: none; }
+:root[data-brand='phiboss'] .game-topbar::before { display: none; }
+:root[data-brand='phiboss'] .game-topbar__main { grid-template-columns: auto minmax(0,1fr) auto; gap: 20px; }
+:root[data-brand='phiboss'] .game-brand-home { min-width: 0; height: 36px; padding: 0 8px; }
+:root[data-brand='phiboss'] .game-brand-home__logo { width: 110px; height: 30px; filter: none; }
+:root[data-brand='phiboss'] .game-session-pill { width: auto; max-width: 150px; height: 30px; padding: 0 8px; gap: 6px; border: 1px solid #50416c; border-radius: 7px; background: #10102b; color: #bdb0cf; font-size: 10px; box-shadow: none; }
+.game-mode-coin { width: 18px; height: 18px; object-fit: contain; }
+:root[data-brand='phiboss'] .game-title-block { flex-direction: column; gap: 4px; height: auto; padding: 0; }
+:root[data-brand='phiboss'] .game-title-block__title { max-width: 100%; margin: 0; color: #eee8ff; font: 500 17px/1.3 var(--font-body); text-shadow: none; }
+.game-provider-copy { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11px/1.2 var(--font-body); color: #9e91b4; }
+:root[data-brand='phiboss'] .game-topbar__actions { gap: 8px; }
+:root[data-brand='phiboss'] :is(.game-back-button,.game-favorite-button,.game-fullscreen-button) { display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 36px; padding: 0; border: 1px solid #594775; border-radius: 8px; background: #18132e; color: #c5b4dc; box-shadow: none; filter: none; }
+:root[data-brand='phiboss'] :is(.game-back-button,.game-favorite-button)::before,
+:root[data-brand='phiboss'] :is(.game-back-button,.game-favorite-button)::after { display: none; }
+:root[data-brand='phiboss'] .game-favorite-button--active { border-color: #c18ce8; background: #392053; }
+:root[data-brand='phiboss'] :is(.game-back-button,.game-favorite-button) img { width: 18px; height: 18px; filter: none; }
+.game-fullscreen-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+:root[data-brand='phiboss'] :is(.game-buy-button,.game-retry-button) { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; min-width: 78px; padding: 0 14px; border: 1px solid #bc81df; border-radius: 7px; background: #812cc7; box-shadow: inset 0 2px 5px #e9a4ff80; color: #fff; font: 600 13px var(--font-body); text-shadow: none; }
+:root[data-brand='phiboss'] :is(.game-buy-button,.game-retry-button)::before,
+:root[data-brand='phiboss'] :is(.game-buy-button,.game-retry-button)::after { display: none; }
+.game-buy-icon { width: 19px; height: 19px; object-fit: contain; }
+:root[data-brand='phiboss'] .game-stage { background: #080b20; border: 1px solid #41345e; border-radius: 10px; box-shadow: 0 8px 24px #0004; }
+:root[data-brand='phiboss'] .game-stage:fullscreen { width: 100%; max-width: none; height: 100%; border: 0; border-radius: 0; }
+:root[data-brand='phiboss'] .game-state-panel { background: #0c102b; color: #d6c7e7; padding: 24px; text-align: center; }
+:root[data-brand='phiboss'] .game-error-icon { border: 1px solid #936285; background: #37203e; color: #e9b7d1; box-shadow: none; }
+.play-loader { display: flex; align-items: center; flex-direction: column; gap: 12px; font-family: var(--font-body); }
+.play-loader__logo { width: 64px; height: 64px; object-fit: contain; }
+.play-loader h2 { margin: 4px 0 0; font-size: 20px; font-weight: 500; }
+.play-loader p { margin: 0; max-width: 280px; color: #a79aba; font-size: 13px; }
+.play-loader__spinner { width: 22px; height: 22px; margin-top: 8px; border: 2px solid #70509955; border-top-color: #cf9ef5; border-radius: 50%; animation: play-loading .85s linear infinite; }
+@keyframes play-loading { to { transform: rotate(360deg); } }
+:root[data-brand='phiboss'] .game-play-page button:disabled { opacity: .4; cursor: not-allowed; }
+:root[data-brand='phiboss'] .game-play-page :is(button,a):focus-visible { outline: 2px solid #d2a4ff !important; outline-offset: 2px; }
+:root[data-brand='phiboss'] .game-play-page :is(.game-buy-button,.game-back-button,.game-favorite-button,.game-fullscreen-button,.game-retry-button) { transition: filter 160ms ease, border-color 160ms ease; }
+:root[data-brand='phiboss'] .game-play-page :is(.game-buy-button,.game-back-button,.game-favorite-button,.game-fullscreen-button,.game-retry-button):active { transform: none; }
+@media (hover:hover) and (pointer:fine) {
+  :root[data-brand='phiboss'] .game-play-page :is(.game-buy-button,.game-back-button,.game-favorite-button,.game-fullscreen-button,.game-retry-button):not(:disabled):hover { filter: brightness(1.12); transform: none; border-color: #b68bd9; }
+  :root[data-brand='phiboss'] .game-play-page :is(.game-back-button,.game-favorite-button,.game-fullscreen-button):not(:disabled):hover { background: #281a42; box-shadow: none; }
+  :root[data-brand='phiboss'] .game-play-page :is(.game-buy-button,.game-retry-button):not(:disabled):hover { box-shadow: inset 0 2px 5px #e9a4ff80; }
+}
+@media (max-width:1000px) {
+  :root[data-brand='phiboss'] .game-play-page { padding-inline: 0; }
+  :root[data-brand='phiboss'] .game-topbar { min-height: 50px; padding: 7px 8px; border-image: none; border: 0; border-bottom: 1px solid #33294f; border-radius: 0; background: #151440; }
+  :root[data-brand='phiboss'] .game-topbar__main { gap: 8px; }
+  :root[data-brand='phiboss'] .game-title-block { align-items: flex-start; }
+  :root[data-brand='phiboss'] .game-title-block__title { font-size: 13px; }
+  .game-provider-copy { font-size: 10px; }
+  :root[data-brand='phiboss'] .game-topbar__actions { gap: 5px; }
+  :root[data-brand='phiboss'] :is(.game-brand-home,.game-session-pill,.game-fullscreen-button) { display: none; }
+  :root[data-brand='phiboss'] :is(.game-back-button,.game-favorite-button) { width: 32px; height: 32px; flex-basis: 32px; }
+  :root[data-brand='phiboss'] .game-buy-button { min-width: 52px; height: 32px; padding: 0 7px; font-size: 11px; }
+  .game-buy-icon { width: 15px; height: 15px; }
+  :root[data-brand='phiboss'] .game-stage { border: 0; border-radius: 0; box-shadow: none; }
+}
+@media (prefers-reduced-motion:reduce) { .play-loader__spinner { animation: none; } }

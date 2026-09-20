@@ -1,0 +1,285 @@
+/* Shared utility dialog chrome. Activity dialogs keep their existing styles. */
+:root[data-brand='phiboss'] {
+  --pb-dialog-background: linear-gradient(145deg, #121432, #251750 70%, #361c65);
+  --pb-dialog-border: #7154ac;
+  --pb-dialog-shadow: 0 24px 80px #0009, 0 0 20px #7749bb26;
+  --pb-dialog-muted: #b4a7cc;
+  --pb-dialog-input: #0d102c;
+  --pb-dialog-action: linear-gradient(180deg, #c967e6, #8338d6 48%, #5f2bb9);
+  --pb-dialog-action-shadow: inset 0 1px 2px #f8d0ff66, 0 3px 12px #a443d52e;
+}
+
+/* Real surfaces only: never target role=dialog alone, which can be an overlay. */
+:root[data-brand='phiboss'] :is(
+  .search-modal-panel, .payment-method-modal, .payout-method-modal,
+  .payout-modal, .payout-profile-modal, .payout-cancel-modal, .payout-limit-modal,
+  .redeem-history-order-popover, .notification-modal, .mail-modal,
+  .mail-claim-summary__panel, .install-guide-modal, .install-guide-ios,
+  .daily-pwa-modal, .install-reward-claimed__panel, .browser-compatibility__panel,
+  .payment-redirect-lock__panel, .recharge-loading-modal__panel,
+  .logout-confirm-panel, .profile-mobile-logout-confirm__panel, .profile-mobile-picker__sheet,
+  .currency-guide-coachmark, .top-game-launch-guide__card,
+  .mobile-landscape-blocker__panel, .auth-google-lock__panel
+) {
+  border: 1px solid var(--pb-dialog-border) !important;
+  border-radius: 14px !important;
+  background: var(--pb-dialog-background) !important;
+  color: #eee8ff !important;
+  box-shadow: var(--pb-dialog-shadow) !important;
+  font-family: var(--font-body);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  scrollbar-color: #66508f transparent;
+  scrollbar-width: thin;
+}
+
+:root[data-brand='phiboss'] :is(
+  .search-overlay, .payment-method-backdrop, .payout-method-backdrop,
+  .payout-modal-backdrop, .payout-profile-backdrop, .payout-cancel-backdrop,
+  .payout-limit-backdrop, .redeem-history-order-popover-backdrop, .mail-modal__backdrop,
+  .pb-dialog-backdrop, .install-guide-ios-backdrop, .daily-pwa-backdrop,
+  .install-reward-claimed, .browser-compatibility, .payment-redirect-lock,
+  .recharge-loading-modal, .profile-mobile-logout-confirm, .profile-mobile-picker,
+  .auth-google-lock
+) {
+  background: rgba(2, 4, 17, 0.74) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Remove decorative rims from the old cyan theme, not spinners or spotlights. */
+:root[data-brand='phiboss'] :is(
+  .search-modal-panel, .payment-method-modal, .payout-method-modal,
+  .payout-modal, .payout-profile-modal, .payout-cancel-modal,
+  .install-guide-modal, .daily-pwa-modal, .logout-confirm-panel,
+  .profile-mobile-logout-confirm__panel, .mail-modal
+)::before,
+:root[data-brand='phiboss'] :is(
+  .search-modal-panel, .daily-pwa-modal, .logout-confirm-panel,
+  .profile-mobile-logout-confirm__panel
+)::after,
+:root[data-brand='phiboss'] :is(.payment-method-modal__shine, .payout-method-modal__shine, .browser-compatibility__accent) {
+  display: none !important;
+}
+
+/* Titles remain text; branded activity title artwork is not recolored. */
+:root[data-brand='phiboss'] :is(
+  .search-modal-title, .payment-method-modal__title, .payout-method-modal__title,
+  .payout-modal__head h2, .payout-profile-modal__head h2, .payout-cancel-modal h2,
+  .payout-limit-modal h2, .redeem-history-order-popover h2, .notification-title,
+  .mail-modal h2, .install-guide-modal__title, .install-guide-ios__title,
+  .daily-pwa-modal h2, .install-reward-claimed__title, .browser-compatibility__title,
+  .logout-confirm-title, .profile-mobile-logout-confirm__title,
+  .currency-guide-coachmark h2, .mobile-landscape-blocker__title,
+  .recharge-loading-modal__title
+) {
+  color: #eee8ff !important;
+  font-family: var(--font-body) !important;
+  font-size: clamp(18px, 2.3vw, 22px) !important;
+  font-weight: 600 !important;
+  line-height: 1.3;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  filter: none !important;
+}
+:root[data-brand='phiboss'] :is(
+  .notification-description, .notification-message, .payment-method-modal__copy,
+  .payout-method-modal__copy, .payout-method-modal__footer, .payment-method-modal__footer,
+  .install-guide-modal__copy, .install-guide-modal__hint, .daily-pwa-copy,
+  .install-reward-claimed__copy, .install-reward-claimed__hint,
+  .browser-compatibility__description, .browser-compatibility__note,
+  .logout-confirm-description, .profile-mobile-logout-confirm__desc,
+  .currency-guide-coachmark__description,
+  .mobile-landscape-blocker__copy, .recharge-loading-modal__copy
+) { color: var(--pb-dialog-muted) !important; font-weight: 400 !important; text-shadow: none !important; }
+
+/* Secondary surfaces, option rows and editable fields. */
+:root[data-brand='phiboss'] :is(
+  .search-modal-input-shell, .payment-method-modal__option, .payout-method-modal__option,
+  .payout-modal input:not([type='checkbox']):not([type='radio']), .payout-modal select,
+  .payout-profile-modal input:not([type='checkbox']):not([type='radio']), .payout-profile-modal select, .payout-profile-modal textarea,
+  .payout-modal__fee-preview, .payout-modal__selected-method, .payout-cancel-modal textarea,
+  .redeem-history-order-popover__number, .install-guide-step,
+  .daily-pwa-benefit, .daily-pwa-reward, .install-reward-claimed__reward,
+  .mail-list-frame, .mail-row, .mail-detail, .mail-reward
+) {
+  border: 1px solid #48345f !important;
+  border-radius: 8px !important;
+  background: var(--pb-dialog-input) !important;
+  color: #e2daef !important;
+  box-shadow: none !important;
+}
+:root[data-brand='phiboss'] :is(.search-modal-header, .mail-modal__header, .mail-list-panel) {
+  border-color: #48345f !important;
+  background: transparent !important;
+}
+:root[data-brand='phiboss'] :is(
+  .search-modal-input-shell:focus-within, .payout-modal input:focus, .payout-modal select:focus,
+  .payout-profile-modal input:focus, .payout-profile-modal select:focus, .payout-profile-modal textarea:focus, .payout-cancel-modal textarea:focus
+) {
+  border-color: #a073da !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px #ac79db1f !important;
+}
+:root[data-brand='phiboss'] :is(.payment-method-modal__option, .payout-method-modal__option, .mail-row):hover {
+  border-color: #a073da !important;
+  background: #21183f !important;
+}
+
+:root[data-brand='phiboss'] :is(.payment-method-modal__option, .payout-method-modal__option)::before,
+:root[data-brand='phiboss'] :is(.payment-method-modal__option, .payout-method-modal__option)::after {
+  display: none !important;
+}
+:root[data-brand='phiboss'] :is(.payment-method-modal__badge, .payout-method-modal__badge, .install-guide-step__index) {
+  border-color: #705099 !important;
+  background: #30204d !important;
+  color: #d7b9f5 !important;
+  box-shadow: none !important;
+}
+:root[data-brand='phiboss'] :is(.payment-method-modal__badge-dot, .payout-method-modal__badge-dot) { background: #c293ef !important; box-shadow: none !important; }
+:root[data-brand='phiboss'] .install-guide-step { font-weight: 400; }
+
+:root[data-brand='phiboss'] :is(
+  .payout-profile-modal__form label > span, .payout-profile-modal__subhead,
+  .payout-modal__form label > span, .payout-profile-modal__head > span,
+  .payout-modal__head > span, .payout-limit-modal__eyebrow,
+  .logout-confirm-eyebrow, .profile-mobile-logout-confirm__eyebrow
+) {
+  color: #cbb6e4 !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+:root[data-brand='phiboss'] :is(.payout-profile-modal__head p, .payout-modal__head p, .payout-cancel-modal > p) {
+  color: var(--pb-dialog-muted) !important;
+  font-weight: 400 !important;
+}
+:root[data-brand='phiboss'] :is(.payout-profile-modal, .payout-modal, .payout-cancel-modal) :is(input, textarea, select) { font-weight: 400 !important; }
+:root[data-brand='phiboss'] :is(.payout-profile-modal, .payout-modal) select { width: 100%; min-width: 0; padding-right: 8px; appearance: auto; color-scheme: dark; }
+:root[data-brand='phiboss'] .payout-profile-modal__address-note { border-color: #705099; background: #21183f; color: #d8cbea; font-weight: 400; box-shadow: none; }
+:root[data-brand='phiboss'] .payout-profile-modal__address-note::before { background: #c293ef; box-shadow: none; }
+/* Keep the submit button in the scrolling form; no translucent overlap with fields. */
+:root[data-brand='phiboss'] .payout-profile-modal__submit { position: static; }
+
+/* Primary actions. */
+:root[data-brand='phiboss'] :is(
+  .search-modal-view-all, .notification-subscribe, .payout-modal__submit,
+  .payout-profile-modal__submit, .payout-limit-modal button,
+  .redeem-history-order-popover__copy, .mail-action--claim, .mail-claim-summary__confirm,
+  .install-guide-modal__button, .daily-pwa-install, .install-reward-claimed__button,
+  .browser-compatibility__button, .logout-confirm-action--primary,
+  .profile-mobile-logout-confirm__btn--primary, .currency-guide-coachmark__next
+) {
+  border: 1px solid #b675e2 !important;
+  border-radius: 8px !important;
+  background: var(--pb-dialog-action) !important;
+  color: #fff !important;
+  box-shadow: var(--pb-dialog-action-shadow) !important;
+  font-family: var(--font-body) !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  filter: none !important;
+  transition: border-color 160ms ease, filter 160ms ease;
+}
+:root[data-brand='phiboss'] :is(
+  .search-modal-view-all, .notification-subscribe, .payout-modal__submit,
+  .payout-profile-modal__submit, .mail-action--claim, .daily-pwa-install,
+  .install-guide-modal__button, .logout-confirm-action
+)::before,
+:root[data-brand='phiboss'] :is(
+  .search-modal-view-all, .notification-subscribe, .payout-modal__submit,
+  .payout-profile-modal__submit, .mail-action--claim, .daily-pwa-install,
+  .install-guide-modal__button, .logout-confirm-action
+)::after { display: none !important; }
+
+/* Neutral cancel/back actions. Destructive actions retain a muted rose cue. */
+:root[data-brand='phiboss'] :is(
+  .notification-later, .payout-cancel-modal__ghost, .mail-action--delete,
+  .daily-pwa-later, .logout-confirm-action--ghost, .profile-mobile-logout-confirm__btn--ghost
+) {
+  border: 1px solid #705099 !important;
+  border-radius: 8px !important;
+  background: #21183f !important;
+  color: #d8cbea !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  font-family: var(--font-body) !important;
+}
+:root[data-brand='phiboss'] .payout-cancel-modal__danger {
+  border: 1px solid #a2618e !important;
+  border-radius: 8px !important;
+  background: linear-gradient(180deg, #814166, #602e53) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 1px #ffffff20 !important;
+}
+
+/* All close controls use the same quiet violet treatment without moving them. */
+:root[data-brand='phiboss'] :is(
+  .search-modal-close, .payment-method-modal__close, .payout-method-modal__close,
+  .payout-modal__close, .payout-profile-modal__close, .payout-cancel-modal__close,
+  .redeem-history-order-popover__close, .mail-modal__icon-button,
+  .install-guide-modal__close, .install-guide-ios__close, .daily-pwa-close,
+  .logout-confirm-close, .profile-mobile-logout-confirm__close
+) {
+  border: 1px solid #705099 !important;
+  border-radius: 8px !important;
+  background: #1b1639 !important;
+  color: #c7b9dc !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+:root[data-brand='phiboss'] .currency-guide-coachmark__progress span {
+  background: #50406b !important;
+}
+:root[data-brand='phiboss'] .currency-guide-coachmark__dot--active { background: #c293ef !important; }
+
+:root[data-brand='phiboss'] .search-modal-tabs button {
+  border: 1px solid transparent !important;
+  border-radius: 20px !important;
+  background: #0d102d !important;
+  color: #b4a7cc !important;
+  box-shadow: none !important;
+}
+:root[data-brand='phiboss'] .search-modal-tabs .search-modal-tab--active {
+  border-color: #a066d9 !important;
+  background: linear-gradient(110deg, #60307f, #4631b3) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 4px #e7adff40 !important;
+}
+:root[data-brand='phiboss'] :is(
+  .search-modal-panel, .payment-method-modal, .payout-method-modal, .payout-modal,
+  .payout-profile-modal, .payout-cancel-modal, .payout-limit-modal, .notification-modal,
+  .mail-modal, .install-guide-modal, .daily-pwa-modal, .logout-confirm-panel,
+  .profile-mobile-logout-confirm__panel
+) button:disabled {
+  opacity: 0.45 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}
+:root[data-brand='phiboss'] :is(
+  .search-modal-panel, .payment-method-modal, .payout-method-modal, .payout-modal,
+  .payout-profile-modal, .payout-cancel-modal, .payout-limit-modal, .notification-modal,
+  .mail-modal, .install-guide-modal, .daily-pwa-modal, .logout-confirm-panel,
+  .profile-mobile-logout-confirm__panel
+) :is(button, a):focus-visible {
+  outline: 2px solid #d2a4ff !important;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  :root[data-brand='phiboss'] :is(
+    .notification-subscribe, .notification-later, .search-modal-view-all,
+    .payout-modal__submit, .payout-profile-modal__submit, .daily-pwa-install,
+    .install-guide-modal__button, .mail-action,
+    .logout-confirm-action, .profile-mobile-logout-confirm__btn
+  ):not(:disabled):hover { filter: brightness(1.1) !important; }
+}
+
+@media (max-width: 1000px) {
+  :root[data-brand='phiboss'] :is(.payment-method-modal, .payout-method-modal, .profile-mobile-picker__sheet) {
+    border-radius: 14px 14px 0 0 !important;
+  }
+}

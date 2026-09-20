@@ -1,0 +1,133 @@
+- generic [ref=f2e5]:
+  - banner [ref=f2e6]:
+    - generic [ref=f2e7]:
+      - link [ref=f2e8] [cursor=pointer]:
+        - /url: /
+        - img "PHIBOSS" [ref=f2e10]
+      - button "Toggle navigation" [ref=f2e12] [cursor=pointer]
+    - generic [ref=f2e13]:
+      - button "Log In" [ref=f2e14] [cursor=pointer]
+      - button "Sign Up" [ref=f2e15] [cursor=pointer]
+  - complementary "Primary navigation" [ref=f2e16]:
+    - navigation [ref=f2e17]:
+      - link "Casino" [ref=f2e18] [cursor=pointer]:
+        - /url: /
+      - link "Shop" [ref=f2e21] [cursor=pointer]:
+        - /url: /recharge
+      - link "Game" [ref=f2e24] [cursor=pointer]:
+        - /url: /games
+      - link "Bronze" [ref=f2e27] [cursor=pointer]:
+        - /url: /vip
+      - link "Redeem" [ref=f2e30] [cursor=pointer]:
+        - /url: /redeem
+      - link "Promos" [ref=f2e33] [cursor=pointer]:
+        - /url: /promotions
+      - button "Install" [ref=f2e36] [cursor=pointer]
+  - main [ref=f2e39]:
+    - generic [ref=f2e40]:
+      - text: ››
+      - generic [ref=f2e41]:
+        - generic [ref=f2e43] [cursor=pointer]:
+          - img "PhiBoss Casino" [ref=f2e45]
+          - generic "Choose featured banner" [ref=f2e47]:
+            - button "Go to banner 1" [ref=f2e48]
+            - button "Go to banner 2" [ref=f2e49]
+            - button "Go to banner 3" [ref=f2e50]
+            - button "Go to banner 4" [ref=f2e51]
+          - button "Previous banner"
+          - button "Next banner"
+        - generic [ref=f2e55]:
+          - button "Daily Check-In" [ref=f2e57] [cursor=pointer]:
+            - img "Daily Check-In"
+          - button "SC Treasure Vault" [ref=f2e59] [cursor=pointer]:
+            - img "SC Treasure Vault"
+          - button "New Player Gift" [ref=f2e61] [cursor=pointer]:
+            - img "New Player Gift"
+          - button "Savings Safari Collect SC as you play" [ref=f2e63] [cursor=pointer]:
+            - img "Savings Safari"
+            - generic [ref=f2e64]: Collect SC as you play
+          - button "Fortune Day By Day" [ref=f2e68] [cursor=pointer]:
+            - img "Fortune Day By Day"
+          - button "Bonus Ladder" [ref=f2e70] [cursor=pointer]:
+            - img "Bonus Ladder"
+          - button "Carnival of Rewards Spin Progress" [ref=f2e72] [cursor=pointer]:
+            - img "Carnival of Rewards"
+            - generic [ref=f2e74]:
+              - generic [ref=f2e75]: Spin Progress
+              - progressbar "Spin progress, seven stages" [ref=f2e76]
+          - button "Install Rewards" [ref=f2e85] [cursor=pointer]:
+            - img "Install Rewards"
+          - button "More Promotions For You" [ref=f2e87] [cursor=pointer]:
+            - img "More Promotions For You"
+        - button "Search games" [ref=f2e89] [cursor=pointer]:
+          - generic [ref=f2e90]: Search Game
+      - generic [ref=f2e93]:
+        - generic [ref=f2e94]:
+          - generic [ref=f2e95]:
+            - img "Games" [ref=f2e96]
+            - heading "Games" [level=2] [ref=f2e98]
+          - generic [ref=f2e99]: Loading
+        - status [ref=f2e103]:
+          - paragraph [ref=f2e159]: Loading games...
+  - contentinfo [ref=f2e161]:
+    - generic [ref=f2e162]:
+      - generic [ref=f2e163]:
+        - generic [ref=f2e164]:
+          - img "PHIBOSS" [ref=f2e166]
+          - paragraph [ref=f2e167]: Join the Boss and discover casino-style games, daily rewards, and fresh promotions.
+        - generic [ref=f2e168]:
+          - heading "Games" [level=4] [ref=f2e169]
+          - list [ref=f2e170]:
+            - listitem [ref=f2e171]:
+              - link "Hot & Win" [ref=f2e172] [cursor=pointer]:
+                - /url: /games/HOT_WIN
+            - listitem [ref=f2e173]:
+              - link "New Game" [ref=f2e174] [cursor=pointer]:
+                - /url: /games/NewGame
+            - listitem [ref=f2e175]:
+              - link "All Games" [ref=f2e176] [cursor=pointer]:
+                - /url: /games
+            - listitem [ref=f2e177]:
+              - link "Slots" [ref=f2e178] [cursor=pointer]:
+                - /url: /games/SLOT
+            - listitem [ref=f2e179]:
+              - link "Mini Game" [ref=f2e180] [cursor=pointer]:
+                - /url: /games/MINIGAME
+        - generic [ref=f2e181]:
+          - heading "Legal" [level=4] [ref=f2e182]
+          - list [ref=f2e183]:
+            - listitem [ref=f2e184]:
+              - link "Terms of Service" [ref=f2e185] [cursor=pointer]:
+                - /url: /terms
+            - listitem [ref=f2e186]:
+              - link "Privacy Policy" [ref=f2e187] [cursor=pointer]:
+                - /url: /privacy
+            - listitem [ref=f2e188]:
+              - link "Responsible Gaming" [ref=f2e189] [cursor=pointer]:
+                - /url: /responsible
+            - listitem [ref=f2e190]:
+              - link "Game Statement" [ref=f2e191] [cursor=pointer]:
+                - /url: /game-statement
+            - listitem [ref=f2e192]:
+              - link "Sweepstakes Rules" [ref=f2e193] [cursor=pointer]:
+                - /url: /sweepstakes-rules
+        - generic [ref=f2e194]:
+          - heading "Account" [level=4] [ref=f2e195]
+          - list [ref=f2e196]:
+            - listitem [ref=f2e197]:
+              - link "Buy Coins" [ref=f2e198] [cursor=pointer]:
+                - /url: /recharge
+            - listitem [ref=f2e199]:
+              - link "Redeem" [ref=f2e200] [cursor=pointer]:
+                - /url: /redeem
+            - listitem [ref=f2e201]:
+              - link "VIP Program" [ref=f2e202] [cursor=pointer]:
+                - /url: /vip
+            - listitem [ref=f2e203]:
+              - link "Promotions" [ref=f2e204] [cursor=pointer]:
+                - /url: /promotions
+      - generic [ref=f2e205]:
+        - paragraph [ref=f2e206]: © 2026 PhiBoss Casino. All rights reserved. Virtual currency only. No real money gambling.
+        - paragraph [ref=f2e207]: 18+ | Play Responsibly
+  - button "Open Daily Fortune GM tool" [ref=f2e208] [cursor=pointer]:
+    - generic [ref=f2e210]: GM

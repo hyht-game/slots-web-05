@@ -1,0 +1,26 @@
+- generic [ref=f34e3]:
+  - status [ref=f34e4]: PhiBoss Casino
+  - generic [ref=f34e6]:
+    - banner:
+      - generic [ref=f34e8]:
+        - link "PHIBOSS home" [ref=f34e9] [cursor=pointer]:
+          - /url: /
+        - generic [ref=f34e11]:
+          - button "Log In" [ref=f34e12] [cursor=pointer]
+          - button "Sign Up" [ref=f34e13] [cursor=pointer]
+    - main [ref=f34e14]:
+      - generic [ref=f34e15]:
+        - heading "Buy coins" [level=1] [ref=f34e16]
+        - img "Coin Store — More coins, more spins, more fun" [ref=f34e18]
+        - region "Coin packages" [ref=f34e19]:
+          - status "Loading coin packages" [ref=f34e20]:
+            - generic [ref=f34e30]: Loading coin packages…
+    - navigation [ref=f34e31]:
+      - generic [ref=f34e32]:
+        - button "Promos" [ref=f34e33] [cursor=pointer]
+        - button "Redeem" [ref=f34e36] [cursor=pointer]
+        - button "Casino" [ref=f34e39] [cursor=pointer]
+        - button "Shop" [ref=f34e42] [cursor=pointer]
+        - button "Profile" [ref=f34e45] [cursor=pointer]
+    - region "Notifications alt+T":
+      - list

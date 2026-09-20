@@ -1,0 +1,31 @@
+export interface User {
+  accountId?: string
+  id: string
+  username: string
+  email: string
+  emailVerified?: boolean
+  avatar: string
+  balance: number
+  scBalance?: number
+  country: string
+  state?: string
+  zipCode?: string
+  address?: string
+  city?: string
+  firstName?: string
+  lastName?: string
+  birthMonth?: string
+  birthDay?: string
+  birthYear?: string
+  phone?: string
+  payoutProfileUpdatedAt?: string
+  phoneVerified?: boolean
+  basicInfoVerified?: boolean
+  passwordSet?: boolean
+  googleConnected?: boolean
+  facebookConnected?: boolean
+  authProviders?: string[]
+  firstPurchaseAt?: string
+  purchaseCount?: number
+  joinedAt: string
+}

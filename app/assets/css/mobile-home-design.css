@@ -1,0 +1,115 @@
+/* Shared homepage carousel controls: same geometry and states across every rail. */
+:root[data-brand='phiboss'] .home-page button:is([aria-label^='Previous '], [aria-label^='Next ']) {
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--app-control-border) !important;
+  border-radius: 6px !important;
+  background: var(--app-control-surface) !important;
+  color: #d5d9f0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+:root[data-brand='phiboss'] .home-page button:is([aria-label^='Previous '], [aria-label^='Next ']) svg { display: block; width: 19px !important; height: 19px !important; fill: currentColor; stroke: none; }
+:root[data-brand='phiboss'] .home-page button:is([aria-label^='Previous '], [aria-label^='Next ']):disabled { opacity: 1 !important; border-color: #1b2147 !important; background: #0c102b !important; color: #575e80 !important; cursor: default; }
+@media (hover:hover) {
+  :root[data-brand='phiboss'] .home-page button:is([aria-label^='Previous '], [aria-label^='Next ']):not(:disabled):hover { border-color: #68639e !important; }
+}
+@media (max-width: 1000px) {
+  :root[data-brand='phiboss'] .home-page button:is([aria-label^='Previous '], [aria-label^='Next ']) { position: relative; }
+  :root[data-brand='phiboss'] .home-page button:is([aria-label^='Previous '], [aria-label^='Next '])::after { content: ''; position: absolute; inset: -7px; pointer-events: auto; }
+  :root[data-brand='phiboss'] .home-page :is(.mobile-design-actions, .mobile-design-promo-controls, .top-games__controls) { gap: 14px; padding-inline: 7px; }
+  .mobile-design-actions > a { position: relative; }
+  .mobile-design-actions > a::after { content: ''; position: absolute; inset: -7px 0; }
+  :root[data-brand='phiboss'] .home-page button:is([aria-label^='Previous '], [aria-label^='Next ']) { display: inline-flex; width: 30px !important; min-width: 30px !important; height: 30px !important; }
+  :root[data-brand='phiboss'] .home-page button:is([aria-label^='Previous '], [aria-label^='Next ']) svg { width: 16px !important; height: 16px !important; }
+  html[data-brand='phiboss'] .home-page { overflow-x: clip; }
+  /* The layout shell already reserves space for the fixed mobile bottom nav.
+     Keep the home surface flush with that reserved area so it does not grow
+     an extra blank strip below the last game row. */
+  html[data-brand='phiboss'] .nova-mobile-home { padding: 0 6px 0 !important; }
+  html[data-brand='phiboss'] .nova-main-banner--mobile { margin-inline: -6px; border: 0; border-radius: 0; aspect-ratio: 402 / 190; box-shadow: none; }
+  html[data-brand='phiboss'] .nova-main-banner--mobile img { border-radius: 0; }
+  html[data-brand='phiboss'] .nova-mobile-benefits { margin-top: 14px; }
+  .mobile-design-promo-controls { display: flex; justify-content: flex-end; gap: 5px; margin-bottom: 4px; }
+  .mobile-design-promo-controls button { width: 30px; height: 30px; border: 1px solid #25285f; border-radius: 6px; background: #14183e; color: #aeb5db; font-size: 14px; }
+  html[data-brand='phiboss'] .fortune-gm-tool { display: none; }
+  html[data-brand='phiboss'] .mobile-promo-track { gap: 8px; padding: 8px 2px 10px; overflow-x: auto; }
+  html[data-brand='phiboss'] .mobile-promo-tile { position: relative; flex: 0 0 36%; min-width: 136px; aspect-ratio: 678 / 368; border: 0; border-radius: 0; overflow: visible; }
+  html[data-brand='phiboss'] .mobile-promo-tile__art { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  html[data-brand='phiboss'] .mobile-promo-tile__art img { top: -7.61%; left: 0; width: 102.36%; height: 114.67%; object-fit: contain; }
+  html[data-brand='phiboss'] .mobile-promo-tile { --mobile-promo-tint: #573376; --mobile-promo-border: #c195eb; }
+  html[data-brand='phiboss'] .mobile-promo-tile[data-promo-id='promo-savings-safari'] { --mobile-promo-tint: #165d85; --mobile-promo-border: #81d9ef; }
+  html[data-brand='phiboss'] .mobile-promo-tile[data-promo-id='promo-new-player-gift'] { --mobile-promo-tint: #753244; --mobile-promo-border: #ee9fb4; }
+  html[data-brand='phiboss'] .mobile-promo-tile[data-promo-id='promo-fortune-day-by-day'] { --mobile-promo-tint: #285c39; --mobile-promo-border: #a6dc91; }
+  html[data-brand='phiboss'] .mobile-promo-tile[data-promo-id='promo-treasure-vault'] { --mobile-promo-tint: #71502f; --mobile-promo-border: #edcb84; }
+  html[data-brand='phiboss'] .mobile-promo-tile__status { position: absolute; left: 6%; bottom: 9%; display: inline-flex; align-items: center; justify-content: center; width: auto; max-width: 48%; min-height: 19px; padding: 3px 9px; border: 1px solid transparent; border-radius: 999px; background: linear-gradient(110deg, #16122bf0, #11152be6) padding-box, linear-gradient(125deg, var(--mobile-promo-border), var(--mobile-promo-tint) 65%, var(--mobile-promo-border)) border-box; color: #fff; font-family: var(--font-body); font-size: 9px; line-height: 1.15; font-weight: 500; letter-spacing: .1px; text-shadow: 0 1px 2px #0005; box-shadow: inset 0 1px 3px #ffffff20, 0 1px 4px #0004; }
+  :root[data-brand="phiboss"] .mobile-design-countdown { position: absolute; left: 0; top: 43%; max-width: 55%; color: #fff; font-size: 9px; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; letter-spacing: .2px; padding: 2px 9px 2px 7px; border-radius: 0 4px 4px 0; background: linear-gradient(90deg, var(--mobile-promo-tint), transparent); text-shadow: 0 1px 2px #0006; white-space: nowrap; }
+  :root[data-brand="phiboss"] .mobile-design-savings { position: absolute; left: 6%; bottom: 12%; max-width: 43%; color: #d9f5ff; font-size: 9px; font-weight: 500; line-height: 1.3; text-shadow: 0 1px 3px #061833; font-variant-numeric: tabular-nums; text-align: left; }
+  :root[data-brand="phiboss"] .mobile-design-progress { position: absolute; left: 6%; bottom: 13%; display: flex; gap: 2px; width: 44%; }
+  :root[data-brand="phiboss"] .mobile-promo-tile--actionable .mobile-design-savings { bottom: 37%; }
+  :root[data-brand="phiboss"] .mobile-promo-tile--actionable .mobile-design-progress { bottom: 39%; }
+  :root[data-brand="phiboss"] .mobile-design-progress i { height: 5px; flex: 1; border-radius: 2px; background: #111631; overflow: hidden; }
+  :root[data-brand="phiboss"] .mobile-design-progress b { display: block; height: 100%; background: #87e788; }
+  html[data-brand='phiboss'] .mobile-promo-indicators { display: none; }
+  .mobile-home-search-field { display: flex; align-items: center; gap: 9px; width: 100%; height: 42px; margin: 4px 0 8px; padding: 0 12px; border: 2px solid #272456; border-radius: 22px; background: #0b0f2c; color: #989ac7; text-align: left; font-size: 17px; }
+  .mobile-home-search-field img { width: 23px; height: 23px; object-fit: contain; }
+  html[data-brand='phiboss'] .nova-mobile-tabs { margin: 0 0 10px; height: 46px; border: 1px solid #292458; border-radius: 23px; background: #10132f; }
+  html[data-brand='phiboss'] .mobile-tabs-search { display: none; }
+  html[data-brand='phiboss'] .nova-mobile-tabs .mobile-tabs-row { height: 100%; gap: 0; }
+  html[data-brand='phiboss'] .nova-mobile-tabs .mobile-tabs-shell { width: 100%; height: 100%; min-height: 0; margin-left: 0; border-radius: inherit; clip-path: none; -webkit-mask-image: none; }
+  html[data-brand='phiboss'] .nova-mobile-tabs .mobile-tabs-scroller { box-sizing: border-box; height: 100%; min-height: 0; gap: 3px; padding: 4px; animation: none; }
+  html[data-brand='phiboss'] .nova-mobile-tabs .mobile-tabs-scroller button { box-sizing: border-box; flex: 1 0 auto; height: 36px; min-height: 36px; padding: 0 12px; border: 1px solid transparent; border-radius: 18px; }
+  html[data-brand='phiboss'] .mobile-tabs-scroller button img { display: none; }
+  html[data-brand='phiboss'] .nova-mobile-tabs .mobile-tabs-scroller .nova-game-tab--idle { border-color: transparent; background: transparent; box-shadow: none; }
+  html[data-brand='phiboss'] .nova-mobile-tabs .mobile-tabs-scroller .nova-game-tab--active { border: 1px solid #a16fe3; background: #35236f; box-shadow: inset 0 1px 3px #bda0ff44; transform: none; }
+  :root[data-brand="phiboss"] .mobile-design-section { margin-top: 12px; scroll-margin-top: 64px; }
+  :root[data-brand="phiboss"] .mobile-design-section__header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; min-height: 32px; }
+  :root[data-brand="phiboss"] .mobile-design-section__header .game-section-heading { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  :root[data-brand="phiboss"] .mobile-design-section__header h2 { margin: 0; font-size: 18px; font-weight: 400; color: var(--heading-color); white-space: nowrap; }
+  :root[data-brand="phiboss"] .mobile-design-section__header img { width: 22px; height: 22px; object-fit: contain; }
+  :root[data-brand="phiboss"] .mobile-design-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  :root[data-brand="phiboss"] .mobile-design-actions a, :root[data-brand="phiboss"] .mobile-design-actions button { display: grid; place-items: center; height: 30px; padding: 0 8px; border: 1px solid #25285f; border-radius: 6px; background: #14183e; color: #aeb5db; font-size: 12px; }
+  :root[data-brand="phiboss"] .mobile-design-actions button { width: 30px; padding: 0; font-size: 14px; }
+  :root[data-brand="phiboss"] .mobile-design-actions button:disabled { opacity: .4; }
+  :root[data-brand="phiboss"] .mobile-design-game-card { width: calc((100vw - 42px) / 4); }
+  :root[data-brand="phiboss"] .mobile-design-section .game-carousel > div { gap: 7px; padding-inline: 4px; scroll-padding-inline: 4px; }
+  :root[data-brand="phiboss"] .mobile-design-section .game-card-media, :root[data-brand="phiboss"] .mobile-design-section .game-card-figma-frame { border-radius: 7px !important; }
+  :root[data-brand="phiboss"] .mobile-design-section .game-card-media { clip-path: inset(0 round 7px); }
+  :root[data-brand="phiboss"] .mobile-design-section .game-card-title { font-size: 10px !important; }
+  :root[data-brand="phiboss"] .mobile-design-section .game-card-favorite { top: 6px; right: 6px; bottom: auto; width: 30px; height: 30px; }
+  :root[data-brand="phiboss"] .mobile-design-section .game-card-caption { padding-right: 4px !important; padding-left: 4px !important; text-align: center; }
+  :root[data-brand="phiboss"] .mobile-design-top { margin-top: 8px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__title h2 { font-size: 18px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__controls button { width: 30px; height: 30px; }
+  :root[data-brand="phiboss"] .mobile-design-top { --top-game-width: calc((100vw - 42px) / 4); }
+  :root[data-brand="phiboss"] .mobile-design-top .game-carousel { margin-inline: 0; padding: 16px 0 4px; }
+  :root[data-brand="phiboss"] .mobile-design-top .game-carousel > div { gap: 7px; padding-inline: 0; margin-top: 0; padding-top: 0; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__item { padding-top: 6px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__frame, :root[data-brand="phiboss"] .mobile-design-top .top-games__rank { display: none; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__card { border: 2px solid #574692; border-radius: 8px; overflow: hidden; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__media { inset: 0; border-radius: 6px; overflow: hidden; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__media .game-card-media { border-radius: 6px !important; clip-path: none; }
+  :root[data-brand="phiboss"] .mobile-design-top .game-card-figma-frame { display: none; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__rank-header { display: block; position: absolute; z-index: 9; top: -17px !important; left: -8px; width: calc(100% + 12px); height: 39px; pointer-events: none; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__rank-header:not(.top-games__rank-header--standard) { left: -10px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__rank-header--standard { top: -15px !important; width: calc(100% + 10px); height: 37px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__rank-header img { width: 100%; height: 100%; object-fit: fill; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__rank-header span { position: absolute; top: 14px; right: 7px; color: #fff; font-size: 10px; line-height: 1; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__rank-header--standard span { top: 12px; }
+  :root[data-brand="phiboss"] .mobile-design-top .game-card-title { font-size: 10px !important; line-height: 1.2; min-height: 2.4em; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__heading { min-height: 34px; margin-bottom: 3px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__card { aspect-ratio: 3 / 4.25; border-color: #7c65aa; border-radius: 9px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__media { border-radius: 7px; }
+  :root[data-brand="phiboss"] .mobile-design-top .game-card-caption { padding: 22px 4px 8px !important; background: linear-gradient(180deg, transparent, #090d26d9 45%, #0c102b) !important; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__item--with-ticker .game-card-caption { padding-bottom: 31px !important; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__item--with-ticker .game-card-title { min-height: 0 !important; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__item--with-ticker .game-card-provider { display: none; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-game-ticker { bottom: 7px; width: calc(100% - 12px); height: 19px; gap: 3px; padding: 0 3px; font-size: clamp(7px, 2.1vw, 10px); border-radius: 5px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-game-ticker__icon { width: 11px; height: 12px; flex-basis: 11px; }
+  :root[data-brand="phiboss"] .mobile-design-top .top-games__rail::after { width: 14px; }
+}

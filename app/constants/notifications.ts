@@ -1,0 +1,1 @@
+export const NOTIFICATION_PROMPT_ENABLED = true
