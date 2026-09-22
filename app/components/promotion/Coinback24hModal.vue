@@ -78,7 +78,7 @@ onMounted(() => {
               :aria-label="modal.closeLabel || 'Close coinback reward modal'"
               @click="close"
             >
-              <img src="/images/promos/checkIn/icon-close.svg" alt="关闭" class="coinback-modal__close-icon" />
+              <img src="/images/daily-checkin/close.webp" alt="关闭" class="coinback-modal__close-icon" />
             </button>
 
             <img :src="modal.backgroundImage" alt="" class="coinback-modal__image" draggable="false" />

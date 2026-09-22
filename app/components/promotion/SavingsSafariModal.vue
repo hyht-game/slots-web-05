@@ -1,27 +1,27 @@
 <script setup lang="ts">
 import type { SavingsSafariModal } from '~/mock/promotion-modals'
-import { PIGGY_BATTERY_SPINE_ASSET, PIGGY_CHARACTER_SPINE_ASSET, disposeSpineElement, disposeSpineOverlay, ensureBodySpineOverlay, loadSpineRuntime, onViewportZoomProtectionChange, shouldReduceSpineForViewportZoom, waitForSpineElementReady } from '~/utils/spineWebcomponents'
+import { SAVINGS_BATTERY_SPINE_ASSET, SAVINGS_CHARACTER_SPINE_ASSET, disposeSpineElement, disposeSpineOverlay, ensureBodySpineOverlay, loadSpineRuntime, onViewportZoomProtectionChange, shouldReduceSpineForViewportZoom, waitForSpineElementReady } from '~/utils/spineWebcomponents'
 
 const PIGGY_CHARACTER_SPINE = {
-  atlasUrl: PIGGY_CHARACTER_SPINE_ASSET.atlasUrl,
-  imageUrl: PIGGY_CHARACTER_SPINE_ASSET.imageUrl,
+  atlasUrl: SAVINGS_CHARACTER_SPINE_ASSET.atlasUrl,
+  imageUrl: SAVINGS_CHARACTER_SPINE_ASSET.imageUrl,
   overlayId: 'savings-safari-piggy-character',
-  skeletonUrl: PIGGY_CHARACTER_SPINE_ASSET.skeletonUrl,
+  skeletonUrl: SAVINGS_CHARACTER_SPINE_ASSET.skeletonUrl,
 }
 const PIGGY_BATTERY_SPINE = {
-  atlasUrl: PIGGY_BATTERY_SPINE_ASSET.atlasUrl,
-  imageUrl: PIGGY_BATTERY_SPINE_ASSET.imageUrl,
+  atlasUrl: SAVINGS_BATTERY_SPINE_ASSET.atlasUrl,
+  imageUrl: SAVINGS_BATTERY_SPINE_ASSET.imageUrl,
   overlayId: 'savings-safari-piggy-battery',
-  skeletonUrl: PIGGY_BATTERY_SPINE_ASSET.skeletonUrl,
+  skeletonUrl: SAVINGS_BATTERY_SPINE_ASSET.skeletonUrl,
 }
 const PIGGY_CHARACTER_ANIMATIONS = {
-  enter: '1_Enter',
-  explosion: '3_Explosion',
-  idle: '2_Idle',
+  enter: '1Enter',
+  explosion: '3Explosion',
+  idle: '2Idle',
 } as const
 const PIGGY_BATTERY_ANIMATIONS = {
-  full: '2Full',
-  idle: '1idle',
+  full: '2DianChi3_Full',
+  idle: '1DianChi3_Idle',
 } as const
 const props = defineProps<{
   busy?: boolean
@@ -79,9 +79,6 @@ const countdownLabel = computed(() => props.buyingLockedLabel || (
 ))
 const isPiggyFull = computed(() => props.modal.progressPercent >= 100)
 const isProgressReady = computed(() => props.modal.progressPercent >= 100 && props.modal.canBuy && !props.buyingLocked)
-function shouldUseCompactPiggyBounds() {
-  return import.meta.client && window.matchMedia('(max-width: 1000px)').matches
-}
 
 type PiggySpineElement = HTMLElement & {
   skeleton?: { data?: { animations?: { name?: string }[] } }
@@ -151,8 +148,7 @@ function playPiggyIdle() {
 function playPiggyExplosion() {
   hasPlayedPiggyExplosion = true
   const didPlayExplosion = setPiggyAnimation('explosion', {
-    loop: false,
-    onComplete: playPiggyIdle,
+    loop: true,
   })
   if (!didPlayExplosion) playPiggyIdle()
 }
@@ -179,7 +175,13 @@ function playPiggyEnterSequence() {
 }
 
 function syncPiggyProgressAnimation() {
-  if (!props.open || !spineElement || !isPiggyFull.value || hasPlayedPiggyExplosion) return
+  if (!props.open || !spineElement) return
+  if (!isPiggyFull.value) {
+    hasPlayedPiggyExplosion = false
+    if (currentPiggyAnimation === getPiggyAnimationName('explosion')) playPiggyIdle()
+    return
+  }
+  if (hasPlayedPiggyExplosion) return
   const idleAnimationName = getPiggyAnimationName('idle')
   const enterAnimationName = getPiggyAnimationName('enter')
   if (currentPiggyAnimation === enterAnimationName) return
@@ -212,7 +214,8 @@ function restorePiggyAnimation(element: HTMLElement) {
   if (!readyElement.skeleton?.data?.animations?.length) return
   currentPiggyAnimation = ''
   hasPlayedPiggyExplosion = isPiggyFull.value
-  playPiggyIdle()
+  if (isPiggyFull.value) playPiggyExplosion()
+  else playPiggyIdle()
 }
 
 function destroyPiggySpine() {
@@ -255,7 +258,6 @@ async function mountPiggySpine(restoreAfterViewportChange = false) {
     return
   }
   const mountId = ++spineMountId
-  const useCompactBounds = shouldUseCompactPiggyBounds()
 
   try {
     await loadSpineRuntime()
@@ -271,13 +273,13 @@ async function mountPiggySpine(restoreAfterViewportChange = false) {
 
     ensureBodySpineOverlay(PIGGY_CHARACTER_SPINE.overlayId, {
       attributes: {
-        'overflow-bottom': useCompactBounds ? '0.2' : '0.35',
-        'overflow-left': useCompactBounds ? '0.25' : '0.38',
-        'overflow-right': useCompactBounds ? '0.25' : '0.38',
-        'overflow-top': useCompactBounds ? '0.9' : '3.8',
+        'overflow-bottom': '0.1',
+        'overflow-left': '0.1',
+        'overflow-right': '0.1',
+        'overflow-top': '0.1',
       },
       className: 'safari-modal__spine-overlay',
-      maxDevicePixelRatio: 2.5,
+      maxDevicePixelRatio: 2,
       parent: spineStageRef.value,
     })
 
@@ -285,11 +287,11 @@ async function mountPiggySpine(restoreAfterViewportChange = false) {
     element.setAttribute('overlay-id', PIGGY_CHARACTER_SPINE.overlayId)
     element.setAttribute('atlas', PIGGY_CHARACTER_SPINE.atlasUrl)
     element.setAttribute('skeleton', PIGGY_CHARACTER_SPINE.skeletonUrl)
-    element.setAttribute('animation-bounds', Object.values(PIGGY_CHARACTER_ANIMATIONS).join(','))
+    element.setAttribute('animation-bounds', '2Idle')
     element.setAttribute('fit', 'contain')
     element.setAttribute('clip', 'false')
-    element.setAttribute('offset-y', '-12')
-    element.setAttribute('pad-top', '0.08')
+    element.setAttribute('offset-y', '0')
+    element.setAttribute('pad-top', '0')
     element.setAttribute('pad-bottom', '0')
     element.setAttribute('spinner', '')
     element.setAttribute('start-when-visible', '')
@@ -556,11 +558,7 @@ watch(() => props.modal.nextSeconds, () => {
   startCountdown()
 })
 
-watch(isPiggyFull, (ready) => {
-  if (!ready) {
-    hasPlayedPiggyExplosion = false
-    return
-  }
+watch(isPiggyFull, () => {
   syncPiggyProgressAnimation()
   syncBatteryProgressAnimation()
 })
@@ -619,7 +617,7 @@ onUnmounted(() => {
             :aria-label="modal.closeLabel || 'Close savings safari'"
             @click="close"
           >
-            <img src="/images/promos/checkIn/icon-close.svg" alt="关闭" class="safari-modal__close-icon" />
+            <img src="/images/daily-checkin/close.webp" alt="关闭" class="safari-modal__close-icon" />
           </button>
 
           <div class="safari-modal__hero" aria-label="Savings Safari">
@@ -657,7 +655,8 @@ onUnmounted(() => {
 
             <button
               type="button"
-              class="safari-modal__deposit"
+              class="safari-modal__offer"
+              :aria-busy="busy"
               :disabled="isDepositDisabled"
               @click="handleDeposit"
             >
@@ -673,647 +672,39 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.safari-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 160;
-  display: flex;
-  min-height: 100vh;
-  min-height: 100dvh;
-  width: 100vw;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: rgba(0, 0, 0, 0.7);
-  padding: 24px;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+.safari-backdrop { position:fixed; inset:0; z-index:160; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(0,0,0,.7); overflow:auto; }
+.safari-modal-motion { width:min(660px, calc(100vw - 24px), calc((100dvh - 32px) * .77)); container-type:inline-size; flex:none; }
+.safari-modal { position:relative; width:100%; text-align:center; }
+.safari-modal__close { position:absolute; top:13%; right:0; z-index:5; width:6.4cqw; height:6.4cqw; padding:0; border:0; background:none; cursor:pointer; }
+.safari-modal__close-icon { width:165%; height:165%; max-width:none; object-fit:contain; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
+.safari-modal__hero { position:relative; width:100%; aspect-ratio:1 / 1; }
+.safari-modal__spine-stage { position:absolute; left:-50%; top:-45%; width:200%; height:200%; }
+.safari-modal__spine-stage :deep(spine-skeleton), .safari-modal__battery-spine-stage :deep(spine-skeleton) { display:block; width:100%; height:100%; }
+.safari-modal__spine-stage :deep(spine-overlay), .safari-modal__battery-spine-stage :deep(spine-overlay) { pointer-events:none; }
+.safari-backdrop--piggy-loading .safari-modal__spine-stage, .safari-backdrop--battery-loading .safari-modal__battery-spine-stage { opacity:0; }
+.safari-modal__footer { position:relative; z-index:2; display:flex; align-items:center; flex-direction:column; }
+.safari-modal__progress-reference { width:80%; margin-top:-2cqw; }
+.safari-modal__progress { position:relative; width:100%; }
+.safari-modal__track { position:relative; height:2.8cqw; background:#343572; border-radius:2cqw; }
+.safari-modal__bar { width:var(--safari-progress); height:100%; border-radius:inherit; background:#12e8f5; transition:width 700ms ease; }
+.safari-modal__progress-text { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.safari-modal__battery-stage { position:absolute; z-index:2; width:10cqw; height:12cqw; left:-5cqw; top:50%; transform:translateY(-50%); pointer-events:none; }
+.safari-modal__battery-spine-stage { width:100%; height:100%; }
+.safari-modal__desc { margin:6cqw 0 5.5cqw; color:#e4dfeb; font-size:3.35cqw; line-height:1.4; font-weight:400; width:96%; }
+.safari-modal__countdown { margin:4cqw 0 -3cqw; color:#e2c4ff; font-size:2.7cqw; font-variant-numeric:tabular-nums; }
+.safari-modal__offer { display:flex; align-items:center; justify-content:center; flex-direction:column; width:39cqw; aspect-ratio:3.05; padding:0 2.8cqw .55cqw; border:0; background:transparent url('/images/savings-safari/button-green.webp') center / 100% 100% no-repeat; color:#fff; font-size:3.35cqw; line-height:1.05; font-weight:700; text-shadow:0 1px 2px #3c7d2e66; cursor:pointer; transition:transform .18s ease; }
+.safari-modal--full .safari-modal__bar { position:relative; overflow:hidden; box-shadow:0 0 10px #12e8f580; animation:safari-full-pulse 1.6s ease-in-out infinite; }
+.safari-modal--full .safari-modal__bar::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent 25%,#ffffffaa 50%,transparent 75%); transform:translateX(-100%); animation:safari-full-shine 1.8s ease-in-out infinite; }
+@keyframes safari-full-pulse { 50% { box-shadow:0 0 18px #12e8f5bb; } }
+@keyframes safari-full-shine { to { transform:translateX(100%); } }
+.safari-modal__offer:disabled { cursor:not-allowed; filter:grayscale(.7) brightness(.72); color:rgba(255,255,255,.65); text-shadow:none; }
+.safari-modal__offer:not(:disabled):hover { transform:translateY(-2px); }
+.safari-modal__offer:not(:disabled):active { transform:scale(.97); }
+.safari-modal__offer:focus-visible, .safari-modal__close:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+@media (max-width: 767px) {
+  .safari-modal__progress-reference { width:84%; }
+  .safari-modal__track { height:3.6cqw; }
+  .safari-modal__battery-stage { width:13cqw; height:15.6cqw; left:-6.5cqw; }
 }
-
-.safari-backdrop--piggy-loading,
-.safari-backdrop--battery-loading {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.safari-backdrop--piggy-loading .safari-modal__spine-stage,
-.safari-backdrop--battery-loading .safari-modal__battery-spine-stage {
-  opacity: 0;
-}
-
-.safari-modal__spine-stage,
-.safari-modal__battery-spine-stage {
-  transition: opacity 160ms ease-out;
-}
-
-.safari-modal-motion {
-  display: flex;
-  width: min(780px, calc(100vw - 48px), calc((100dvh - 104px) * 0.84));
-  align-items: center;
-  justify-content: center;
-  container-type: inline-size;
-  translate: 0 clamp(-78px, -6.4dvh, -48px);
-}
-
-.safari-modal {
-  position: relative;
-  display: flex;
-  width: 100%;
-  box-sizing: border-box;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 0 min(18px, 2.31cqw);
-  text-align: center;
-}
-
-.safari-modal__close {
-  position: absolute;
-  right: 30px;
-  top: 44px;
-  z-index: 5;
-  display: inline-flex;
-  height: 40px;
-  width: 40px;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.safari-modal__close:hover {
-  opacity: 0.95;
-  transform: scale(1.05);
-}
-
-.safari-modal__close-icon {
-  height: 24px;
-  width: 24px;
-  opacity: 0.95;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
-}
-
-.safari-modal__hero {
-  position: relative;
-  z-index: 2;
-  display: block;
-  width: 96%;
-  flex: none;
-  height: auto;
-  aspect-ratio: 720 / 680;
-  margin: -2% auto 0;
-  overflow: visible;
-}
-
-.safari-modal__spine-stage {
-  --safari-piggy-offset-x: -1%;
-  --safari-piggy-offset-y: 0%;
-  position: absolute;
-  inset: -2% -3% 0;
-  z-index: 2;
-  display: block;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.safari-modal__spine-stage :deep(.safari-modal__spine-overlay),
-.safari-modal__spine-stage :deep(spine-skeleton) {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.safari-modal__spine-stage :deep(.safari-modal__spine-overlay) {
-  transform: translate(var(--safari-piggy-offset-x), var(--safari-piggy-offset-y)) scale(1.16);
-  transform-origin: center;
-}
-
-.safari-modal__spine-stage :deep(canvas) {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.safari-modal__spine-stage :deep(spine-skeleton) {
-  transform: translate(var(--safari-piggy-offset-x), var(--safari-piggy-offset-y)) scale(1.16);
-  transform-origin: center;
-}
-
-.safari-modal__footer {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  width: 100%;
-  flex-direction: column;
-  align-items: center;
-  gap: min(18px, 2.31cqw);
-  margin-top: min(48px, 6cqw);
-}
-
-.safari-modal__progress-reference {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: center;
-}
-
-.safari-modal__progress {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  box-sizing: border-box;
-  width: 66.6667%;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  transform: none;
-  overflow: visible;
-}
-
-.safari-modal__battery-stage {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  z-index: 4;
-  width: min(136px, 17.4359cqw);
-  height: auto;
-  aspect-ratio: 1;
-  margin: 0;
-  overflow: visible;
-  pointer-events: none;
-  transform: translate(-50%, -54%);
-}
-
-.safari-modal__battery-spine-stage {
-  position: absolute;
-  inset: 0;
-}
-
-.safari-modal__battery-stage :deep(.safari-modal__battery-spine-overlay),
-.safari-modal__battery-stage :deep(spine-skeleton) {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.safari-modal__battery-stage :deep(spine-skeleton) {
-  transform: scale(1.24);
-  transform-origin: center;
-}
-
-.safari-modal__battery-stage :deep(canvas) {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-
-.safari-modal__track {
-  position: relative;
-  flex: 1;
-  height: min(34px, 4.359cqw);
-  overflow: hidden;
-  border: 1px solid rgba(142, 134, 193, 0.62);
-  border-radius: 30px;
-  background: linear-gradient(90deg, #20294B 0%, #312A58 55%, #252E54 100%);
-  box-shadow:
-    inset 0 2px 4px rgba(8, 10, 24, 0.58),
-    0 0 6px rgba(120, 103, 255, 0.2);
-}
-
-.safari-modal__bar {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--safari-progress);
-  border: 1px solid rgba(233, 249, 255, 0.82);
-  border-radius: inherit;
-  background: linear-gradient(93.58deg, #19D9FF 0%, #7354FF 36%, #FF36D1 68%, #19D9FF 100%);
-  background-size: 200% 100%;
-  box-shadow:
-    -2px 0 8px 1px rgba(23, 223, 255, 0.66),
-    2px 0 9px 1px rgba(245, 42, 213, 0.56),
-    inset 0 1px 2px rgba(255, 255, 255, 0.5);
-  overflow: hidden;
-  opacity: 1;
-  transition:
-    width 1s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 120ms ease;
-  will-change: width;
-}
-
-.safari-modal__progress--empty .safari-modal__bar {
-  opacity: 0;
-}
-
-.safari-modal__bar::after {
-  position: absolute;
-  inset: -20% auto -20% -34%;
-  width: 28%;
-  content: '';
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.76), transparent);
-  opacity: 0;
-  pointer-events: none;
-  transform: skewX(-18deg);
-}
-
-.safari-modal--full .safari-modal__track {
-  animation: safari-progress-neon 1.45s ease-in-out infinite;
-}
-
-.safari-modal--full .safari-modal__bar {
-  animation:
-    safari-bar-neon-flow 1.35s linear infinite,
-    safari-bar-neon-pulse 1.1s ease-in-out infinite;
-}
-
-.safari-modal--full .safari-modal__bar::after {
-  opacity: 1;
-  animation: safari-progress-shine 1.55s ease-in-out infinite;
-}
-
-.safari-modal--ready .safari-modal__track {
-  animation: safari-progress-neon 1.45s ease-in-out infinite;
-}
-
-.safari-modal--ready .safari-modal__bar {
-  animation:
-    safari-bar-neon-flow 1.35s linear infinite,
-    safari-bar-neon-pulse 1.1s ease-in-out infinite;
-}
-
-.safari-modal__progress-text {
-  position: absolute;
-  inset: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: clamp(14px, 2.5641cqw, 20px);
-  font-weight: 900;
-  line-height: 1;
-  text-shadow: 0 2px 3px rgba(76, 0, 126, 0.62);
-}
-
-.safari-modal__deposit {
-  position: relative;
-  z-index: 4;
-  display: inline-flex;
-  width: 46.1538%;
-  min-width: 0;
-  height: min(76px, 9.7436cqw);
-  min-height: 0;
-  aspect-ratio: auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  border: 1px solid transparent;
-  border-radius: min(28px, 3.5897cqw);
-  background:
-    linear-gradient(103.24deg, #00F5FF 0%, #7D3DFF 47.62%, #FF2BD6 95.24%) padding-box,
-    linear-gradient(90deg, rgba(200, 250, 255, 0.95) 0%, rgba(220, 202, 255, 0.84) 48%, rgba(255, 203, 245, 0.92) 100%) border-box;
-  background-blend-mode: normal;
-  color: white;
-  font-size: clamp(15px, 2.4359cqw, 19px);
-  font-weight: 900;
-  line-height: 1.18;
-  text-shadow: 0 2px 8px rgba(12, 7, 35, 0.46);
-  box-shadow:
-    -3px 1px 13px 1px rgba(25, 223, 255, 0.58),
-    3px 1px 14px 1px rgba(243, 36, 210, 0.62),
-    inset 0 2px 4px rgba(255, 255, 255, 0.4);
-  overflow: hidden;
-  transition: box-shadow 0.2s ease;
-}
-
-.safari-modal__deposit::before,
-.safari-modal__deposit::after {
-  content: none;
-}
-
-.safari-modal__deposit span {
-  position: relative;
-  z-index: 2;
-}
-
-.safari-modal__deposit:hover {
-  filter: none;
-  box-shadow:
-    -3px 1px 15px 1px rgba(25, 223, 255, 0.64),
-    3px 1px 16px 1px rgba(243, 36, 210, 0.68),
-    inset 0 2px 4px rgba(255, 255, 255, 0.4);
-}
-
-.safari-modal--ready .safari-modal__deposit:not(:disabled) {
-  animation: safari-deposit-neon 1.55s ease-in-out infinite;
-  box-shadow:
-    -3px 1px 13px 1px rgba(25, 223, 255, 0.58),
-    3px 1px 14px 1px rgba(243, 36, 210, 0.62),
-    inset 0 2px 4px rgba(255, 255, 255, 0.4);
-}
-
-.safari-modal--ready .safari-modal__deposit:not(:disabled)::before {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  content: '';
-  background: linear-gradient(
-    103.24deg,
-    #66F8FF 0%,
-    #9A74FF 47.62%,
-    #FF63DE 95.24%
-  );
-  border-radius: inherit;
-  box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.16);
-  filter: brightness(0.92) saturate(0.96);
-  opacity: 0.1;
-  pointer-events: none;
-  transform: none;
-  transition: none;
-  animation: safari-deposit-inner-glow 1.55s ease-in-out infinite;
-}
-
-.safari-modal__deposit:disabled {
-  cursor: not-allowed;
-  opacity: 1;
-  border: 1px solid transparent;
-  background:
-    linear-gradient(96.2deg, #414A6A 0%, #654C79 50.98%, #474062 98.04%) padding-box,
-    linear-gradient(90deg, rgba(169, 195, 222, 0.62) 0%, rgba(182, 141, 206, 0.7) 55%, rgba(143, 139, 174, 0.52) 100%) border-box;
-  color: white;
-  box-shadow:
-    inset 0 1px 3px rgba(255, 255, 255, 0.16),
-    0 3px 9px rgba(111, 88, 167, 0.22),
-    0 5px 10px rgba(5, 5, 12, 0.38);
-  filter: none;
-  transform: none;
-}
-
-.safari-modal__countdown {
-  position: relative;
-  z-index: 4;
-  width: min(78%, 310px);
-  margin: 0;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.34);
-  padding: min(7px, 0.8974cqw) min(12px, 1.5385cqw);
-  color: rgba(255, 255, 255, 0.78);
-  font-size: clamp(11px, 1.6667cqw, 13px);
-  font-weight: 900;
-  line-height: 1;
-  text-align: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
-}
-
-.safari-modal__desc {
-  width: min(560px, 86%);
-  max-width: calc(100% - 24px);
-  margin: 0;
-  color: white;
-  font-size: clamp(13px, 2.1795cqw, 17px);
-  font-weight: 900;
-  line-height: 1.25;
-  text-align: center;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-
-.safari-modal__desc-coin {
-  color: #31f58a;
-  text-shadow: 0 0 8px rgba(49, 245, 138, 0.38);
-}
-
-@media (max-width: 1000px) {
-  .safari-backdrop {
-    align-items: center;
-    overflow: hidden;
-    padding: max(12px, env(safe-area-inset-top)) 6px max(12px, env(safe-area-inset-bottom));
-    background: rgba(0, 0, 0, 0.64);
-  }
-
-  .safari-modal-motion {
-    width: min(456px, calc(100vw - 12px), calc((100dvh - 76px) * 0.72));
-    translate: 0 clamp(-65px, -7dvh, -45px);
-  }
-
-  .safari-modal {
-    width: 100%;
-  }
-
-  .safari-modal__close {
-    right: 14px;
-    top: 20px;
-    height: 30px;
-    width: 30px;
-    background: transparent;
-  }
-
-  .safari-modal__close-icon {
-    height: 20px;
-    width: 20px;
-  }
-
-  .safari-modal__hero {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 444 / 430;
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  .safari-modal__spine-stage {
-    --safari-piggy-offset-x: -1%;
-    --safari-piggy-offset-y: -4%;
-    inset: 0;
-  }
-
-  .safari-modal__spine-stage :deep(spine-skeleton) {
-    transform: translate(var(--safari-piggy-offset-x), var(--safari-piggy-offset-y)) scale(1.32);
-  }
-
-  .safari-modal__spine-stage :deep(.safari-modal__spine-overlay) {
-    transform: translate(var(--safari-piggy-offset-x), var(--safari-piggy-offset-y)) scale(1.32);
-  }
-
-  .safari-modal__footer {
-    gap: min(18px, 3.95cqw);
-    margin-top: min(76px, 19cqw);
-  }
-
-  .safari-modal__progress {
-    width: 84%;
-    padding: 0;
-    transform: none;
-  }
-
-  .safari-modal__battery-stage {
-    left: 0;
-    top: 50%;
-    width: min(116px, 25.4386cqw);
-    height: auto;
-    margin: 0;
-    transform: translate(-50%, -54%);
-  }
-
-  .safari-modal__battery-stage :deep(spine-skeleton) {
-    transform: scale(1.18);
-  }
-
-  .safari-modal__track {
-    height: min(26px, 7.1625cqw);
-    border-radius: min(30px, 8.2645cqw);
-  }
-
-  .safari-modal__progress-text {
-    font-size: clamp(12px, 4.1322cqw, 15px);
-  }
-
-  .safari-modal__deposit {
-    width: 75.4821%;
-    height: min(64px, 17.6309cqw);
-    min-width: 0;
-    min-height: 0;
-    border-width: 1px;
-    border-radius: min(24px, 6.6116cqw);
-    font-size: clamp(15px, 5.2342cqw, 19px);
-  }
-
-  .safari-modal__desc {
-    width: min(420px, 94%);
-    max-width: 94%;
-    margin-top: 0;
-    font-size: clamp(13px, 4.1322cqw, 15px);
-    line-height: 1.22;
-  }
-}
-
-@keyframes safari-bar-current {
-  0% {
-    background-position: -140px 0, 0 0;
-  }
-
-  100% {
-    background-position: 140px 0, 0 0;
-  }
-}
-
-@keyframes safari-progress-neon {
-  0%,
-  100% {
-    border-color: rgba(86, 224, 255, 0.68);
-    box-shadow:
-      inset 0 2px 4px rgba(8, 10, 24, 0.58),
-      -2px 0 8px rgba(25, 223, 255, 0.34),
-      2px 0 9px rgba(243, 36, 210, 0.3),
-      0 0 8px rgba(115, 84, 255, 0.24);
-  }
-
-  50% {
-    border-color: rgba(224, 238, 255, 0.92);
-    box-shadow:
-      inset 0 2px 4px rgba(8, 10, 24, 0.48),
-      -4px 0 14px 1px rgba(25, 223, 255, 0.62),
-      4px 0 16px 1px rgba(243, 36, 210, 0.58),
-      0 0 16px 1px rgba(115, 84, 255, 0.44);
-  }
-}
-
-@keyframes safari-progress-shine {
-  0% {
-    left: -34%;
-    opacity: 0;
-  }
-
-  18% {
-    opacity: 0.9;
-  }
-
-  64%,
-  100% {
-    left: 108%;
-    opacity: 0;
-  }
-}
-
-@keyframes safari-bar-neon-flow {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  100% {
-    background-position: 200% 50%;
-  }
-}
-
-@keyframes safari-bar-neon-pulse {
-  0%,
-  100% {
-    filter: brightness(1) saturate(1.04);
-    box-shadow:
-      -2px 0 8px 1px rgba(23, 223, 255, 0.54),
-      2px 0 9px 1px rgba(245, 42, 213, 0.48),
-      inset 0 1px 2px rgba(255, 255, 255, 0.46);
-  }
-
-  50% {
-    filter: brightness(1.2) saturate(1.18);
-    box-shadow:
-      -4px 0 14px 2px rgba(23, 223, 255, 0.78),
-      4px 0 16px 2px rgba(245, 42, 213, 0.72),
-      0 0 12px rgba(115, 84, 255, 0.5),
-      inset 0 1px 3px rgba(255, 255, 255, 0.66);
-  }
-}
-
-@keyframes safari-deposit-neon {
-  0%,
-  100% {
-    box-shadow:
-      -3px 1px 12px rgba(25, 223, 255, 0.48),
-      3px 1px 13px rgba(243, 36, 210, 0.48),
-      0 0 8px rgba(115, 84, 255, 0.24),
-      inset 0 2px 4px rgba(255, 255, 255, 0.38);
-  }
-
-  50% {
-    box-shadow:
-      -6px 1px 20px 2px rgba(25, 223, 255, 0.7),
-      6px 1px 22px 2px rgba(243, 36, 210, 0.7),
-      0 0 20px 1px rgba(115, 84, 255, 0.42),
-      inset 0 2px 5px rgba(255, 255, 255, 0.5);
-  }
-}
-
-@keyframes safari-deposit-inner-glow {
-  0%,
-  100% {
-    filter: brightness(0.92) saturate(0.96);
-    opacity: 0.1;
-  }
-
-  50% {
-    filter: brightness(1.16) saturate(1.12);
-    opacity: 0.62;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .safari-modal__bar {
-    transition: none;
-  }
-
-  .safari-modal--full .safari-modal__track,
-  .safari-modal--full .safari-modal__bar,
-  .safari-modal--full .safari-modal__bar::after,
-  .safari-modal--ready .safari-modal__track,
-  .safari-modal--ready .safari-modal__bar,
-  .safari-modal--ready .safari-modal__deposit:not(:disabled),
-  .safari-modal--ready .safari-modal__deposit:not(:disabled)::before {
-    animation: none;
-  }
-}
-
+@media (prefers-reduced-motion:reduce) { .safari-modal__bar, .safari-modal__offer { transition:none; } .safari-modal--full .safari-modal__bar, .safari-modal--full .safari-modal__bar::after { animation:none; } }
 </style>

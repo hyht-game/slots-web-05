@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NEW_PLAYER_GIFT_SPINE_ASSET, PIGGY_BATTERY_SPINE_ASSET, PIGGY_CHARACTER_SPINE_ASSET, disposeSpineElement, disposeSpineOverlay, ensureBodySpineOverlay } from '~/utils/spineWebcomponents'
+import { DAILY_CHECKIN_SPINE_ASSET, NEW_PLAYER_GIFT_SPINE_ASSET, TREASURE_VAULT_SPINE_ASSET, disposeSpineElement, disposeSpineOverlay, ensureBodySpineOverlay } from '~/utils/spineWebcomponents'
 
 const brand = useBrand()
 const SPINE_WEBCOMPONENTS_SCRIPT_URL = '/vendor/spine/spine-webcomponents-4.2.119.min.js'
@@ -37,6 +37,42 @@ interface SpinePreviewAsset {
 }
 
 const spinePreviewAssets = [
+  {
+    id: 'vault',
+    title: 'SC Treasure Vault',
+    folderLabel: '/public/spine/vault',
+    overlayId: 'vault-preview',
+    loadedLabel: 'Vault animation loaded.',
+    ...TREASURE_VAULT_SPINE_ASSET,
+  },
+  {
+    id: 'daily-checkin-p3',
+    title: 'Daily Check-In · Car P3',
+    folderLabel: '/public/spine/daily-checkin',
+    overlayId: 'daily-checkin-p3-preview',
+    loadedLabel: 'Daily Check-In car animation loaded.',
+    layers: [{ id: 'daily-checkin-p3', title: 'Car', ...DAILY_CHECKIN_SPINE_ASSET }],
+  },
+  {
+    id: 'savings-p3-jambox',
+    title: 'Savings P3 · Jambox',
+    folderLabel: '/public/spine/savings-p3/Jambox',
+    overlayId: 'savings-p3-jambox-preview',
+    loadedLabel: 'Savings P3 Jambox loaded.',
+    atlasUrl: '/spine/savings-p3/Jambox/CunQianGuan_P3_Zhu_Sp.atlas',
+    skeletonUrl: '/spine/savings-p3/Jambox/CunQianGuan_P3_Zhu_Sp.skel',
+    imageUrl: '/spine/savings-p3/Jambox/CunQianGuan_P3_Zhu_Sp.webp',
+  },
+  {
+    id: 'savings-p3-battery',
+    title: 'Savings P3 · Battery',
+    folderLabel: '/public/spine/savings-p3/DianChi',
+    overlayId: 'savings-p3-battery-preview',
+    loadedLabel: 'Savings P3 battery loaded.',
+    atlasUrl: '/spine/savings-p3/DianChi/CunQianGuan_P3_DianChi.atlas',
+    skeletonUrl: '/spine/savings-p3/DianChi/CunQianGuan_P3_DianChi.skel',
+    imageUrl: '/spine/savings-p3/DianChi/CunQianGuan_P3_DianChi.webp',
+  },
   {
     id: 'mei-ri-cai-fu-dc',
     title: 'Fortune Day By Day',
@@ -112,39 +148,6 @@ const spinePreviewAssets = [
     ],
   },
   {
-    id: 'hui-zhang',
-    title: 'HuiZhang Badge',
-    folderLabel: '/public/spine/HuiZhang',
-    overlayId: 'hui-zhang-preview',
-    loadedLabel: 'Loaded HuiZhang with spine-webcomponents@4.2.119.',
-    layers: [{
-      id: 'hui-zhang',
-      title: 'HuiZhang Badge',
-      atlasUrl: '/spine/HuiZhang/HuiZhang_HZQ.atlas',
-      skeletonUrl: '/spine/HuiZhang/HuiZhang_HZQ.skel',
-      imageUrl: '/spine/HuiZhang/HuiZhang_HZQ.webp',
-      animation: 'animation',
-      animationBounds: 'animation',
-      skin: 'Lv10',
-    }],
-  },
-  {
-    id: 'jiang-jin-chi',
-    title: 'JiangJinChi Jackpot Pool',
-    folderLabel: '/public/spine/JiangJinChi',
-    overlayId: 'jiang-jin-chi-preview',
-    loadedLabel: 'Loaded JiangJinChi with spine-webcomponents@4.2.119.',
-    layers: [{
-      id: 'jiang-jin-chi',
-      title: 'JiangJinChi Jackpot Pool',
-      atlasUrl: '/spine/JiangJinChi/JiangJinChi.atlas',
-      skeletonUrl: '/spine/JiangJinChi/JiangJinChi.skel',
-      imageUrl: '/spine/JiangJinChi/JiangJinChi.webp',
-      animation: 'animation',
-      animationBounds: 'animation,animation2',
-    }],
-  },
-  {
     id: 'bonus-ladder-title-new',
     title: 'Bonus Ladder - New Title',
     folderLabel: '/public/spine/bonus_ladder/BiaoTi',
@@ -187,57 +190,6 @@ const spinePreviewAssets = [
     loadedLabel: 'Loaded SanXuanYi with spine-webcomponents@4.2.119.',
   },
   {
-    id: 'kp-tanchuang-dc',
-    title: 'KP TanChuang DC',
-    folderLabel: '/public/spine/KP_TanChuang_DC',
-    overlayId: 'kp-tanchuang-dc-preview',
-    loadedLabel: 'Loaded KP TanChuang DC with spine-webcomponents@4.2.119.',
-    layers: [{
-      id: 'kp-tanchuang-dc',
-      title: 'KP TanChuang DC',
-      atlasUrl: '/spine/KP_TanChuang_DC/FK_TanChuang_HZQ.atlas',
-      skeletonUrl: '/spine/KP_TanChuang_DC/FK_TanChuang_HZQ.skel',
-      imageUrl: '/spine/KP_TanChuang_DC/FK_TanChuang_HZQ.webp',
-      animation: 'animation',
-      animationBounds: 'animation',
-      fit: 'width',
-      yAxis: 0.06,
-      padLeft: -0.06,
-      padRight: -0.06,
-      padTop: 0.02,
-      padBottom: 0.02,
-    }],
-  },
-  {
-    id: 'treasure-vault',
-    title: 'Treasure Vault',
-    folderLabel: '/public/spine/treasure_vault',
-    atlasUrl: '/spine/treasure_vault/BaoXianGui.atlas',
-    skeletonUrl: '/spine/treasure_vault/BaoXianGui.skel',
-    imageUrl: '/spine/treasure_vault/BaoXianGui.webp',
-    overlayId: 'treasure-vault-preview',
-    loadedLabel: 'Loaded Treasure Vault with spine-webcomponents@4.2.119.',
-  },
-  {
-    id: '7day-hzq',
-    title: '7Day HZQ',
-    folderLabel: '/public/spine/7Day',
-    atlasUrl: '/spine/7Day/7Day_HZQ.atlas',
-    skeletonUrl: '/spine/7Day/7Day_HZQ.skel',
-    imageUrl: '/spine/7Day/7Day_HZQ.webp',
-    layers: [{
-      id: '7day-hzq',
-      title: '7Day HZQ',
-      atlasUrl: '/spine/7Day/7Day_HZQ.atlas',
-      skeletonUrl: '/spine/7Day/7Day_HZQ.skel',
-      imageUrl: '/spine/7Day/7Day_HZQ.webp',
-      animation: 'animation',
-      animationBounds: 'animation',
-    }],
-    overlayId: '7day-hzq-preview',
-    loadedLabel: 'Loaded 7Day HZQ with spine-webcomponents@4.2.119.',
-  },
-  {
     id: 'baoxiang',
     title: 'BaoXiang Box',
     folderLabel: '/public/spine/BaoXiang',
@@ -247,41 +199,9 @@ const spinePreviewAssets = [
     overlayId: 'baoxiang-preview',
     loadedLabel: 'Loaded BaoXiang with spine-webcomponents@4.2.119.',
   },
-  {
-    id: 'piggy-battery',
-    title: 'Savings Safari Battery',
-    folderLabel: '/public/spine/piggy/CunQianGuan/DianChi',
-    overlayId: 'piggy-battery-preview',
-    loadedLabel: 'Loaded the current Savings Safari battery with spine-webcomponents@4.2.119.',
-    layers: [{
-      id: 'piggy-battery',
-      title: 'Savings Safari Battery',
-      atlasUrl: PIGGY_BATTERY_SPINE_ASSET.atlasUrl,
-      skeletonUrl: PIGGY_BATTERY_SPINE_ASSET.skeletonUrl,
-      imageUrl: PIGGY_BATTERY_SPINE_ASSET.imageUrl,
-      animation: PIGGY_BATTERY_SPINE_ASSET.animation,
-      animationBounds: PIGGY_BATTERY_SPINE_ASSET.animationBounds,
-    }],
-  },
-  {
-    id: 'piggy-character',
-    title: 'Savings Safari Character',
-    folderLabel: '/public/spine/piggy/CunQianGuan/Main',
-    overlayId: 'piggy-character-preview',
-    loadedLabel: 'Loaded the current Savings Safari character with spine-webcomponents@4.2.119.',
-    layers: [{
-      id: 'piggy-character',
-      title: 'Savings Safari Character',
-      atlasUrl: PIGGY_CHARACTER_SPINE_ASSET.atlasUrl,
-      skeletonUrl: PIGGY_CHARACTER_SPINE_ASSET.skeletonUrl,
-      imageUrl: PIGGY_CHARACTER_SPINE_ASSET.imageUrl,
-      animation: PIGGY_CHARACTER_SPINE_ASSET.animation,
-      animationBounds: PIGGY_CHARACTER_SPINE_ASSET.animationBounds,
-    }],
-  },
 ] as const satisfies readonly SpinePreviewAsset[]
 
-const selectedAssetId = ref<(typeof spinePreviewAssets)[number]['id']>('mei-ri-cai-fu-dc')
+const selectedAssetId = ref<(typeof spinePreviewAssets)[number]['id']>('vault')
 const selectedAnimation = ref('')
 const availableAnimationsByLayer = ref<{ id: string; title: string; animations: string[] }[]>([])
 const availableAnimations = computed(() => availableAnimationsByLayer.value[0]?.animations ?? [])
@@ -701,7 +621,7 @@ onBeforeUnmount(() => {
   grid-template-columns: minmax(280px, 0.82fr) minmax(360px, 1.18fr);
   gap: clamp(22px, 4vw, 48px);
   min-height: min(760px, calc(100vh - 128px));
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid rgba(255, 248, 108, 0.12);
   border-radius: 34px;
   background:
@@ -875,9 +795,12 @@ onBeforeUnmount(() => {
 }
 
 .spine-preview-stage-wrap {
-  position: relative;
+  position: sticky;
+  top: 80px;
+  align-self: start;
+  height: min(680px, calc(100dvh - 112px));
   z-index: 1;
-  min-height: 620px;
+  min-height: 360px;
   margin: clamp(16px, 3vw, 34px);
   overflow: hidden;
   border-radius: 30px;
@@ -968,6 +891,8 @@ onBeforeUnmount(() => {
   }
 
   .spine-preview-stage-wrap {
+    position: relative;
+    top: auto;
     min-height: 520px;
   }
 }

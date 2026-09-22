@@ -374,6 +374,7 @@ export function useDailyCheckin(options: UseDailyCheckinOptions = {}) {
 
   return {
     cards,
+    countdownLabel,
     claimableDay,
     claimDay,
     ctaLabel,

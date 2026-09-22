@@ -251,12 +251,12 @@ html.app-legacy-viewport-units .new-user-reward {
     ) !important;
   }
 
-  html.app-legacy-viewport-units .vault-modal-motion {
+  html.app-legacy-viewport-units .vault-scene {
     width: min(
-      calc(100vw - 64px),
-      calc((var(--app-visual-viewport-height, 100vh) - 80px) * 0.56)
+      760px,
+      calc(100vw - 24px),
+      calc((var(--app-visual-viewport-height, 100vh) - 48px) * 1.05)
     ) !important;
-    max-height: calc(var(--app-visual-viewport-height, 100vh) - 80px) !important;
   }
 }
 
@@ -341,13 +341,7 @@ html.app-legacy-viewport-units .new-user-reward {
 .app-modal-leave-active .checkin-modal-static,
 .app-modal-enter-from .checkin-modal-static,
 .app-modal-appear-from .checkin-modal-static,
-.app-modal-leave-to .checkin-modal-static,
-.app-modal-enter-active .vault-modal-static,
-.app-modal-appear-active .vault-modal-static,
-.app-modal-leave-active .vault-modal-static,
-.app-modal-enter-from .vault-modal-static,
-.app-modal-appear-from .vault-modal-static,
-.app-modal-leave-to .vault-modal-static {
+.app-modal-leave-to .checkin-modal-static {
   animation: none !important;
   filter: none !important;
   opacity: 1 !important;
@@ -2262,10 +2256,10 @@ textarea:disabled {
   --activity-modal-close-position: translate(0, 0);
   --activity-modal-close-scale: 1;
   display: inline-flex !important;
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  min-height: 40px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
@@ -2295,25 +2289,17 @@ textarea:disabled {
 
 .activity-modal-close > img {
   display: block !important;
-  width: 24px !important;
-  height: 24px !important;
+  position: static !important;
+  transform: none !important;
+  flex: none !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  width: 32px !important;
+  height: 32px !important;
   opacity: 0.95 !important;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55)) !important;
 }
 
-@media (max-width: 1000px) {
-  .activity-modal-close {
-    width: 30px !important;
-    height: 30px !important;
-    min-width: 30px !important;
-    min-height: 30px !important;
-  }
-
-  .activity-modal-close > img {
-    width: 20px !important;
-    height: 20px !important;
-  }
-}
 
 /* Pinch zoom multiplies fixed-layer backing stores on mobile. Keep navigation
    usable while dropping effects that can exhaust the browser GPU process. */

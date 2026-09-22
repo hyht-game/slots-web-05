@@ -292,7 +292,7 @@ onUnmounted(() => {
               :aria-label="modal.closeLabel || 'Close new player gift'"
               @click="close"
             >
-              <img src="/images/promos/checkIn/icon-close.svg" alt="" class="gift-modal__close-icon" />
+              <img src="/images/daily-checkin/close.webp" alt="" class="gift-modal__close-icon" />
             </button>
 
             <div ref="spineStageRef" class="gift-modal__spine-stage" aria-hidden="true"></div>

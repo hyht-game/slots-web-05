@@ -438,7 +438,7 @@ onBeforeUnmount(() => {
             :disabled="busy"
             @click="emit('close')"
           >
-            <img src="/images/promos/checkIn/icon-close.svg" alt="" aria-hidden="true">
+            <img src="/images/daily-checkin/close.webp" alt="" aria-hidden="true">
           </button>
 
           <div class="bonus-ladder-modal__scale-stage" :style="modalStageStyle">

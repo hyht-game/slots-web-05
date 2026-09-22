@@ -1062,6 +1062,7 @@ async function openHomePromotionModalAfterSpineReady(modal: PromotionBuyModal, o
 
 const {
   cards: checkinCards,
+  countdownLabel: checkinCountdownLabel,
   claimDay,
   ctaLabel: checkinCtaLabel,
   extraRewardDays: checkinExtraRewardDays,
@@ -4563,6 +4564,7 @@ onUnmounted(() => {
     ref="dailyCheckinRef"
     v-model:open="showCheckin"
     :cards="checkinCards"
+    :countdown-label="checkinCountdownLabel"
     :cta-label="checkinCtaLabel"
     :milestones="checkinExtraRewardDays"
     :milestone-rewards="checkinRewards"

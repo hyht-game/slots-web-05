@@ -5634,3 +5634,8 @@
   padding: 0 !important;
   transform: none !important;
 }
+
+/* Leave breathing room below the Bonus Ladder copy baked into the artwork. */
+.activity-banner-card--desktop[data-promo-id='promo-bonus-ladder'] .activity-banner-card__content {
+  bottom: 9% !important;
+}

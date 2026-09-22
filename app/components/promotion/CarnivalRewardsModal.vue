@@ -942,7 +942,7 @@ onBeforeUnmount(() => {
             :disabled="busy || wheelAnimating"
             @click="emit('close')"
           >
-            <img src="/images/promos/checkIn/icon-close.svg" alt="" aria-hidden="true">
+            <img src="/images/daily-checkin/close.webp" alt="" aria-hidden="true">
           </button>
 
           <div class="carnival-stage">
@@ -1309,7 +1309,7 @@ onBeforeUnmount(() => {
               :style="activityTourPanelStyle"
             >
               <button type="button" class="carnival-tour__close" aria-label="Close activity guide" @click="closeActivityTour">
-                <img src="/images/promos/checkIn/icon-close.svg" alt="" aria-hidden="true">
+                <img src="/images/daily-checkin/close.webp" alt="" aria-hidden="true">
               </button>
 
               <div class="carnival-tour__step-row">

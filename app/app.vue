@@ -13,6 +13,7 @@ useSeoMeta({
 })
 
 useHead({
+  titleTemplate: () => brand.meta.title,
   link: [
     { rel: 'icon', type: brand.assets.faviconSvg.endsWith('.svg') ? 'image/svg+xml' : brand.assets.faviconSvg.endsWith('.webp') ? 'image/webp' : 'image/png', href: brand.assets.faviconSvg },
     { rel: 'manifest', href: brand.assets.manifest },

@@ -779,7 +779,7 @@ defineExpose({
               :disabled="busy"
               @click="close"
             >
-              <img src="/images/promos/checkIn/icon-close.svg" alt="Close" class="fortune-modal__close-icon" />
+              <img src="/images/daily-checkin/close.webp" alt="Close" class="fortune-modal__close-icon" />
             </button>
 
             <div class="fortune-modal__title" aria-hidden="true">

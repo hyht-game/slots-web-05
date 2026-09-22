@@ -87,7 +87,7 @@ watch([() => props.currentLevel, () => orderedTiers.value.length], () => {
             <button v-for="(tier, index) in visibleTiers" :key="tier.level" type="button" class="vip-design__level" :class="{ 'vip-design__level--selected': tier.level === selectedLevel, 'vip-design__level--reached': tier.level <= currentLevel }" :aria-pressed="tier.level === selectedLevel" :aria-label="`View VIP ${levelLabel(tier.level)} benefits`" @click="selectLevel(tier.level)">
               <span v-if="index < visibleTiers.length - 1" class="vip-design__connector" :class="{ 'vip-design__connector--active': tier.level === currentTier?.level }" aria-hidden="true"><span :style="{ width: `${connectorProgress(tier.level)}%` }"></span></span>
               <img :src="badge(tier.level)" alt="">
-              <span>Vip {{ levelLabel(tier.level) }}</span>
+              <span class="vip-design__level-label" :class="{ 'vip-design__level-label--current': tier.level === currentLevel }">VIP {{ levelLabel(tier.level) }}</span>
             </button>
           </div>
           <button class="vip-design__arrow vip-design__arrow--next" type="button" aria-label="Next VIP levels" :disabled="windowStart >= maxStart" @click="windowStart = Math.min(maxStart, windowStart + 1)"><img src="/icons/icon-chevron-left.svg" alt=""></button>
@@ -98,16 +98,16 @@ watch([() => props.currentLevel, () => orderedTiers.value.length], () => {
     <div class="vip-design__details">
       <section class="vip-design__panel vip-design__panel--benefits" :class="isViewingCurrentTier ? 'vip-design__panel--current' : 'vip-design__panel--preview'" aria-labelledby="vip-benefits-heading">
         <h2 id="vip-benefits-heading" class="vip-design__panel-heading">
-          <span class="vip-design__panel-title">Vip Benefits</span>
+          <span class="vip-design__panel-title">VIP Benefits</span>
           <span class="vip-design__panel-meta">
             <button v-if="!isViewingCurrentTier" class="vip-design__panel-back" type="button" @click="selectLevel(currentLevel)">Back to Vip {{ levelLabel(currentLevel) }}</button>
-            <span class="vip-design__panel-tag">{{ isViewingCurrentTier ? 'Your level' : `Vip ${levelLabel(selectedLevel)}` }}</span>
+            <span class="vip-design__panel-tag">{{ isViewingCurrentTier ? 'Your benefits' : `VIP ${levelLabel(selectedLevel)} · Preview` }}</span>
           </span>
         </h2>
         <div class="vip-design__benefits" aria-live="polite">
           <div v-for="benefit in benefits" :key="benefit.id" class="vip-design__benefit">
             <img :src="`/images/vip/icon-${benefit.icon}.webp?v=3`" alt="">
-            <p>{{ benefit.label }}<br><span>{{ loading ? '—' : benefit.value }}</span></p>
+            <p>{{ benefit.label }}<span>{{ loading ? '—' : benefit.value }}</span></p>
           </div>
         </div>
       </section>
@@ -157,28 +157,35 @@ watch([() => props.currentLevel, () => orderedTiers.value.length], () => {
 .vip-design__level--selected > img { transform: scale(1.12); }
 .vip-design__level > span { font-size: 1.7cqw; line-height: 1.4; }
 .vip-design__level--selected { color: #fff; }
-.vip-design__level--selected > span:last-child { text-shadow: 0 0 1.2cqw rgba(163, 120, 255, .5); }
+.vip-design__level-label { position: relative; padding: 3px 8px; border: 1px solid transparent; border-radius: 7px; transition: border-color 180ms ease, background-color 180ms ease; white-space: nowrap; }
+.vip-design__level--selected > .vip-design__level-label { text-shadow: none; background: #372354; border-color: #9870c9; color: #fff; }
+.vip-design__level--selected > .vip-design__level-label::after { content: ''; position: absolute; bottom: -7px; left: 30%; right: 30%; height: 2px; border-radius: 2px; background: #c299f0; }
+.vip-design__level-label--current::before { content: ''; display: inline-block; width: 4px; height: 4px; margin-right: 4px; border-radius: 50%; background: #cfadff; vertical-align: middle; }
 .vip-design__details { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4cqw; margin-top: 3.2cqw; }
 .vip-design__panel { min-width: 0; overflow: hidden; border: 2px solid #68409c; border-radius: 15px; background: #0e0d2d; }
 .vip-design__panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; position: relative; min-height: 4.2cqw; margin: 0; padding: .55cqw 1.1cqw; font-size: 2.3cqw; font-weight: 400; line-height: 1.3; background: linear-gradient(110deg, #11112e, #281967); box-shadow: inset 0 1px 3px #a8b5ff80; }
 .vip-design__panel-heading > * { position: relative; z-index: 1; }
 .vip-design__panel-heading::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(110deg, #2a2160e6, #1a1444cc); transition: opacity 220ms ease; }
 .vip-design__panel--preview .vip-design__panel-heading::after { opacity: 1; }
-.vip-design__panel-meta { display: inline-flex; align-items: center; gap: .7cqw; }
+.vip-design__panel-meta { display: inline-flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .7cqw; }
 .vip-design__panel-tag { display: inline-flex; align-items: center; gap: .4cqw; padding: .1cqw .62cqw; border: 1px solid transparent; border-radius: 999px; font-size: 1.25cqw; line-height: 1.6; white-space: nowrap; transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease; }
 .vip-design__panel-tag::before { content: ''; width: .42cqw; height: .42cqw; border-radius: 50%; background: currentColor; }
-.vip-design__panel--current .vip-design__panel-tag { color: #fff; border-color: #b183ff; background: linear-gradient(90deg, #7433ea, #a259ff); box-shadow: 0 0 1.1cqw #a45bff80; }
-.vip-design__panel--preview .vip-design__panel-tag { color: #d5c4ff; border-color: #8365df; background: #2d2160a6; box-shadow: inset 0 0 1.4cqw #7c5cff2e; }
+.vip-design__panel--current .vip-design__panel-tag { color: #f3e7ff; border-color: #9466bf; background: #40245d; box-shadow: none; }
+.vip-design__panel--preview .vip-design__panel-tag { color: #c9bfdd; border-color: #625277; background: #201a35; box-shadow: none; }
+.vip-design__panel--current { border-color: #9266bd; }
+.vip-design__panel--preview { border-color: #5e4c7b; }
 .vip-design__panel-back { display: inline-flex; align-items: center; gap: .34cqw; padding: .08cqw .66cqw; border: 1px solid #6a51b0; border-radius: 999px; color: #cbb6ff; background: transparent; font-size: 1.15cqw; line-height: 1.7; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease, transform 120ms ease; }
 .vip-design__panel-back::before { content: ''; width: .38cqw; height: .38cqw; border-left: 1px solid currentColor; border-bottom: 1px solid currentColor; rotate: 45deg; }
 .vip-design__panel-back:active { transform: scale(.94); }
 .vip-design__benefits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, 1fr); min-height: 21.2cqw; padding: .5cqw 1cqw .8cqw; border-radius: 12px; transition: box-shadow 220ms ease; }
-/* 非当前段位：给内容区一层冷紫“预览”质感（左侧细描边 + 微光斜向渐变），
-   图标保持原色，不靠压暗内容来制造区分。 */
-.vip-design__panel--preview .vip-design__benefits { background: linear-gradient(135deg, #ffffff0d, #7c5cff24 46%, #7c5cff0a); box-shadow: inset 0 0 0 1px #8f6dff42, inset .22cqw 0 0 #9b7dff73; }
+/* Preview is distinguished by its heading and border; artwork keeps its original colors. */
+.vip-design__panel--preview .vip-design__benefits { background: transparent; box-shadow: none; }
 .vip-design__benefit { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 0; border: 0; background: transparent; text-align: center; }
 .vip-design__benefit > img { display: block; width: 8.33cqw; height: 6.94cqw; object-fit: contain; }
-.vip-design__benefit p { margin: 0; color: #8298ce; font-size: 1.32cqw; line-height: 1.2; }
+.vip-design__benefit p { margin: 0; padding: 0 4px; color: #ada3c5; font-size: 1.32cqw; line-height: 1.5; }
+.vip-design__benefit p > span { display: block; margin-top: 4px; color: #eee5fa; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.vip-design__benefit:nth-child(n + 4) { border-top: 1px solid #7d629329; padding-top: 8px; }
+.vip-design__panel--current .vip-design__benefit p > span { color: #e2bfff; }
 .vip-design__earn { display: flex; min-height: 21.2cqw; flex-direction: column; justify-content: space-evenly; gap: 1cqw; padding: 1.3cqw .8cqw 1.7cqw; text-align: center; }
 .vip-design__earn p { margin: 0; color: #8298ce; font-size: 1.85cqw; line-height: 1.25; }
 .vip-design__earn strong { color: #fff; font-size: 2.15cqw; line-height: 1.35; font-weight: 400; }
@@ -220,7 +227,10 @@ watch([() => props.currentLevel, () => orderedTiers.value.length], () => {
   .vip-design__connector--active { height: 6px; margin-top: -1px; }
   .vip-design__connector:not(.vip-design__connector--active)::after { width: 6px; height: 6px; }
   .vip-design__details { grid-template-columns: 1fr; margin-top: 18px; gap: 18px; }
-  .vip-design__panel-heading { min-height: 42px; padding: 8px 12px; font-size: 20px; gap: 8px; }
+  .vip-design__panel-heading { min-height: 42px; padding: 10px 12px; font-size: 18px; gap: 8px; flex-wrap: wrap; }
+  .vip-design__panel-title { flex-shrink: 0; }
+  .vip-design__panel-meta { margin-left: auto; }
+  .vip-design__level-label { padding: 3px 5px; }
   .vip-design__panel-meta { gap: 6px; }
   .vip-design__panel-tag { font-size: 12px; padding: 1px 8px; gap: 4px; }
   .vip-design__panel-tag::before { width: 5px; height: 5px; }
@@ -228,10 +238,11 @@ watch([() => props.currentLevel, () => orderedTiers.value.length], () => {
   .vip-design__panel-back::before { width: 5px; height: 5px; }
   .vip-design__benefits { min-height: 252px; padding: 6px 2px 14px; row-gap: 10px; }
   .vip-design__benefit > img { width: 96px; height: 81px; max-width: 100%; }
-  .vip-design__benefit p { font-size: clamp(12px, 3.5vw, 17px); line-height: 1.4; }
+  .vip-design__benefit p { font-size: 12px; line-height: 1.4; }
+  .vip-design__benefit p > span { font-size: 13px; }
   .vip-design__earn { min-height: 215px; padding: 16px 12px; gap: 18px; }
   .vip-design__earn p { font-size: 14px; line-height: 1.4; }
   .vip-design__earn strong { font-size: 17px; }
 }
-@media (prefers-reduced-motion: reduce) { .vip-design__progress-track > span, .vip-design__connector > span, .vip-design__level, .vip-design__level > img, .vip-design__arrow, .vip-design__arrow img, .vip-design__panel-heading::after, .vip-design__panel-tag, .vip-design__panel-back, .vip-design__benefits, .vip-design__benefit > img { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .vip-design__progress-track > span, .vip-design__connector > span, .vip-design__level, .vip-design__level-label, .vip-design__level > img, .vip-design__arrow, .vip-design__arrow img, .vip-design__panel-heading::after, .vip-design__panel-tag, .vip-design__panel-back, .vip-design__benefits, .vip-design__benefit > img { transition: none; } }
 </style>

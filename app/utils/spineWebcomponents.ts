@@ -26,35 +26,30 @@ const MAX_SPINE_DEVICE_PIXEL_RATIO = 2
 const MAX_MOBILE_SPINE_DEVICE_PIXEL_RATIO = 1.5
 
 export const DAILY_CHECKIN_SPINE_ASSET = {
-  animation: 'animation',
-  animationBounds: 'animation',
-  atlasUrl: '/spine/7Day/7Day_HZQ.atlas',
-  imageUrl: '/spine/7Day/7Day_HZQ.webp',
-  skeletonUrl: '/spine/7Day/7Day_HZQ.skel',
+  animation: '7Day_Part3_Ani',
+  animationBounds: '7Day_Part3_Ani',
+  atlasUrl: '/spine/daily-checkin/hero.atlas',
+  imageUrl: '/spine/daily-checkin/hero.webp',
+  skeletonUrl: '/spine/daily-checkin/hero.skel',
 } satisfies SpineAssetSource
 
-export const PIGGY_CHARACTER_SPINE_ASSET = {
-  animation: '2_Idle',
-  animationBounds: '1_Enter,2_Idle,3_Explosion',
-  atlasUrl: '/spine/piggy/CunQianGuan/Main/HZQ-CunQianGuan.atlas',
-  imageUrl: '/spine/piggy/CunQianGuan/Main/HZQ-CunQianGuan.webp',
-  imageUrls: [
-    '/spine/piggy/CunQianGuan/Main/HZQ-CunQianGuan.webp',
-    '/spine/piggy/CunQianGuan/Main/HZQ-CunQianGuan_2.webp',
-    '/spine/piggy/CunQianGuan/Main/HZQ-CunQianGuan_3.webp',
-    '/spine/piggy/CunQianGuan/Main/HZQ-CunQianGuan_4.webp',
-  ],
-  skeletonUrl: '/spine/piggy/CunQianGuan/Main/HZQ-CunQianGuan.skel',
+export const SAVINGS_CHARACTER_SPINE_ASSET = {
+  animation: '2Idle',
+  animationBounds: '2Idle',
+  atlasUrl: '/spine/savings-p3/Jambox/CunQianGuan_P3_Zhu_Sp.atlas',
+  skeletonUrl: '/spine/savings-p3/Jambox/CunQianGuan_P3_Zhu_Sp.skel',
+  imageUrl: '/spine/savings-p3/Jambox/CunQianGuan_P3_Zhu_Sp.webp',
+  imageUrls: ['/spine/savings-p3/Jambox/CunQianGuan_P3_Zhu_Sp.webp', '/spine/savings-p3/Jambox/CunQianGuan_P3_Zhu_Sp_2.webp'],
 } satisfies SpineAssetSource
 
-export const PIGGY_BATTERY_SPINE_ASSET = {
-  animation: '1idle',
-  animationBounds: '1idle,2Full',
-  atlasUrl: '/spine/piggy/CunQianGuan/DianChi/HZQ_CQG_DianChi.atlas',
-  imageUrl: '/spine/piggy/CunQianGuan/DianChi/HZQ_CQG_DianChi.webp',
-  imageUrls: ['/spine/piggy/CunQianGuan/DianChi/HZQ_CQG_DianChi.webp'],
-  skeletonUrl: '/spine/piggy/CunQianGuan/DianChi/HZQ_CQG_DianChi.skel',
+export const SAVINGS_BATTERY_SPINE_ASSET = {
+  animation: '1DianChi3_Idle',
+  animationBounds: '1DianChi3_Idle,2DianChi3_Full',
+  atlasUrl: '/spine/savings-p3/DianChi/CunQianGuan_P3_DianChi.atlas',
+  skeletonUrl: '/spine/savings-p3/DianChi/CunQianGuan_P3_DianChi.skel',
+  imageUrl: '/spine/savings-p3/DianChi/CunQianGuan_P3_DianChi.webp',
 } satisfies SpineAssetSource
+
 
 export const QIANBAO_SPINE_ASSET = {
   animation: 'QianBao_Ani',
@@ -64,20 +59,14 @@ export const QIANBAO_SPINE_ASSET = {
   skeletonUrl: '/spine/QianBao/QianBao.skel',
 } satisfies SpineAssetSource
 
-export const VIP_BADGE_SPINE_ASSET = {
-  animation: 'animation',
-  animationBounds: 'animation',
-  atlasUrl: '/spine/HuiZhang/HuiZhang_HZQ.atlas',
-  imageUrl: '/spine/HuiZhang/HuiZhang_HZQ.webp',
-  skeletonUrl: '/spine/HuiZhang/HuiZhang_HZQ.skel',
-} satisfies SpineAssetSource
 
 export const TREASURE_VAULT_SPINE_ASSET = {
-  animation: 'animation',
-  animationBounds: 'animation,animation2',
-  atlasUrl: '/spine/JiangJinChi/JiangJinChi.atlas',
-  imageUrl: '/spine/JiangJinChi/JiangJinChi.webp',
-  skeletonUrl: '/spine/JiangJinChi/JiangJinChi.skel',
+  animation: '1_Close',
+  animationBounds: '1_Close',
+  atlasUrl: '/spine/vault/VAULTSp.atlas',
+  imageUrl: '/spine/vault/VAULTSp.webp',
+  imageUrls: ['/spine/vault/VAULTSp.webp', '/spine/vault/VAULTSp_2.webp', '/spine/vault/VAULTSp_3.webp', '/spine/vault/VAULTSp_4.webp', '/spine/vault/VAULTSp_5.webp'],
+  skeletonUrl: '/spine/vault/VAULTSp.skel',
 } satisfies SpineAssetSource
 
 export const BONUS_LADDER_TITLE_SPINE_ASSET = {
@@ -96,13 +85,6 @@ export const BONUS_LADDER_PAID_UI_SPINE_ASSET = {
   skeletonUrl: '/spine/bonus_ladder/FuFeiUi/JiangLiJieTi_UI.skel',
 } satisfies SpineAssetSource
 
-export const LUCKY_RANDOM_CARD_SPINE_ASSET = {
-  animation: 'animation',
-  animationBounds: 'animation',
-  atlasUrl: '/spine/KP_TanChuang_DC/FK_TanChuang_HZQ.atlas',
-  imageUrl: '/spine/KP_TanChuang_DC/FK_TanChuang_HZQ.webp',
-  skeletonUrl: '/spine/KP_TanChuang_DC/FK_TanChuang_HZQ.skel',
-} satisfies SpineAssetSource
 
 export const NEW_PLAYER_GIFT_SPINE_ASSET = {
   animation: 'animation2',
@@ -498,7 +480,7 @@ export async function preloadDailyCheckinSpineForOpen() {
 
 export async function preloadSavingsSafariSpine(timeoutMs = DEFAULT_SPINE_READY_TIMEOUT) {
   if (isMobileLikeBrowser()) return true
-  return preloadSpineAssets([PIGGY_CHARACTER_SPINE_ASSET, PIGGY_BATTERY_SPINE_ASSET], timeoutMs)
+  return preloadSpineAssets([SAVINGS_CHARACTER_SPINE_ASSET, SAVINGS_BATTERY_SPINE_ASSET], timeoutMs)
 }
 
 export async function preloadPromotionModalSpine(kind?: string, timeoutMs = DEFAULT_SPINE_READY_TIMEOUT) {
