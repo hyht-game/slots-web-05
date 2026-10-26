@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DAILY_CHECKIN_SPINE_ASSET, NEW_PLAYER_GIFT_SPINE_ASSET, TREASURE_VAULT_SPINE_ASSET, disposeSpineElement, disposeSpineOverlay, ensureBodySpineOverlay } from '~/utils/spineWebcomponents'
+import { CARNIVAL_V3_BUTTON_SPINE_ASSET, CARNIVAL_V3_CHEST_SPINE_ASSET, CARNIVAL_V3_SWITCH_SPINE_ASSET, DAILY_CHECKIN_SPINE_ASSET, NEW_PLAYER_GIFT_SPINE_ASSET, TREASURE_VAULT_SPINE_ASSET, disposeSpineElement, disposeSpineOverlay, ensureBodySpineOverlay } from '~/utils/spineWebcomponents'
 
 const brand = useBrand()
 const SPINE_WEBCOMPONENTS_SCRIPT_URL = '/vendor/spine/spine-webcomponents-4.2.119.min.js'
@@ -11,6 +11,7 @@ interface SpinePreviewLayer {
   skeletonUrl: string
   imageUrl: string
   animation?: string
+  loop?: boolean
   animationBounds?: string
   skin?: string
   overlayId?: string
@@ -33,6 +34,7 @@ interface SpinePreviewAsset {
   skeletonUrl?: string
   imageUrl?: string
   layers?: readonly SpinePreviewLayer[]
+  loop?: boolean
   syncLayerBounds?: boolean
 }
 
@@ -148,17 +150,56 @@ const spinePreviewAssets = [
     ],
   },
   {
+    id: 'carnival-spin-button',
+    title: 'Carnival · Spin Button',
+    folderLabel: '/public/spine/carnival_v3/AnNiu',
+    overlayId: 'carnival-spin-button-preview',
+    loadedLabel: 'Carnival spin button loaded.',
+    layers: [{
+      id: 'carnival-spin-button',
+      title: 'Spin Button',
+      ...CARNIVAL_V3_BUTTON_SPINE_ASSET,
+      animationBounds: '1Idle,2AnXia',
+    }],
+  },
+  {
+    id: 'carnival-switch-button',
+    title: 'Carnival · Switch Button',
+    folderLabel: '/public/spine/carnival_v3/QieHuan',
+    overlayId: 'carnival-switch-button-preview',
+    loadedLabel: 'Carnival wheel switch loaded.',
+    layers: [{
+      id: 'carnival-switch-button',
+      title: 'Switch Button',
+      ...CARNIVAL_V3_SWITCH_SPINE_ASSET,
+      animationBounds: '1Normal_Idle,2Normal-VIP,3VIP_Idle,4VIP_Normal',
+    }],
+  },
+  {
+    id: 'carnival-chest',
+    title: 'Carnival · Chest',
+    folderLabel: '/public/spine/carnival_v3/XiangZi',
+    overlayId: 'carnival-chest-preview',
+    loadedLabel: 'Carnival chest animation loaded.',
+    layers: [{
+      id: 'carnival-chest',
+      title: 'Chest',
+      ...CARNIVAL_V3_CHEST_SPINE_ASSET,
+      skin: 'XZ_Normal',
+    }],
+  },
+  {
     id: 'bonus-ladder-title-new',
     title: 'Bonus Ladder - New Title',
-    folderLabel: '/public/spine/bonus_ladder/BiaoTi',
+    folderLabel: '/public/spine/bonus-ladder/Logo',
     overlayId: 'bonus-ladder-title-new-preview',
     loadedLabel: 'Loaded the new Bonus Ladder title with spine-webcomponents@4.2.119.',
     layers: [{
       id: 'bonus-ladder-title-new',
       title: 'Bonus Ladder - New Title',
-      atlasUrl: '/spine/bonus_ladder/BiaoTi/JiangLiJieTi_BiaoTi.atlas',
-      skeletonUrl: '/spine/bonus_ladder/BiaoTi/JiangLiJieTi_BiaoTi.skel',
-      imageUrl: '/spine/bonus_ladder/BiaoTi/JiangLiJieTi_BiaoTi.webp',
+      atlasUrl: '/spine/bonus-ladder/Logo/Bonus Ladder.atlas',
+      skeletonUrl: '/spine/bonus-ladder/Logo/Bonus Ladder.skel',
+      imageUrl: '/spine/bonus-ladder/Logo/Bonus Ladder.webp',
       animation: 'animation',
       animationBounds: 'animation',
     }],
@@ -166,28 +207,45 @@ const spinePreviewAssets = [
   {
     id: 'bonus-ladder-paid-ui-new',
     title: 'Bonus Ladder - New Paid UI',
-    folderLabel: '/public/spine/bonus_ladder/FuFeiUi',
+    folderLabel: '/public/spine/bonus-ladder/Kuang',
     overlayId: 'bonus-ladder-paid-ui-new-preview',
     loadedLabel: 'Loaded the new Bonus Ladder paid UI with spine-webcomponents@4.2.119.',
     layers: [{
       id: 'bonus-ladder-paid-ui-new',
       title: 'Bonus Ladder - New Paid UI',
-      atlasUrl: '/spine/bonus_ladder/FuFeiUi/JiangLiJieTi_UI.atlas',
-      skeletonUrl: '/spine/bonus_ladder/FuFeiUi/JiangLiJieTi_UI.skel',
-      imageUrl: '/spine/bonus_ladder/FuFeiUi/JiangLiJieTi_UI.webp',
+      atlasUrl: '/spine/bonus-ladder/Kuang/BonusKuang.atlas',
+      skeletonUrl: '/spine/bonus-ladder/Kuang/BonusKuang.skel',
+      imageUrl: '/spine/bonus-ladder/Kuang/BonusKuang.webp',
+      animation: 'animation',
+      animationBounds: 'animation',
+    }],
+  },
+  {
+    id: 'bonus-ladder-claimable-ui',
+    title: 'Bonus Ladder - Claimable Frame',
+    folderLabel: '/public/spine/bonus-ladder/KuangPT',
+    overlayId: 'bonus-ladder-claimable-ui-preview',
+    loadedLabel: 'Loaded the Bonus Ladder claimable frame with spine-webcomponents@4.2.119.',
+    layers: [{
+      id: 'bonus-ladder-claimable-ui',
+      title: 'Bonus Ladder - Claimable Frame',
+      atlasUrl: '/spine/bonus-ladder/KuangPT/BonusPTKuang.atlas',
+      skeletonUrl: '/spine/bonus-ladder/KuangPT/BonusPTKuang.skel',
+      imageUrl: '/spine/bonus-ladder/KuangPT/BonusPTKuang.webp',
       animation: 'animation',
       animationBounds: 'animation',
     }],
   },
   {
     id: 'san-xuan-yi',
-    title: 'New Player Gift - SanXuanYi',
+    title: 'New Player Gift - SanXuanYi DC',
     folderLabel: '/public/spine/SanXuanYi',
     atlasUrl: NEW_PLAYER_GIFT_SPINE_ASSET.atlasUrl,
     skeletonUrl: NEW_PLAYER_GIFT_SPINE_ASSET.skeletonUrl,
     imageUrl: NEW_PLAYER_GIFT_SPINE_ASSET.imageUrl,
+    loop: false,
     overlayId: 'san-xuan-yi-preview',
-    loadedLabel: 'Loaded SanXuanYi with spine-webcomponents@4.2.119.',
+    loadedLabel: 'Loaded the New Player Gift DC animation with spine-webcomponents@4.2.119.',
   },
   {
     id: 'baoxiang',
@@ -264,7 +322,7 @@ async function loadSpineWebcomponentsRuntime() {
 }
 
 function getAssetLayers(asset: SpinePreviewAsset) {
-  if (asset.layers?.length) return asset.layers
+  if (asset.layers?.length) return asset.layers.map(layer => ({ ...layer, loop: layer.loop ?? asset.loop }))
   if (!asset.atlasUrl || !asset.skeletonUrl || !asset.imageUrl) return []
 
   return [{
@@ -273,7 +331,12 @@ function getAssetLayers(asset: SpinePreviewAsset) {
     atlasUrl: asset.atlasUrl,
     skeletonUrl: asset.skeletonUrl,
     imageUrl: asset.imageUrl,
+    loop: asset.loop,
   }]
+}
+
+function shouldLoopAnimation(layerIndex = 0) {
+  return getAssetLayers(selectedAsset.value)[layerIndex]?.loop !== false
 }
 
 function setAnimationOnReadyElement(animation: string) {
@@ -288,8 +351,11 @@ function setAnimationOnReadyElement(animation: string) {
 
   selectedAnimation.value = animation
   if (animation) {
-    readyElement.state.setAnimation(0, animation, true)
-    status.value = `Playing ${animation}`
+    const loop = shouldLoopAnimation()
+    readyElement.state.setAnimation(0, animation, loop)
+    status.value = loop
+      ? `Playing ${animation}`
+      : `Playing ${animation} once · held on final frame`
   } else {
     readyElement.state.setEmptyAnimation(0)
     status.value = 'Default pose loaded'
@@ -316,8 +382,11 @@ function setAnimationOnLayer(layerIndex: number, animation: string) {
   if (layerIndex === 0) selectedAnimation.value = animation
 
   if (animation) {
-    readyElement.state.setAnimation(0, animation, true)
-    status.value = `Playing ${layer.title}: ${animation}`
+    const loop = shouldLoopAnimation(layerIndex)
+    readyElement.state.setAnimation(0, animation, loop)
+    status.value = loop
+      ? `Playing ${layer.title}: ${animation}`
+      : `Playing ${layer.title}: ${animation} once · held on final frame`
   } else {
     readyElement.state.setEmptyAnimation(0)
     status.value = `${layer.title}: default pose loaded`
@@ -461,6 +530,11 @@ function selectAsset(assetId: (typeof spinePreviewAssets)[number]['id']) {
   void mountSpine('')
 }
 
+function selectCard(cardIndex: number) {
+  if (selectedAssetId.value !== 'san-xuan-yi') return
+  status.value = `Card ${cardIndex} selected`
+}
+
 function playAnimation(animation: string) {
   if (setAnimationOnReadyElement(animation)) return
   void mountSpine(animation)
@@ -596,6 +670,22 @@ onBeforeUnmount(() => {
 
       <div class="spine-preview-stage-wrap">
         <div ref="stageContainer" class="spine-preview-stage"></div>
+        <div
+          v-if="selectedAssetId === 'san-xuan-yi' && isReady"
+          class="san-xuan-yi-card-hotspots"
+          aria-label="Choose a gift card"
+        >
+          <button
+            v-for="cardIndex in 3"
+            :key="`san-xuan-yi-card-${cardIndex}`"
+            type="button"
+            class="san-xuan-yi-card-hotspot"
+            :class="`san-xuan-yi-card-hotspot--${cardIndex}`"
+            :aria-label="`Choose gift card ${cardIndex}`"
+            @click="selectCard(cardIndex)"
+          >
+          </button>
+        </div>
         <div v-if="!isReady || errorMessage" class="spine-preview-loading">
           <span class="spine-preview-spinner"></span>
           <strong>{{ status }}</strong>
@@ -817,6 +907,37 @@ onBeforeUnmount(() => {
   position: absolute;
   inset: 0;
   display: block;
+}
+
+.san-xuan-yi-card-hotspots {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+
+.san-xuan-yi-card-hotspot {
+  position: absolute;
+  display: grid;
+  width: 22%;
+  height: 27%;
+  place-items: end center;
+  padding: 0 0 4%;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.san-xuan-yi-card-hotspot--1 { top: 43%; left: 17%; transform: rotate(-8deg); }
+.san-xuan-yi-card-hotspot--2 { top: 41.5%; left: 39%; }
+.san-xuan-yi-card-hotspot--3 { top: 43%; left: 61%; transform: rotate(8deg); }
+
+.san-xuan-yi-card-hotspot:focus-visible {
+  outline: 2px solid #fff86c;
+  outline-offset: 3px;
 }
 
 .spine-preview-stage :deep(.spine-preview-overlay),

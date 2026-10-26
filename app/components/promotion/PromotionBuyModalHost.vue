@@ -898,12 +898,15 @@ function getCarnivalSpinRewardTypes(result: CarnivalSpinResult) {
 
 async function playCarnivalSpinRewardAnimation(result: CarnivalSpinResult) {
   const rewardTypes = getCarnivalSpinRewardTypes(result)
-  if (!rewardTypes.length) return
-
-  await playWalletRewardFlights(rewardTypes, {
-    origin: carnivalModalRef.value?.getRewardOrigin(),
-    showOriginBase: false,
-  }).catch(() => undefined)
+  try {
+    if (!rewardTypes.length) return
+    await playWalletRewardFlights(rewardTypes, {
+      origin: carnivalModalRef.value?.getRewardOrigin(),
+      showOriginBase: false,
+    }).catch(() => undefined)
+  } finally {
+    carnivalModalRef.value?.finishRewardReveal()
+  }
 }
 
 function getCarnivalRequestId(key: string, action: 'claim' | 'normal' | 'premium') {
@@ -972,6 +975,7 @@ async function spinCarnival(mode: 'normal' | 'premium') {
     try {
       const previewResult = createCarnivalPreviewSpinResult(mode)
       await carnivalModalRef.value?.playSpinResult(previewResult)
+      if (!props.open) return
       await playCarnivalSpinRewardAnimation(previewResult)
     } finally {
       carnivalSpinning.value = false
@@ -999,6 +1003,7 @@ async function spinCarnival(mode: 'normal' | 'premium') {
     carnivalRequestIds.delete(requestKey)
     if (result.carnival) applyCarnivalActivity(modal, result.carnival)
     await carnivalModalRef.value?.playSpinResult(result.spinResult as CarnivalSpinResult)
+    if (!props.open) return
     await playCarnivalSpinRewardAnimation(result.spinResult as CarnivalSpinResult)
   } catch (error) {
     toast(error instanceof Error ? error.message : 'Unable to spin Carnival rewards.', 'error')

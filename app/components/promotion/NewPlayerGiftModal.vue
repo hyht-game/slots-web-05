@@ -30,7 +30,7 @@ type GiftSpineElement = HTMLElement & {
 }
 
 const GIFT_SPINE_OVERLAY_ID = 'new-player-gift-stage'
-const GIFT_ANIMATION = 'animation2'
+const GIFT_ANIMATION = NEW_PLAYER_GIFT_SPINE_ASSET.animation || 'animation'
 
 const { setPageScrollLocked } = usePageScrollLock()
 
@@ -55,43 +55,15 @@ let countdownDeadline = 0
 let countdownTimer: number | null = null
 
 const isInteractionBusy = computed(() => Boolean(props.busy || props.buyingSourceOrderId != null))
-const countdownParts = computed(() => getCountdownParts(countdownSeconds.value))
-const countdownLabel = computed(() => countdownParts.value.map(part => `${part.value}${part.unit}`).join(' '))
+const countdownLabel = computed(() => getCountdownParts(countdownSeconds.value).map(part => `${part.value}${part.unit}`).join(' '))
 
 const formattedOffers = computed(() => props.modal.offers.slice(0, 3).reverse().map((offer, index) => ({
   ...offer,
-  displayDiscount: getDiscountValue(offer.discountLabel),
-  displayGc: getRewardAmount(offer.gcAmount, 'GC'),
-  displayPrice: getPriceValue(offer.priceLabel),
-  displaySc: getRewardAmount(offer.scAmount, 'SC'),
-  displayVip: getVipLabel(offer.badge),
   visualIndex: index + 1,
 })))
 
-function getRewardAmount(value: string | undefined, currency: 'GC' | 'SC') {
-  if (!value) return '0'
-  const prefix = currency === 'SC' ? /^(?:FREE\s+)?SC\s*/i : new RegExp(`^${currency}\\s*`, 'i')
-  return value.replace(prefix, '').trim() || '0'
-}
-
-function getVipLabel(value: string) {
-  const normalized = value.trim()
-  if (!normalized) return 'VIP Exp+0'
-  if (/^VIP\s+EXP/i.test(normalized)) return normalized
-  return normalized.replace(/^VIP\s*\+/i, 'VIP Exp+')
-}
-
-function getDiscountValue(value: string) {
-  const amount = value.match(/[\d.]+/)?.[0] ?? '0'
-  return `${Math.trunc(Number(amount) || 0)}`
-}
-
-function getPriceValue(value: string) {
-  return value.replace(/^only\s*/i, '').trim()
-}
-
-function isOfferBuying(sourceOrderId?: number) {
-  return typeof sourceOrderId === 'number' && props.buyingSourceOrderId === sourceOrderId
+function getOfferAriaLabel(offer: NewPlayerGiftBuyModal['offers'][number]) {
+  return [offer.priceLabel, offer.badge, offer.gcAmount, offer.scAmount].filter(Boolean).join(', ')
 }
 
 function getCountdownParts(totalSeconds: number) {
@@ -184,6 +156,10 @@ async function mountSpine() {
     element.setAttribute('pad-top', '0.015')
     element.setAttribute('pad-bottom', '0.015')
     element.setAttribute('start-when-visible', '')
+    if (window.matchMedia('(max-width: 1000px) and (hover: none) and (pointer: coarse)').matches) {
+      element.setAttribute('x-axis', '-0.15')
+      element.setAttribute('y-axis', '0.07')
+    }
     element.style.width = '100%'
     element.style.height = '100%'
 
@@ -192,7 +168,7 @@ async function mountSpine() {
     await waitForSpineElementReady(element)
     if (mountId !== spineMountId || !props.open) return
 
-    element.state?.setAnimation?.(0, GIFT_ANIMATION, true)
+    element.state?.setAnimation?.(0, GIFT_ANIMATION, NEW_PLAYER_GIFT_SPINE_ASSET.loop !== false)
     isSpineReady.value = true
   } catch {
     if (mountId !== spineMountId) return
@@ -295,19 +271,22 @@ onUnmounted(() => {
               <img src="/images/daily-checkin/close.webp" alt="" class="gift-modal__close-icon" />
             </button>
 
-            <div ref="spineStageRef" class="gift-modal__spine-stage" aria-hidden="true"></div>
+            <div class="gift-modal__animation-frame">
+              <div ref="spineStageRef" class="gift-modal__spine-stage" aria-hidden="true"></div>
 
-            <div
-              v-if="countdownSeconds > 0"
-              class="gift-modal__countdown"
-              role="timer"
-              :aria-label="`Activity time remaining: ${countdownLabel}`"
-            >
-              <span class="gift-modal__countdown-parts" aria-hidden="true">
-                <span v-for="part in countdownParts" :key="part.unit" class="gift-modal__countdown-part">
-                  <strong>{{ part.value }}</strong><small>{{ part.unit }}</small>
-                </span>
-              </span>
+              <div
+                v-if="countdownSeconds > 0"
+                class="gift-modal__countdown"
+                role="timer"
+                :aria-label="`Activity time remaining: ${countdownLabel}`"
+              >
+                {{ countdownLabel }}
+              </div>
+            </div>
+
+            <div v-if="!isSpineReady" class="gift-modal__loading" role="status">
+              <span class="gift-modal__loading-spinner" aria-hidden="true"></span>
+              <span>Loading gift choices…</span>
             </div>
 
             <div class="gift-modal__offers" :aria-hidden="!isSpineReady">
@@ -316,32 +295,11 @@ onUnmounted(() => {
                 :key="item.id"
                 type="button"
                 class="gift-offer"
-                :class="[`gift-offer--${item.visualIndex}`, { 'gift-offer--buying': isOfferBuying(item.sourceOrderId) }]"
+                :class="`gift-offer--${item.visualIndex}`"
                 :disabled="isInteractionBusy || !isSpineReady"
-                :aria-label="`${item.displayPrice}, ${item.displayVip}, ${item.displayGc} GC, ${item.displaySc} SC`"
+                :aria-label="getOfferAriaLabel(item)"
                 @click="buyOffer(item)"
-              >
-                <span class="gift-offer__discount">
-                  {{ item.displayDiscount }}<span class="gift-offer__discount-symbol">%</span>
-                </span>
-
-                <span class="gift-offer__content">
-                  <span class="gift-offer__vip">{{ item.displayVip }}</span>
-
-                  <span class="gift-offer__stat">
-                    <img src="/icons/icon-gc.webp" alt="GC" />
-                    <span>{{ item.displayGc }}</span>
-                  </span>
-                  <span class="gift-offer__stat">
-                    <img src="/icons/icon-sc.webp" alt="SC" />
-                    <span>{{ item.displaySc }}</span>
-                  </span>
-
-                  <span class="gift-offer__price">
-                    {{ isOfferBuying(item.sourceOrderId) ? 'Creating...' : item.displayPrice }}
-                  </span>
-                </span>
-              </button>
+              ></button>
             </div>
           </section>
         </div>
@@ -359,27 +317,29 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: max(12px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom));
-  background: rgba(1, 3, 10, 0.76);
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
+  padding: max(8px, env(safe-area-inset-top)) 0 max(8px, env(safe-area-inset-bottom));
+  background: rgba(1, 3, 14, 0.74);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .gift-modal-motion {
-  --gift-stage-offset: -18px;
-  --gift-stage-width: min(88vw, calc((100vh - 36px) * 1.04595), 760px);
-  --gift-stage-width: min(88vw, calc((100dvh - 36px) * 1.04595), 760px);
+  --gift-stage-offset: 0px;
+  --gift-stage-shift-x: clamp(-180px, -20vw, -92px);
+  --gift-art-scale: 1.28;
+  --gift-stage-width: min(112vw, calc((100vh - 8px) * 1.14), 1200px);
+  --gift-stage-width: min(112vw, calc((100dvh - 8px) * 1.14), 1200px);
   width: var(--gift-stage-width);
   flex: 0 0 auto;
   container-type: inline-size;
   margin: auto;
-  transform: translateY(var(--gift-stage-offset));
+  transform: translate(var(--gift-stage-shift-x), var(--gift-stage-offset)) scale(var(--gift-art-scale));
   transform-origin: center;
 }
 
 :global(.app-modal-enter-from) .gift-modal-motion,
 :global(.app-modal-appear-from) .gift-modal-motion {
-  transform: translateY(calc(var(--gift-stage-offset) + 14px)) scale(0.975);
+  transform: translate(var(--gift-stage-shift-x), calc(var(--gift-stage-offset) + 14px)) scale(calc(var(--gift-art-scale) * 0.975));
 }
 
 .gift-modal {
@@ -391,45 +351,38 @@ onUnmounted(() => {
 }
 
 .gift-modal__close {
+  --activity-modal-close-scale: 0.78125;
   position: absolute;
   z-index: 20;
-  top: 4.3cqw;
-  right: 2.4cqw;
-  display: inline-flex;
-  width: clamp(30px, 5.6cqw, 42px);
-  height: clamp(30px, 5.6cqw, 42px);
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: transparent;
+  top: 20cqw;
+  right: 10cqw;
   cursor: pointer;
-  transition: transform 180ms ease, filter 180ms ease;
 }
 
-.gift-modal__close:hover {
-  transform: scale(1.08);
-  filter: brightness(1.22);
+.gift-modal__close:hover:not(:disabled) {
+  --activity-modal-close-scale: 0.8203;
 }
 
-.gift-modal__close-icon {
-  display: block;
-  width: clamp(20px, 3.8cqw, 28px);
-  height: clamp(20px, 3.8cqw, 28px);
-  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.62));
-}
-
-.gift-modal__spine-stage,
+.gift-modal__animation-frame,
 .gift-modal__offers {
   position: absolute;
   inset: 0;
 }
 
+.gift-modal__animation-frame {
+  inset: 0 -8%;
+  z-index: 9;
+  pointer-events: none;
+}
+
 .gift-modal__spine-stage {
-  z-index: 1;
+  position: absolute;
+  inset: 0;
+  width: auto;
   overflow: visible;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 150ms ease-out;
+  transition: opacity 180ms ease-out;
 }
 
 .gift-modal--ready .gift-modal__spine-stage {
@@ -451,119 +404,95 @@ onUnmounted(() => {
   height: 100% !important;
 }
 
-.gift-modal__countdown {
+.gift-modal__loading {
   position: absolute;
-  top: 23.8cqw;
-  left: 50%;
-  z-index: 10;
+  inset: 0;
+  z-index: 8;
   display: flex;
-  width: 28.5cqw;
-  height: 4.7cqw;
-  min-height: 23px;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  padding: 0 1.05cqw 0 3.85cqw;
-  border: 1px solid rgba(128, 245, 255, 0.9);
-  border-radius: 999px;
-  background: linear-gradient(90deg, rgba(2, 169, 255, 0.95) 0%, rgba(101, 87, 255, 0.95) 100%);
-  box-shadow: 0 0 8px rgba(31, 209, 255, 0.5);
-  color: #fff;
-  font-family: Arial, Helvetica, sans-serif;
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.62);
+  font-size: clamp(12px, 1.6cqw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.gift-modal__loading-spinner {
+  width: clamp(28px, 5cqw, 42px);
+  aspect-ratio: 1;
+  border: 3px solid rgba(255, 255, 255, 0.18);
+  border-top-color: #7efaff;
+  border-right-color: #bd75ff;
+  border-radius: 50%;
+  animation: gift-modal-loading-spin 850ms linear infinite;
+}
+
+@keyframes gift-modal-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+.gift-modal__countdown {
+  position: absolute;
+  top: 15cqw;
+  left: 50%;
+  z-index: 2;
+  width: max-content;
+  margin: 0;
+  color: #cbb8e1;
+  font-family: var(--font-body), sans-serif;
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  font-size: 1.7cqw;
+  font-weight: 500;
+  line-height: 1.1;
   pointer-events: none;
-  text-shadow: 0 0.18cqw 0.36cqw rgba(19, 5, 72, 0.72);
+  text-align: center;
+  text-shadow: 0 0.2cqw 0.5cqw rgba(4, 3, 20, 0.72);
   transform: translateX(-50%);
   white-space: nowrap;
 }
 
-.gift-modal__countdown::before {
-  position: absolute;
-  top: 50%;
-  left: -0.7cqw;
-  width: 5.1cqw;
-  aspect-ratio: 24 / 29;
-  background: url('/images/promos/bouns_ladder/clock.svg') center / contain no-repeat;
-  content: '';
-  filter: drop-shadow(0 0.2cqw 0.35cqw rgba(31, 209, 255, 0.44));
-  transform: translateY(-52%);
-}
-
-.gift-modal__countdown-parts {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 1.05cqw;
-}
-
-.gift-modal__countdown-part {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.12cqw;
-}
-
-.gift-modal__countdown-part strong {
-  font-size: clamp(11px, 2.65cqw, 20px);
-  font-weight: 400;
-}
-
-.gift-modal__countdown-part small {
-  font-size: clamp(8px, 1.75cqw, 13px);
-  font-weight: 800;
-}
-
 .gift-modal__offers {
-  --gift-written-content-offset: 0.6cqw;
   z-index: 4;
   pointer-events: none;
 }
 
 .gift-offer {
   position: absolute;
-  bottom: 16.2%;
+  top: 42%;
   z-index: 2;
-  width: 21.1%;
+  width: 22%;
+  height: 29%;
   border: 0;
   padding: 0;
   background: transparent;
   color: #fff;
   cursor: pointer;
-  opacity: 0;
   pointer-events: none;
-  transform: translateY(4%) scale(0.96);
-  transform-origin: center bottom;
+  opacity: 0;
 }
 
 .gift-modal--ready .gift-offer {
   pointer-events: auto;
-  animation: gift-offer-content-in 480ms cubic-bezier(0.2, 0.82, 0.24, 1) both;
-}
-
-.gift-modal--ready .gift-offer--2 {
-  animation-delay: 90ms;
-}
-
-.gift-modal--ready .gift-offer--3 {
-  animation-delay: 180ms;
+  opacity: 1;
 }
 
 .gift-offer--1 {
-  left: 17.4%;
-  width: 17.3%;
-  height: 40.5%;
+  left: 17%;
+  transform: rotate(-8deg);
 }
 
 .gift-offer--2 {
-  left: 38.05%;
-  width: 18.5%;
-  height: 45.1%;
+  top: 40.5%;
+  left: 39%;
+  height: 31%;
 }
 
 .gift-offer--3 {
-  left: 59.75%;
-  width: 21.4%;
-  height: 49.8%;
+  left: 61%;
+  transform: rotate(8deg);
 }
 
 .gift-offer:disabled {
@@ -572,226 +501,68 @@ onUnmounted(() => {
 
 .gift-offer:focus-visible {
   outline: 2px solid #7EFAFF;
-  outline-offset: -1.1cqw;
-  border-radius: 3.2cqw;
-}
-
-.gift-offer:not(:disabled):hover .gift-offer__price {
-  filter: brightness(1.14) saturate(1.12);
-  transform: translateY(-0.35cqw);
-}
-
-.gift-offer__discount {
-  --gift-discount-color: #2459c8;
-  --gift-discount-shadow: rgba(19, 47, 132, 0.42);
-  position: absolute;
-  top: 8.2cqw;
-  right: -0.4%;
-  display: flex;
-  width: 6.2cqw;
-  height: 7.2cqw;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 1.25cqw;
-  color: var(--gift-discount-color);
-  font-family: "Arial Black", Inter, sans-serif;
-  font-size: clamp(8px, 2.05cqw, 15px);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.92;
-  -webkit-text-stroke: 0.08cqw rgba(255, 255, 255, 0.78);
-  paint-order: stroke fill;
-  text-shadow:
-    0 0.1cqw 0 rgba(255, 255, 255, 0.48),
-    0 0.24cqw 0.34cqw var(--gift-discount-shadow);
-  translate: 0 var(--gift-written-content-offset);
-  pointer-events: none;
-}
-
-.gift-offer--1 .gift-offer__discount {
-  top: 10.7cqw;
-  right: -1.4cqw;
-}
-
-.gift-offer--2 .gift-offer__discount {
-  --gift-discount-color: #6b25b8;
-  --gift-discount-shadow: rgba(78, 18, 142, 0.46);
-  top: 9.5cqw;
-  right: -1.1cqw;
-}
-
-.gift-offer--3 .gift-offer__discount {
-  --gift-discount-color: #e95700;
-  --gift-discount-shadow: rgba(138, 47, 0, 0.44);
-  right: -0.55cqw;
-}
-
-.gift-offer__discount-symbol {
-  align-self: flex-start;
-  margin-top: -0.04em;
-  margin-left: 0.04em;
-  font-family: Inter, sans-serif;
-  font-size: 0.68em;
-  font-weight: 900;
-  line-height: 1;
-  -webkit-text-stroke-width: 0.05cqw;
-}
-
-.gift-offer__content {
-  --gift-reward-width: 13.333cqw;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -5%;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: clamp(4px, 1.15cqw, 9px);
-  font-family: Inter, sans-serif;
-  text-align: left;
-  text-shadow: 0 0.18cqw 0.45cqw rgba(68, 6, 119, 0.88);
-  translate: 0 var(--gift-written-content-offset);
-}
-
-.gift-offer__vip {
-  width: var(--gift-reward-width);
-  align-self: center;
-  margin-bottom: 0.4cqw;
-  overflow: visible;
-  color: rgba(255, 255, 255, 0.96);
-  font-size: clamp(6px, 1.75cqw, 13px);
-  font-weight: 700;
-  line-height: 1.05;
-  text-align: left;
-  text-overflow: clip;
-  transform: translateY(clamp(-12px, -1.5cqw, -5px));
-  white-space: nowrap;
-}
-
-.gift-offer__stat {
-  display: flex;
-  width: var(--gift-reward-width);
-  align-self: center;
-  min-width: 0;
-  align-items: center;
-  justify-content: flex-start;
-  gap: clamp(3px, 0.72cqw, 6px);
-  font-size: clamp(9px, 2.35cqw, 18px);
-  font-weight: 700;
-  line-height: 1;
-  transform: translateY(clamp(-12px, -1.5cqw, -5px));
-  white-space: nowrap;
-}
-
-.gift-offer__stat--empty {
-  visibility: hidden;
-}
-
-.gift-offer__stat img {
-  display: block;
-  width: clamp(11px, 3.2cqw, 24px);
-  height: clamp(11px, 3.2cqw, 24px);
-  flex: 0 0 auto;
-  object-fit: contain;
-  filter: drop-shadow(0 0.18cqw 0.35cqw rgba(131, 61, 255, 0.38));
-}
-
-.gift-offer__stat span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.gift-offer__price {
-  display: inline-flex;
-  width: var(--gift-reward-width);
-  height: clamp(14px, 4.1cqw, 30px);
-  align-self: center;
-  align-items: center;
-  justify-content: center;
-  margin-top: 0.45cqw;
-  border: 0.12cqw solid rgba(210, 252, 255, 0.9);
-  border-radius: clamp(5px, 1.35cqw, 10px);
-  background: linear-gradient(103.24deg, #00F5FF 0%, #7D3DFF 47.62%, #FF2BD6 95.24%);
-  color: #fff;
-  font-size: clamp(8px, 2.35cqw, 17px);
-  font-weight: 800;
-  line-height: 1;
-  text-align: center;
-  text-shadow: 0 0.16cqw 0.4cqw rgba(50, 0, 90, 0.78);
-  box-shadow:
-    0 0.2cqw 0.35cqw rgba(255, 255, 255, 0.28) inset,
-    0 0 1cqw rgba(0, 229, 255, 0.35),
-    0 0 1.1cqw rgba(255, 43, 214, 0.3);
-  transition: transform 180ms ease, filter 180ms ease;
-}
-
-.gift-offer--buying .gift-offer__price,
-.gift-offer:disabled .gift-offer__price {
-  background: linear-gradient(103.24deg, rgba(0, 245, 255, 0.42) 0%, rgba(125, 61, 255, 0.45) 47.62%, rgba(255, 43, 214, 0.42) 95.24%);
-  color: rgba(255, 255, 255, 0.84);
-}
-
-@keyframes gift-offer-content-in {
-  from {
-    opacity: 0;
-    transform: translateY(4%) scale(0.96);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  outline-offset: -0.8cqw;
+  border-radius: 3cqw;
 }
 
 @media (min-width: 1001px) {
   .gift-modal-motion {
-    --gift-stage-width: min(72vw, calc((100vh - 72px) * 1.04595), 760px);
-    --gift-stage-width: min(72vw, calc((100dvh - 72px) * 1.04595), 760px);
+    --gift-stage-width: min(112vw, calc((100vh - 8px) * 1.14), 1200px);
+    --gift-stage-width: min(112vw, calc((100dvh - 8px) * 1.14), 1200px);
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1000px) and (hover: none) and (pointer: coarse) {
   .gift-modal-backdrop {
-    -webkit-backdrop-filter: blur(5px);
-    backdrop-filter: blur(5px);
+    background: rgba(1, 3, 14, 0.74);
   }
 
   .gift-modal-motion {
-    --gift-stage-offset: clamp(-24px, -2.4dvh, -10px);
-    --gift-stage-width: min(94vw, calc((100vh - 28px) * 1.04595), 760px);
-    --gift-stage-width: min(94vw, calc((100dvh - 28px) * 1.04595), 760px);
+    --gift-stage-offset: 0px;
+    --gift-stage-shift-x: 0px;
+    --gift-art-scale: 1.52;
+    --gift-stage-width: min(112vw, calc((100vh - 8px) * 1.14), 1200px);
+    --gift-stage-width: min(112vw, calc((100dvh - 8px) * 1.14), 1200px);
+    max-width: none;
+    max-height: none;
   }
 
   .gift-modal__close {
-    top: 2.6cqw;
-    right: 1.2cqw;
+    --activity-modal-close-scale: 0.6579;
+    top: 16cqw;
+    right: 25cqw;
   }
 
-  .gift-offer__content {
-    left: 6.5%;
-    right: 6.5%;
-    gap: 0.5cqw;
+  .gift-modal__close > img {
+    width: 28px !important;
+    height: 28px !important;
   }
 
-  .gift-offer__vip {
-    margin-bottom: 0.25cqw;
+  .gift-modal__close:hover:not(:disabled) {
+    --activity-modal-close-scale: 0.6908;
   }
 
-  .gift-offer__price {
-    width: 96%;
+  .gift-modal__countdown {
+    top: 9cqw;
+    font-size: 2.1cqw;
+  }
+
+  .gift-offer {
+    top: 42.5%;
+    height: 29%;
+  }
+
+  .gift-offer--2 {
+    top: 41%;
+    height: 31%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gift-modal--ready .gift-offer {
-    animation-duration: 1ms;
-    animation-delay: 0ms;
-  }
-
-  .gift-modal__close,
-  .gift-offer__price {
+  .gift-modal__loading-spinner,
+  .gift-modal__close {
     transition: none;
+    animation: none;
   }
 }
 </style>

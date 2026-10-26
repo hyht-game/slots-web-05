@@ -1,8 +1,12 @@
 /* BK_2 is the source of both the panel fill and the luminous rim.
    Nine-slice rendering preserves its corners on tall dialogs and wide banners.
    Homepage and activity scene artwork retain their existing presentation. */
-:root[data-brand='phiboss'][data-page-surface='inner'] {
+:root[data-brand='phiboss'] {
   --pb-panel-art: url('/images/common/panel-purple.webp');
+  --pb-tab-art: url('/images/common/tab-active.webp');
+  --pb-tab-left-art: url('/images/common/tab-active-left.webp');
+  --pb-tab-center-art: url('/images/common/tab-active-center.webp');
+  --pb-tab-right-art: url('/images/common/tab-active-right.webp');
 }
 
 :root[data-brand='phiboss'][data-page-surface='inner'] :is(
@@ -32,14 +36,103 @@
   box-shadow: none !important;
 }
 
-:root[data-brand='phiboss'][data-page-surface='inner'] :is(
-  .catalog-category--active, .catalog-provider-rail button[aria-pressed='true'],
-  .search-modal-tabs .search-modal-tab--active, .phiboss-auth .auth-tab--active,
-  .games-category-card--active, .games-provider-filter button[aria-pressed='true']
+:root[data-brand='phiboss'] :is(
+  .nova-desktop-tabs button.nova-game-tab--active,
+  .nova-mobile-tabs button.nova-game-tab--active,
+  .search-modal-tabs .search-modal-tab--active,
+  .phiboss-auth .auth-tab--active,
+  .games-category-card--active,
+  .games-provider-filter button[aria-pressed='true'],
+  .orders-tabs button[aria-pressed='true']
+) {
+  --pb-tab-left-cap: 20px;
+  --pb-tab-right-cap: 20px;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  background-color: transparent !important;
+  background-image: var(--pb-tab-center-art), var(--pb-tab-left-art), var(--pb-tab-right-art) !important;
+  background-position: var(--pb-tab-left-cap) center, left center, right center !important;
+  background-repeat: no-repeat !important;
+  background-size: calc(100% - var(--pb-tab-left-cap) - var(--pb-tab-right-cap)) 100%, var(--pb-tab-left-cap) 100%, var(--pb-tab-right-cap) 100% !important;
+  box-shadow: none !important;
+}
+
+@media (min-width: 1001px) {
+  :root[data-brand='phiboss'] .nova-desktop-tabs > div,
+  :root[data-brand='phiboss'] .nova-desktop-tabs > .nova-desktop-search {
+    border-radius: 24px !important;
+    overflow: hidden !important;
+  }
+
+  :root[data-brand='phiboss'] .nova-desktop-tabs > div {
+    overflow-y: hidden !important;
+  }
+
+  :root[data-brand='phiboss'] .nova-desktop-tabs button.nova-game-tab--active {
+    --pb-tab-left-cap: 20.8px;
+    --pb-tab-right-cap: 19.07px;
+    height: 52px !important;
+    min-height: 52px !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  :root[data-brand='phiboss'] .nova-desktop-tabs button.nova-game-tab--active {
+    --pb-tab-left-cap: 16.8px;
+    --pb-tab-right-cap: 15.4px;
+  }
+}
+
+@media (min-width: 1001px) {
+  :root[data-brand='phiboss'] .nova-desktop-tabs button.nova-game-tab--idle:hover {
+    height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 20px !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  :root[data-brand='phiboss'] .nova-mobile-tabs button.nova-game-tab--idle:hover {
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 18px !important;
+  }
+}
+
+/* Authentication tabs share the game-list category selected artwork. */
+html[data-brand='phiboss'] .phiboss-auth .auth-tab--active::after {
+  display: none !important;
+}
+
+html[data-brand='phiboss'] .phiboss-auth .auth-tabs__row .auth-tab.auth-tab--active {
+  --pb-tab-cap: 25px !important;
+  background-image: var(--pb-tab-left-art), var(--pb-tab-right-art), var(--pb-tab-center-art) !important;
+  background-position: left center, right center, center !important;
+  background-size: var(--pb-tab-cap) 130%, var(--pb-tab-cap) 130%, calc(100% - var(--pb-tab-cap) - var(--pb-tab-cap)) 130% !important;
+}
+
+/* Utility dialogs use BK_1 even on inner pages; activity panels keep BK_2. */
+:root[data-brand='phiboss'] :is(
+  .search-modal-panel, .payment-method-modal, .payout-method-modal,
+  .payout-modal, .payout-profile-modal, .payout-cancel-modal, .payout-limit-modal,
+  .redeem-history-order-popover, .notification-modal, .mail-modal,
+  .mail-claim-summary__panel, .install-guide-modal, .install-guide-ios,
+  .daily-pwa-modal, .install-reward-claimed__panel, .browser-compatibility__panel,
+  .payment-redirect-lock__panel, .recharge-loading-modal__panel,
+  .logout-confirm-panel, .profile-mobile-logout-confirm__panel, .profile-mobile-picker__sheet,
+  .currency-guide-coachmark, .top-game-launch-guide__card,
+  .mobile-landscape-blocker__panel, .auth-google-lock__panel, .auth-modal-shell
 ) {
   background: transparent !important;
   border-color: transparent !important;
-  border-image: var(--pb-panel-art) 24 fill / 8px / 0 stretch !important;
+  border-style: solid !important;
+  border-image-source: url('/images/common/dialog-purple.webp') !important;
+  border-image-slice: 24 fill !important;
+  border-image-width: 16px !important;
+  border-image-outset: 0 !important;
+  border-image-repeat: stretch !important;
   box-shadow: none !important;
 }
 
@@ -65,4 +158,15 @@
   .auth-modal-shell, .search-modal-panel, .daily-pwa-modal, .logout-confirm-panel
 )::after {
   display: none !important;
+}
+
+/* Auth content must remain transparent so BK_1 is visible on the shell. */
+html[data-brand='phiboss'] .phiboss-auth .auth-modal-form-panel {
+  background: transparent !important;
+}
+
+html[data-brand='phiboss'] .phiboss-auth .auth-modal-shell {
+  border: 0 !important;
+  border-image: none !important;
+  background: url('/images/common/dialog-purple.webp') center / 100% 100% no-repeat !important;
 }

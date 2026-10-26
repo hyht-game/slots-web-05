@@ -680,7 +680,7 @@ export function useGameConfig() {
   const gameConfig = useState<GameConfigState>('game-config', createEmptyGameConfigState)
   const packageConfig = useState<PackageConfigState>('game-package-config', createEmptyPackageConfigState)
   const publicPackageName = computed(() => {
-    if (import.meta.dev) return 'test.com'
+    if (import.meta.dev) return getString(runtimeConfig.public.authPkg) || 'test.com'
 
     return getString(brand.domains[0])
       || getString(runtimeConfig.public.authPkg)

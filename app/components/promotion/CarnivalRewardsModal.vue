@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import CarnivalChestSpine from './CarnivalChestSpine.vue'
 import { isVisibleRewardType } from '~/constants/reward-types'
 import type { CarnivalProgressNode, CarnivalSpinResult } from '~/api/useActivityInfo'
 import type { CarnivalRewardsModal } from '~/mock/promotion-modals'
 import { REWARD_TYPE } from '~/constants/reward-types'
 import {
-  CARNIVAL_NORMAL_BUTTON_SPINE_ASSET,
-  CARNIVAL_NORMAL_LIGHT_SPINE_ASSET,
-  CARNIVAL_PREMIUM_BUTTON_SPINE_ASSET,
-  CARNIVAL_PREMIUM_LIGHT_SPINE_ASSET,
+  CARNIVAL_V3_BUTTON_SPINE_ASSET,
+  CARNIVAL_V3_CHEST_SPINE_ASSET,
+  CARNIVAL_V3_SWITCH_SPINE_ASSET,
   disposeSpineElement,
   disposeSpineOverlay,
   ensureBodySpineOverlay,
@@ -30,14 +30,10 @@ type WheelLabel = {
   price?: string
   rewards: WheelRewardLine[]
 }
-type CarnivalResultReward = {
-  amount: number
-  icon: string
-  type: 'GC' | 'SC'
-}
 type CarnivalSpineElement = HTMLElement & {
   state?: {
     setAnimation: (trackIndex: number, animationName: string, loop: boolean) => unknown
+    addAnimation: (trackIndex: number, animationName: string, loop: boolean, delay: number) => unknown
   }
 }
 type CarnivalTourTarget = 'milestones' | 'progress' | 'spin' | 'switch' | 'wheel'
@@ -75,8 +71,12 @@ const spinMode = ref<SpinMode>('normal')
 const countdownSeconds = ref(0)
 const wheelAnimating = ref(false)
 const activeWheelCell = ref<number | null>(null)
+const wheelTurn = ref(0)
+const wheelStepDuration = ref(70)
+const pointerPulled = ref(false)
 const modeSwitchAnimating = ref(false)
 const latestResult = ref<CarnivalSpinResult | null>(null)
+const chestOpenReady = ref(false)
 const activityTourStepIndex = ref(-1)
 const activityTourTargetRects = ref<CarnivalTourRect[]>([])
 const carnivalModalRef = ref<HTMLElement | null>(null)
@@ -91,17 +91,21 @@ useModalLayer({
 
 const carnivalResultRef = ref<HTMLElement | null>(null)
 const wheelZoneRef = ref<HTMLElement | null>(null)
-const resultOrigin = ref({ x: 0, y: 0 })
+const wheelPointerRef = ref<HTMLImageElement | null>(null)
+const resultCellIndex = ref<number | null>(null)
+const chestStartOffset = ref({ x: 0, y: 0 })
 const wheelButtonSpineStageRef = ref<HTMLElement | null>(null)
 const wheelLightSpineStageRef = ref<HTMLElement | null>(null)
 const wheelSpineReady = ref(false)
 let countdownDeadline = 0
 let countdownTimer: number | null = null
 let countdownCompleted = false
-let latestResultTimer: number | null = null
+let chestOpenTimer: number | null = null
+let resolveChestOpening: (() => void) | null = null
 let wheelButtonSpineElement: CarnivalSpineElement | null = null
 let wheelButtonSpineOverlay: HTMLElement | null = null
 let wheelLightSpineElement: CarnivalSpineElement | null = null
+let pointerTickAnimation: Animation | null = null
 let wheelLightSpineOverlay: HTMLElement | null = null
 let wheelSpineMountId = 0
 let modeTransitionId = 0
@@ -148,51 +152,54 @@ const SPIN_ANIMATION_MS = 3000
 const WHEEL_MIN_LAPS = 3
 const WHEEL_STEP_MIN_MS = 24
 const WHEEL_STEP_MAX_MS = 245
-const RESULT_DISPLAY_MS = 4600
-const STANDARD_RESULT_REVEAL_SETTLE_MS = 900
-const MYSTERY_RESULT_REVEAL_SETTLE_MS = 2000
+const POINTER_PULL_MS = 780
+const POINTER_RETURN_MS = 820
+const POINTER_REST_ANGLE = 24
 const MODE_TRANSITION_SWAP_MS = 550
 const MODE_TRANSITION_TOTAL_MS = 1100
+const PROGRESS_FRAME_HEIGHT = 243
+const PROGRESS_TRACK_TOP_Y = 11
+const PROGRESS_TRACK_BOTTOM_Y = 216
+const PROGRESS_LONG_TICK_Y = [204, 174, 144, 114, 84, 54, 24]
+const PROGRESS_TRACK_BOTTOM_PERCENT = (PROGRESS_FRAME_HEIGHT - PROGRESS_TRACK_BOTTOM_Y) / PROGRESS_FRAME_HEIGHT * 100
+const PROGRESS_TRACK_HEIGHT_RATIO = (PROGRESS_TRACK_BOTTOM_Y - PROGRESS_TRACK_TOP_Y) / PROGRESS_FRAME_HEIGHT
+const progressLongTicks = PROGRESS_LONG_TICK_Y.map(frameY => ({
+  frameY,
+  bottomPercent: (PROGRESS_FRAME_HEIGHT - frameY) / PROGRESS_FRAME_HEIGHT * 100,
+  thresholdPercent: (PROGRESS_TRACK_BOTTOM_Y - frameY) / (PROGRESS_TRACK_BOTTOM_Y - PROGRESS_TRACK_TOP_Y) * 100,
+}))
 const WHEEL_BUTTON_SPINE_OVERLAY_ID = 'carnival-wheel-button-spine'
 const WHEEL_LIGHT_SPINE_OVERLAY_ID = 'carnival-wheel-light-spine'
-const ASSET_ROOT = '/images/promos/carnival_of_rewards'
-const titleImage = `${ASSET_ROOT}/header.webp`
-const normalBoardImage = `${ASSET_ROOT}/B1.webp`
-const premiumBoardImage = `${ASSET_ROOT}/B_Vip.webp`
-const normalItemImage = `${ASSET_ROOT}/common-item.webp`
-const premiumItemImage = `${ASSET_ROOT}/vip-item.webp`
-const normalSwitchImage = `${ASSET_ROOT}/qiehuan1.webp`
-const premiumSwitchImage = `${ASSET_ROOT}/qiehuan2.webp`
-const premiumDecorations = [`${ASSET_ROOT}/ZS1.webp`, `${ASSET_ROOT}/ZS2.webp`, `${ASSET_ROOT}/ZS3.webp`]
+const ASSET_ROOT = '/images/promos/carnival_v3'
+const titleImage = `${ASSET_ROOT}/logo.webp`
+const normalBoardImage = `${ASSET_ROOT}/wheel-normal.webp`
+const premiumBoardImage = `${ASSET_ROOT}/wheel-vip.webp`
 const wheelVisualImages = [
   normalBoardImage,
   premiumBoardImage,
-  normalItemImage,
-  premiumItemImage,
-  normalSwitchImage,
-  premiumSwitchImage,
-  ...premiumDecorations,
+  `${ASSET_ROOT}/case-normal.webp`,
+  `${ASSET_ROOT}/case-vip.webp`,
 ]
-const commonGiftBoxImage = `${ASSET_ROOT}/box.webp`
+const commonGiftBoxImage = `${ASSET_ROOT}/case-normal.webp`
 const vipGiftBoxImages = [
-  `${ASSET_ROOT}/box.webp`,
-  `${ASSET_ROOT}/box.webp`,
+  `${ASSET_ROOT}/case-vip.webp`,
+  `${ASSET_ROOT}/case-vip.webp`,
 ]
-const spinTicketImage = `${ASSET_ROOT}/common-card.webp`
-const vipSpinTicketImage = `${ASSET_ROOT}/vip-card.webp`
-const scIcon = '/icons/icon-sc.webp'
-const gcIcon = '/icons/icon-gc.webp'
+const spinTicketImage = `${ASSET_ROOT}/case-normal.webp`
+const vipSpinTicketImage = `${ASSET_ROOT}/case-vip.webp`
+const scIcon = `${ASSET_ROOT}/coin-sc.webp`
+const gcIcon = `${ASSET_ROOT}/coin-gc.webp`
 const giftIcons = [
-  `${ASSET_ROOT}/gifr-1.webp`,
-  `${ASSET_ROOT}/gift-2.webp`,
-  `${ASSET_ROOT}/gift-3.webp`,
-  `${ASSET_ROOT}/gift-4.webp`,
+  `${ASSET_ROOT}/gift-orange.webp`,
+  `${ASSET_ROOT}/gift-blue.webp`,
+  `${ASSET_ROOT}/gift-purple.webp`,
+  `${ASSET_ROOT}/gift-gold.webp`,
 ]
 const nodeCardImages = [
-  `${ASSET_ROOT}/card-1.webp`,
-  `${ASSET_ROOT}/card-2.webp`,
-  `${ASSET_ROOT}/card-3.webp`,
-  `${ASSET_ROOT}/card-4.webp`,
+  `${ASSET_ROOT}/offer-base.webp`,
+  `${ASSET_ROOT}/offer-base.webp`,
+  `${ASSET_ROOT}/offer-base.webp`,
+  `${ASSET_ROOT}/offer-base.webp`,
 ]
 const normalWheelLabels: WheelLabel[] = [
   { rewards: [{ icon: scIcon, amount: 'X1' }, { icon: gcIcon, amount: 'X6K' }] },
@@ -216,14 +223,8 @@ const premiumWheelLabels: WheelLabel[] = [
 ]
 const NORMAL_RESULT_SLOTS = [1, 0, 2, 3, 4, 5, 6, 7]
 const PREMIUM_RESULT_SLOTS = [0, 1, 2, 5, 3, 4, 6, 7]
-const WHEEL_GRID_POSITIONS = [0, 1, 2, 5, 8, 7, 6, 3]
-
-function getWheelCellGridStyle(index: number) {
-  const position = WHEEL_GRID_POSITIONS[index] ?? index
-  return {
-    gridColumn: position % 3 + 1,
-    gridRow: Math.floor(position / 3) + 1,
-  }
+function getWheelCellStyle(index: number) {
+  return { '--sector-index': index } as Record<string, number>
 }
 
 function getMysteryReward(item: WheelLabel) {
@@ -232,14 +233,6 @@ function getMysteryReward(item: WheelLabel) {
 
 const activity = computed(() => props.modal.activity)
 const nodes = computed(() => activity.value.nodes.slice().sort((left, right) => left.processId - right.processId))
-const cumulativeProgressTargets = computed(() => {
-  let total = 0
-
-  return nodes.value.map((node) => {
-    total += Math.max(0, Number(node.process) || 0)
-    return total
-  })
-})
 const paidNodes = computed(() => nodes.value.filter(node => node.rawCost > 0).slice(0, 4))
 const availablePremiumSpinCount = computed(() => activity.value.premiumSpins.filter((spin) => {
   const sourceNode = nodes.value.find(node => node.processId === spin.processId)
@@ -251,50 +244,8 @@ const spinCount = computed(() => spinMode.value === 'premium'
   : activity.value.normalSpinRemaining)
 const canSpin = computed(() => activity.value.open && spinCount.value > 0 && !props.busy && !props.spinning && !wheelAnimating.value && !modeSwitchAnimating.value)
 const boardImage = computed(() => spinMode.value === 'premium' ? premiumBoardImage : normalBoardImage)
-const itemImage = computed(() => spinMode.value === 'premium' ? premiumItemImage : normalItemImage)
-const switchImage = computed(() => spinMode.value === 'premium' ? premiumSwitchImage : normalSwitchImage)
 const countdownParts = computed(() => getCountdownParts(countdownSeconds.value))
 const countdownLabel = computed(() => countdownParts.value.map(part => `${part.value}${part.unit}`).join(' '))
-const resultRewards = computed<CarnivalResultReward[]>(() => {
-  const result = latestResult.value
-  if (!result) return []
-
-  return [
-    ...(result.deposit > 0 ? [{ amount: result.deposit, icon: scIcon, type: 'SC' as const }] : []),
-    ...(result.gold > 0 ? [{ amount: result.gold, icon: gcIcon, type: 'GC' as const }] : []),
-  ]
-})
-const resultNumberReelDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
-const displayedResultRewards = computed(() => resultRewards.value.map((reward) => {
-  const amountLabel = formatResultRewardAmount(reward)
-  return {
-    ...reward,
-    amountChars: amountLabel.split('').map((char, index) => ({
-      char,
-      digitOffset: /\d/.test(char) ? Number(char) + 10 : 0,
-      id: `${latestResult.value?.segmentIndex ?? 0}-${reward.type}-${amountLabel}-${index}-${char}`,
-      index,
-      isDigit: /\d/.test(char),
-    })),
-    amountLabel,
-  }
-}))
-const resultLayoutStyle = computed(() => {
-  const labels = displayedResultRewards.value.map(reward => reward.amountLabel)
-  const rewardCount = Math.max(labels.length, 1)
-  const longestLabelLength = Math.max(1, ...labels.map(label => label.length))
-  const totalLabelLength = labels.reduce((total, label) => total + label.length, 0)
-  const comfortableLength = rewardCount > 1 ? 8 : 14
-  const amountScale = Math.max(0.48, Math.min(1, comfortableLength / longestLabelLength))
-  const resultWidth = Math.min(57, 45 + Math.max(0, totalLabelLength - 14) * 0.34)
-
-  return {
-    '--carnival-result-amount-scale': amountScale,
-    '--carnival-result-origin-x': `${resultOrigin.value.x}px`,
-    '--carnival-result-origin-y': `${resultOrigin.value.y}px`,
-    '--carnival-result-width': `${resultWidth}cqw`,
-  }
-})
 const activityTourOpen = computed(() => activityTourStepIndex.value >= 0)
 const currentActivityTourStep = computed<CarnivalTourStep>(() => activityTourSteps[activityTourStepIndex.value] ?? activityTourSteps[0]!)
 const activityTourTargetRect = computed<CarnivalTourRect>(() => {
@@ -389,6 +340,9 @@ watch(() => props.open, (open) => {
   if (!import.meta.client) return
   activityTourStepIndex.value = -1
   if (!open) {
+    pointerTickAnimation?.cancel()
+    pointerTickAnimation = null
+    pointerPulled.value = false
     cancelModeTransition()
     stopCountdown()
     clearLatestResultTimer()
@@ -398,6 +352,7 @@ watch(() => props.open, (open) => {
 
   clearLatestResultTimer()
   latestResult.value = null
+  resultCellIndex.value = null
   spinMode.value = activity.value.normalSpinRemaining > 0
     ? 'normal'
     : availablePremiumSpinCount.value > 0 ? 'premium' : 'normal'
@@ -414,7 +369,12 @@ watch([activityTourStepIndex, spinMode], async ([stepIndex]) => {
 }, { flush: 'post' })
 
 watch(spinMode, () => {
+  pointerTickAnimation?.cancel()
+  pointerTickAnimation = null
   activeWheelCell.value = null
+  wheelTurn.value = 0
+  wheelStepDuration.value = 70
+  pointerPulled.value = false
   if (props.open && !modeSwitchAnimating.value) void mountWheelSpines()
 })
 
@@ -426,38 +386,43 @@ function formatNumber(value: number) {
   return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value)
 }
 
-function formatResultRewardAmount(reward: CarnivalResultReward) {
-  if (reward.type !== 'GC' || reward.amount < 1000) return formatNumber(reward.amount)
-  const truncatedThousands = Math.trunc(reward.amount / 100) / 10
-
-  return `${new Intl.NumberFormat('en-US', {
-    maximumFractionDigits: 1,
-    minimumFractionDigits: 0,
-  }).format(truncatedThousands)}K`
-}
-
 function showLatestSpinResult(result: CarnivalSpinResult) {
   clearLatestResultTimer()
   latestResult.value = result
-  latestResultTimer = window.setTimeout(() => {
-    latestResult.value = null
-    latestResultTimer = null
-  }, RESULT_DISPLAY_MS)
+  chestOpenTimer = window.setTimeout(() => {
+    chestOpenReady.value = true
+    chestOpenTimer = null
+  }, 650)
+  return new Promise<void>((resolve) => {
+    resolveChestOpening = resolve
+  })
 }
 
-function captureResultOrigin(segmentIndex: number) {
-  const wheelZone = wheelZoneRef.value
-  const sourceCell = wheelZone?.querySelector<HTMLElement>(`[data-wheel-index="${segmentIndex}"]`)
-  if (!wheelZone || !sourceCell) {
-    resultOrigin.value = { x: 0, y: 0 }
-    return
-  }
+function handleChestGlow() {
+  if (!resolveChestOpening) return
+  resolveChestOpening()
+  resolveChestOpening = null
+}
 
-  const zoneRect = wheelZone.getBoundingClientRect()
+function handleChestOpened() {
+  handleChestGlow()
+}
+
+function finishRewardReveal() {
+  latestResult.value = null
+  chestOpenReady.value = false
+}
+
+function captureChestStart(segmentIndex: number) {
+  const sourceCell = wheelZoneRef.value?.querySelector<HTMLElement>(`[data-wheel-index="${segmentIndex}"]`)
+  const disc = wheelZoneRef.value?.querySelector<HTMLElement>('.carnival-board__disc')
+  if (!sourceCell || !disc) return
+
   const cellRect = sourceCell.getBoundingClientRect()
-  resultOrigin.value = {
-    x: cellRect.left + cellRect.width / 2 - (zoneRect.left + zoneRect.width / 2),
-    y: cellRect.top + cellRect.height / 2 - (zoneRect.top + zoneRect.height * 0.43),
+  const discRect = disc.getBoundingClientRect()
+  chestStartOffset.value = {
+    x: cellRect.left + cellRect.width / 2 - (discRect.left + discRect.width / 2),
+    y: cellRect.top + cellRect.height / 2 - (discRect.top + discRect.height / 2),
   }
 }
 
@@ -506,10 +471,9 @@ function preloadWheelModeAssets() {
   })
 
   void Promise.all([
-    CARNIVAL_NORMAL_BUTTON_SPINE_ASSET,
-    CARNIVAL_NORMAL_LIGHT_SPINE_ASSET,
-    CARNIVAL_PREMIUM_BUTTON_SPINE_ASSET,
-    CARNIVAL_PREMIUM_LIGHT_SPINE_ASSET,
+    CARNIVAL_V3_BUTTON_SPINE_ASSET,
+    CARNIVAL_V3_CHEST_SPINE_ASSET,
+    CARNIVAL_V3_SWITCH_SPINE_ASSET,
   ].map(asset => preloadSpineAsset(asset))).catch(() => {})
 }
 
@@ -518,8 +482,8 @@ async function mountWheelSpines() {
   if (!props.open || shouldReduceSpineForViewportZoom()) return
   const mountId = wheelSpineMountId
   const mode = spinMode.value
-  const buttonAsset = mode === 'premium' ? CARNIVAL_PREMIUM_BUTTON_SPINE_ASSET : CARNIVAL_NORMAL_BUTTON_SPINE_ASSET
-  const lightAsset = mode === 'premium' ? CARNIVAL_PREMIUM_LIGHT_SPINE_ASSET : CARNIVAL_NORMAL_LIGHT_SPINE_ASSET
+  const buttonAsset = CARNIVAL_V3_BUTTON_SPINE_ASSET
+  const lightAsset = CARNIVAL_V3_SWITCH_SPINE_ASSET
 
   try {
     await Promise.all([loadSpineRuntime(), preloadSpineAsset(buttonAsset), preloadSpineAsset(lightAsset)])
@@ -537,9 +501,8 @@ async function mountWheelSpines() {
       parent: lightStage,
     })
 
-    const buttonElement = createWheelSpineElement(buttonAsset, WHEEL_BUTTON_SPINE_OVERLAY_ID)
-    const lightPadding = mode === 'premium' ? -0.006 : -0.015
-    const lightElement = createWheelSpineElement(lightAsset, WHEEL_LIGHT_SPINE_OVERLAY_ID, 'Idle', -0.055, lightPadding)
+    const buttonElement = createWheelSpineElement(buttonAsset, WHEEL_BUTTON_SPINE_OVERLAY_ID, '1Idle')
+    const lightElement = createWheelSpineElement(lightAsset, WHEEL_LIGHT_SPINE_OVERLAY_ID, mode === 'premium' ? '3VIP_Idle' : '1Normal_Idle')
     wheelButtonSpineElement = buttonElement
     wheelLightSpineElement = lightElement
     buttonStage.appendChild(buttonElement)
@@ -547,47 +510,90 @@ async function mountWheelSpines() {
 
     await Promise.all([waitForSpineElementReady(buttonElement), waitForSpineElementReady(lightElement)])
     if (mountId !== wheelSpineMountId || !props.open) return
-    buttonElement.state?.setAnimation(0, 'Zhuan', false)
-    lightElement.state?.setAnimation(0, 'Idle', true)
+    buttonElement.state?.setAnimation(0, '1Idle', true)
+    lightElement.state?.setAnimation(0, mode === 'premium' ? '3VIP_Idle' : '1Normal_Idle', true)
     wheelSpineReady.value = true
-  } catch {
+  } catch (error) {
+    if (import.meta.dev) console.warn('[Carnival] Wheel Spine failed to mount:', error)
     if (mountId === wheelSpineMountId) destroyWheelSpines()
   }
 }
 
 function playWheelSpines() {
-  wheelLightSpineElement?.state?.setAnimation(0, 'Zhuan', true)
+  wheelButtonSpineElement?.state?.setAnimation(0, '2AnXia', false)
 }
 
 function settleWheelSpines() {
-  wheelLightSpineElement?.state?.setAnimation(0, 'Idle', true)
+  wheelButtonSpineElement?.state?.setAnimation(0, '1Idle', true)
 }
 
 function getWheelStepDelays(stepCount: number) {
   const rawDelays = Array.from({ length: stepCount }, (_, index) => {
-    const progress = (index + 1) / stepCount
-    return WHEEL_STEP_MIN_MS + (WHEEL_STEP_MAX_MS - WHEEL_STEP_MIN_MS) * progress ** 3.1
+    const distanceFromMiddle = Math.abs((index + 0.5) / stepCount * 2 - 1)
+    return WHEEL_STEP_MIN_MS + (WHEEL_STEP_MAX_MS - WHEEL_STEP_MIN_MS) * distanceFromMiddle ** 2.3
   })
   const rawDuration = rawDelays.reduce((total, delay) => total + delay, 0)
   const durationScale = rawDuration > 0 ? SPIN_ANIMATION_MS / rawDuration : 1
   return rawDelays.map(delay => Math.max(1, Math.round(delay * durationScale)))
 }
 
+function getPointerTickFrames(stepDelays: number[]): Keyframe[] {
+  const totalDuration = stepDelays.reduce((total, delay) => total + delay, 0)
+  const frames: Keyframe[] = [{ transform: 'rotate(0deg)', offset: 0 }]
+  let elapsed = 0
+
+  for (const delay of stepDelays) {
+    const amplitude = Math.min(5.5, 1.5 + delay / 65)
+    frames.push(
+      { transform: 'rotate(0deg)', offset: (elapsed + delay * 0.4) / totalDuration, easing: 'ease-in-out' },
+      { transform: `rotate(${amplitude}deg)`, offset: (elapsed + delay * 0.72) / totalDuration, easing: 'ease-in-out' },
+      { transform: 'rotate(0deg)', offset: (elapsed + delay) / totalDuration },
+    )
+    elapsed += delay
+  }
+
+  return frames
+}
+
+function getPointerReturnFrames(): Keyframe[] {
+  return [
+    { transform: 'rotate(0deg)', offset: 0, easing: 'cubic-bezier(0.22, 0.82, 0.28, 1)' },
+    { transform: 'rotate(6deg)', offset: 0.18, easing: 'cubic-bezier(0.28, 0.04, 0.42, 1)' },
+    { transform: 'rotate(28deg)', offset: 0.58, easing: 'cubic-bezier(0.2, 0.72, 0.3, 1)' },
+    { transform: 'rotate(22.5deg)', offset: 0.8, easing: 'cubic-bezier(0.28, 0.06, 0.42, 1)' },
+    { transform: `rotate(${POINTER_REST_ANGLE}deg)`, offset: 1 },
+  ]
+}
+
 async function chaseWheelTo(targetIndex: number, cellCount: number) {
   if (cellCount <= 0) return false
 
-  const startIndex = activeWheelCell.value === null
-    ? 0
-    : ((activeWheelCell.value % cellCount) + cellCount) % cellCount
-  const landingOffset = ((targetIndex - startIndex) % cellCount + cellCount) % cellCount
+  const startTurn = wheelTurn.value
+  const currentSector = ((startTurn % cellCount) + cellCount) % cellCount
+  const landingOffset = ((1 - targetIndex - currentSector) % cellCount + cellCount) % cellCount
   const totalSteps = WHEEL_MIN_LAPS * cellCount + landingOffset
   const stepDelays = getWheelStepDelays(totalSteps)
-  activeWheelCell.value = startIndex
+  activeWheelCell.value = (1 - currentSector + cellCount) % cellCount
+  pointerPulled.value = true
+  await new Promise<void>(resolve => window.setTimeout(resolve, POINTER_PULL_MS))
+  if (!props.open) return false
+
+  const totalDuration = stepDelays.reduce((total, delay) => total + delay, 0)
+  pointerTickAnimation = wheelPointerRef.value?.animate(getPointerTickFrames(stepDelays), {
+    duration: totalDuration,
+    fill: 'both',
+  }) ?? null
+  const startedAt = performance.now()
+  let elapsed = 0
 
   for (let step = 1; step <= totalSteps; step += 1) {
-    await new Promise<void>(resolve => window.setTimeout(resolve, stepDelays[step - 1]))
+    const stepDuration = stepDelays[step - 1]!
+    wheelStepDuration.value = stepDuration
+    wheelTurn.value += 1
+    activeWheelCell.value = ((1 - wheelTurn.value) % cellCount + cellCount) % cellCount
+    elapsed += stepDuration
+    await new Promise<void>(resolve => window.setTimeout(resolve, Math.max(0, startedAt + elapsed - performance.now())))
     if (!props.open) return false
-    activeWheelCell.value = (startIndex + step) % cellCount
   }
 
   return activeWheelCell.value === targetIndex
@@ -622,8 +628,11 @@ function stopCountdown() {
 }
 
 function clearLatestResultTimer() {
-  if (latestResultTimer !== null) window.clearTimeout(latestResultTimer)
-  latestResultTimer = null
+  if (chestOpenTimer !== null) window.clearTimeout(chestOpenTimer)
+  chestOpenTimer = null
+  resolveChestOpening?.()
+  resolveChestOpening = null
+  chestOpenReady.value = false
 }
 
 function updateCountdown() {
@@ -662,21 +671,18 @@ const progressSegmentPercents = computed(() => {
 })
 
 const continuousProgressPercent = computed(() => {
+  if (activity.value.rawProgressTarget > 0) {
+    return Math.min(100, Math.max(0, activity.value.rawProgress / activity.value.rawProgressTarget * 100))
+  }
   const segmentPercents = progressSegmentPercents.value
   if (!segmentPercents.length) return 0
   return segmentPercents.reduce((total, percent) => total + percent, 0) / segmentPercents.length
 })
-
-function getProgressSegmentPercent(index: number) {
-  return progressSegmentPercents.value[index] ?? 0
-}
+const progressFillHeightPercent = computed(() => continuousProgressPercent.value * PROGRESS_TRACK_HEIGHT_RATIO)
+const progressHeadBottomPercent = computed(() => PROGRESS_TRACK_BOTTOM_PERCENT + progressFillHeightPercent.value)
 
 function getGiftIcon(index: number) {
   return giftIcons[Math.max(0, Math.min(index, giftIcons.length - 1))]
-}
-
-function getPaidNodeIndex(node: CarnivalProgressNode) {
-  return paidNodes.value.findIndex(item => item.processId === node.processId)
 }
 
 function getNodeCardImage(index: number) {
@@ -733,8 +739,8 @@ function getActivityTourTargetGroups(target: CarnivalTourTarget) {
   if (!root) return []
 
   const selectors: Record<CarnivalTourTarget, string[]> = {
-    milestones: ['.carnival-progress__gift--paid', '.carnival-nodes'],
-    progress: ['.carnival-progress__track, .carnival-progress__target'],
+    milestones: ['.carnival-progress__milestone', '.carnival-nodes'],
+    progress: ['.carnival-progress'],
     spin: ['.carnival-board__go'],
     switch: ['.carnival-mode-switch'],
     wheel: ['.carnival-board'],
@@ -776,6 +782,7 @@ function closeActivityTour() {
 function showPreviousActivityTourStep() {
   if (activityTourStepIndex.value <= 0) return
   activityTourStepIndex.value -= 1
+  void nextTick(updateActivityTourTarget)
 }
 
 function showNextActivityTourStep() {
@@ -784,6 +791,7 @@ function showNextActivityTourStep() {
     return
   }
   activityTourStepIndex.value += 1
+  void nextTick(updateActivityTourTarget)
 }
 
 function handleNodeAction(node: CarnivalProgressNode) {
@@ -822,7 +830,9 @@ async function toggleSpinMode() {
   modeSwitchAnimating.value = true
   activeWheelCell.value = null
   latestResult.value = null
-  destroyWheelSpines()
+  const switchState = wheelLightSpineElement?.state
+  switchState?.setAnimation(0, sourceMode === 'normal' ? '2Normal-VIP' : '4VIP_Normal', false)
+  switchState?.addAnimation(0, targetMode === 'premium' ? '3VIP_Idle' : '1Normal_Idle', true, 0)
 
   await new Promise<void>(resolve => window.setTimeout(resolve, MODE_TRANSITION_SWAP_MS))
   if (transitionId !== modeTransitionId || !props.open) return
@@ -830,7 +840,7 @@ async function toggleSpinMode() {
 
   await new Promise<void>(resolve => window.setTimeout(resolve, MODE_TRANSITION_TOTAL_MS - MODE_TRANSITION_SWAP_MS))
   if (transitionId !== modeTransitionId || !props.open) return
-  await mountWheelSpines()
+  if (!wheelSpineReady.value) await mountWheelSpines()
   if (transitionId !== modeTransitionId || !props.open) return
   modeSwitchAnimating.value = false
 }
@@ -839,7 +849,7 @@ function handleSpin() {
   if (!canSpin.value) return
   const mode = spinMode.value
   runDebounced(`carnival-spin-${mode}`, () => {
-    wheelButtonSpineElement?.state?.setAnimation(0, 'Zhuan', false)
+    wheelButtonSpineElement?.state?.setAnimation(0, '2AnXia', false)
     emit('spin', mode)
   })
 }
@@ -860,17 +870,34 @@ async function playSpinResult(result: CarnivalSpinResult) {
   latestResult.value = null
   wheelAnimating.value = true
   playWheelSpines()
-  await chaseWheelTo(segmentIndex, landedWheelLabels.length)
-  settleWheelSpines()
-  wheelAnimating.value = false
+  try {
+    await chaseWheelTo(segmentIndex, landedWheelLabels.length)
+  } finally {
+    pointerTickAnimation?.cancel()
+    pointerTickAnimation = null
+    pointerPulled.value = false
+    if (props.open && wheelPointerRef.value) {
+      const release = wheelPointerRef.value.animate(getPointerReturnFrames(), {
+        duration: POINTER_RETURN_MS,
+        easing: 'linear',
+        fill: 'forwards',
+      })
+      pointerTickAnimation = release
+      release.onfinish = () => {
+        if (pointerTickAnimation === release) pointerTickAnimation = null
+      }
+    }
+    settleWheelSpines()
+    wheelAnimating.value = false
+  }
   if (!props.open) return
   await new Promise<void>(resolve => window.setTimeout(resolve, 320))
-  captureResultOrigin(segmentIndex)
-  showLatestSpinResult(displayResult)
-  const resultSettleMs = displayResult.mystery
-    ? MYSTERY_RESULT_REVEAL_SETTLE_MS
-    : STANDARD_RESULT_REVEAL_SETTLE_MS
-  await new Promise<void>(resolve => window.setTimeout(resolve, resultSettleMs))
+  if (!props.open) return
+  resultCellIndex.value = segmentIndex
+  if (displayResult.mystery) {
+    captureChestStart(segmentIndex)
+    await showLatestSpinResult(displayResult)
+  }
 }
 
 function handleAfterLeave() {
@@ -884,9 +911,12 @@ function handleAfterLeave() {
 
 function getRewardOrigin() {
   return carnivalResultRef.value
+    ?? (resultCellIndex.value === null
+      ? wheelZoneRef.value
+      : wheelZoneRef.value?.querySelector<HTMLElement>(`[data-wheel-index="${resultCellIndex.value}"]`))
 }
 
-defineExpose({ getRewardOrigin, playSpinResult })
+defineExpose({ finishRewardReveal, getRewardOrigin, playSpinResult })
 
 onMounted(() => {
   const handleKeydown = (event: KeyboardEvent) => {
@@ -923,6 +953,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  pointerTickAnimation?.cancel()
+  pointerTickAnimation = null
   stopCountdown()
   clearLatestResultTimer()
   destroyWheelSpines()
@@ -949,58 +981,29 @@ onBeforeUnmount(() => {
             <img :src="titleImage" alt="Carnival of Rewards" class="carnival-stage__title" draggable="false">
 
             <div class="carnival-progress">
-              <div class="carnival-progress__total" aria-label="Current progress">
-                <img :src="`${ASSET_ROOT}/star.webp`" alt="" draggable="false">
-                <strong>{{ formatNumber(activity.progress) }}</strong>
-              </div>
-              <div class="carnival-progress__track" aria-hidden="true">
-                <span class="carnival-progress__continuous-track">
-                  <span
-                    class="carnival-progress__continuous-fill"
-                    :style="{ width: `${continuousProgressPercent}%` }"
-                  ></span>
-                </span>
-              </div>
-              <div class="carnival-progress__segments">
-                <span
-                  v-for="(node, index) in nodes"
-                  :key="node.processId"
-                  class="carnival-progress__segment"
-                  :class="{
-                    'carnival-progress__segment--empty': getProgressSegmentPercent(index) <= 0,
-                    'carnival-progress__segment--filled': getProgressSegmentPercent(index) >= 100,
-                  }"
-                  role="progressbar"
-                  :aria-label="`Milestone ${index + 1} progress`"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  :aria-valuenow="Math.round(getProgressSegmentPercent(index))"
-                >
-                  <span class="carnival-progress__reward">
-                    <img
-                    :src="node.rawCost > 0 ? getGiftIcon(getPaidNodeIndex(node)) : spinTicketImage"
-                    alt=""
-                    class="carnival-progress__gift"
-                    :class="{
-                      'carnival-progress__gift--paid': node.rawCost > 0,
-                      'carnival-progress__gift--final': getPaidNodeIndex(node) === paidNodes.length - 1,
-                    }"
-                    draggable="false"
-                    >
-                    <span class="carnival-progress__reward-count">
-                      <img
-                        v-if="node.rawCost > 0"
-                        :src="spinTicketImage"
-                        alt=""
-                        class="carnival-progress__count-ticket"
-                        draggable="false"
-                      >
-                      <b>x1</b>
-                    </span>
-                  </span>
-                  <strong class="carnival-progress__target">{{ formatNumber(cumulativeProgressTargets[index] ?? 0) }}</strong>
-                </span>
-              </div>
+              <img class="carnival-progress__frame" :src="`${ASSET_ROOT}/progress-frame.webp`" alt="" draggable="false">
+              <span class="carnival-progress__fill" :style="{ bottom: `${PROGRESS_TRACK_BOTTOM_PERCENT}%`, height: `${progressFillHeightPercent}%` }" aria-hidden="true"></span>
+              <img
+                v-for="tick in progressLongTicks"
+                v-show="continuousProgressPercent >= tick.thresholdPercent"
+                :key="`progress-tick-${tick.frameY}`"
+                class="carnival-progress__tick"
+                :src="`${ASSET_ROOT}/progress-light.webp`"
+                :style="{ bottom: `${tick.bottomPercent}%` }"
+                alt=""
+                draggable="false"
+              >
+              <span
+                v-for="(node, index) in paidNodes"
+                :key="node.processId"
+                class="carnival-progress__milestone"
+                :style="{ bottom: `${progressLongTicks[index + 3]?.bottomPercent ?? 0}%` }"
+                :title="`Milestone ${formatNumber(node.process)}`"
+              >
+                <img :src="getGiftIcon(index)" alt="" draggable="false">
+              </span>
+              <img class="carnival-progress__thumb" :src="`${ASSET_ROOT}/progress-thumb.webp`" alt="" :style="{ bottom: `calc(${progressHeadBottomPercent}% - 4.38cqw)` }" draggable="false">
+              <span class="sr-only" role="progressbar" aria-label="Carnival pitch progress" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(continuousProgressPercent)"></span>
               <div
                 class="carnival-stage__timer"
                 :class="{ 'carnival-stage__timer--ended': countdownSeconds <= 0 }"
@@ -1018,15 +1021,6 @@ onBeforeUnmount(() => {
                 </span>
                 <span v-else class="carnival-stage__timer-ended-label">EVENT ENDED</span>
               </div>
-              <div class="carnival-rules-control">
-                <button
-                  type="button"
-                  class="carnival-rules-trigger"
-                  aria-label="Start activity guide"
-                  :aria-expanded="activityTourOpen"
-                  @click.stop="openActivityTour(0)"
-                ><span class="carnival-rules-trigger__glyph" aria-hidden="true">?</span></button>
-              </div>
             </div>
 
             <div
@@ -1039,38 +1033,35 @@ onBeforeUnmount(() => {
               }"
             >
               <span class="carnival-wheel-zone__floor" aria-hidden="true"></span>
+              <div class="carnival-rules-control">
+                <button
+                  type="button"
+                  class="carnival-rules-trigger"
+                  aria-label="Start activity guide"
+                  :aria-expanded="activityTourOpen"
+                  @click.stop="openActivityTour(0)"
+                ><span class="carnival-rules-trigger__glyph" aria-hidden="true">?</span></button>
+              </div>
+              <img :src="`${ASSET_ROOT}/wheel-base.webp`" class="carnival-wheel-zone__base" alt="" draggable="false">
               <button
                 type="button"
                 class="carnival-mode-switch"
+                :class="{ 'carnival-mode-switch--ready': wheelSpineReady }"
                 :aria-label="`Switch to ${spinMode === 'normal' ? 'VIP' : 'normal'} wheel`"
-                :disabled="busy || wheelAnimating || modeSwitchAnimating"
+                :disabled="busy || spinning || wheelAnimating || modeSwitchAnimating || !!latestResult?.mystery"
                 @click="toggleSpinMode"
               >
-                <img :src="switchImage" alt="" class="carnival-mode-switch__image" draggable="false">
+                <span ref="wheelLightSpineStageRef" class="carnival-board__light-spine" :class="{ 'carnival-board__light-spine--ready': wheelSpineReady }" aria-hidden="true"></span>
+                <span class="sr-only">{{ spinMode === 'normal' ? 'Switch to VIP' : 'Switch to Standard' }}</span>
               </button>
 
               <div
                 class="carnival-board"
                 :class="[`carnival-board--${spinMode}`, { 'carnival-board--spinning': wheelAnimating }]"
               >
-                <img :src="boardImage" alt="" class="carnival-board__base" draggable="false">
-                <img
-                  :src="spinMode === 'premium' ? `${ASSET_ROOT}/XuanZhuan_Di.webp` : `${ASSET_ROOT}/B1_2.webp`"
-                  alt=""
-                  class="carnival-board__switch-base"
-                  draggable="false"
-                >
-                <div
-                  ref="wheelLightSpineStageRef"
-                  class="carnival-board__light-spine"
-                  :class="{ 'carnival-board__light-spine--ready': wheelSpineReady }"
-                  aria-hidden="true"
-                ></div>
-                <img v-if="spinMode === 'premium'" :src="premiumDecorations[0]" alt="" class="carnival-board__vip-badge" draggable="false">
-                <img v-if="spinMode === 'premium'" :src="premiumDecorations[1]" alt="" class="carnival-board__vip-gem carnival-board__vip-gem--left" draggable="false">
-                <img v-if="spinMode === 'premium'" :src="premiumDecorations[2]" alt="" class="carnival-board__vip-gem carnival-board__vip-gem--bottom" draggable="false">
-
-                <div class="carnival-board__grid">
+                <div class="carnival-board__disc" :style="{ '--wheel-turn': wheelTurn, '--wheel-step-duration': `${wheelStepDuration}ms` }">
+                  <img :src="boardImage" alt="" class="carnival-board__base" draggable="false">
+                  <div class="carnival-board__grid">
                   <div
                     v-for="(item, index) in wheelLabels"
                     :key="`wheel-cell-${index}`"
@@ -1080,9 +1071,8 @@ onBeforeUnmount(() => {
                       'carnival-board__cell--active': activeWheelCell === index,
                       'carnival-board__cell--mystery': item.mystery,
                     }"
-                    :style="getWheelCellGridStyle(index)"
+                    :style="getWheelCellStyle(index)"
                   >
-                    <img :src="itemImage" alt="" class="carnival-board__cell-bg" draggable="false">
                     <div
                       class="carnival-board__cell-content"
                       :class="item.mystery ? 'carnival-board__cell-content--mystery' : 'carnival-board__cell-content--currencies'"
@@ -1102,29 +1092,29 @@ onBeforeUnmount(() => {
                       </template>
                       <template v-else>
                         <span class="carnival-board__currency-icons">
-                          <img
+                          <span
                             v-for="reward in item.rewards"
                             :key="`icon-${reward.icon}`"
-                            :src="reward.icon"
-                            alt=""
-                            class="carnival-board__reward-icon"
-                            draggable="false"
+                            class="carnival-board__reward-line"
                           >
-                        </span>
-                        <span class="carnival-board__currency-values">
-                          <strong v-for="reward in item.rewards" :key="`value-${reward.icon}`">
-                            <span v-if="reward.amount.startsWith('X')" class="carnival-board__multiplier">x</span>{{ reward.amount.startsWith('X') ? reward.amount.slice(1) : reward.amount }}
-                          </strong>
+                            <img :src="reward.icon" alt="" class="carnival-board__reward-icon" draggable="false">
+                            <strong><span v-if="reward.amount.startsWith('X')" class="carnival-board__multiplier">x</span>{{ reward.amount.startsWith('X') ? reward.amount.slice(1) : reward.amount }}</strong>
+                          </span>
                         </span>
                       </template>
                     </div>
                   </div>
+                  </div>
+                </div>
+                <img :src="`${ASSET_ROOT}/wheel-center.webp`" alt="" class="carnival-board__center" draggable="false">
+              </div>
+              <img ref="wheelPointerRef" :src="`${ASSET_ROOT}/wheel-pointer.webp`" alt="" class="carnival-board__pointer" :class="{ 'carnival-board__pointer--pulled': pointerPulled }" draggable="false">
                   <button
                     type="button"
                     class="carnival-board__go"
-                    :class="{ 'carnival-board__go--copy-animating': spinning || wheelAnimating }"
+                    :class="{ 'carnival-board__go--copy-animating': spinning || wheelAnimating, 'carnival-board__go--ready': wheelSpineReady }"
                     :disabled="!canSpin"
-                    aria-label="Spin Carnival wheel"
+                    :aria-label="`Spin Carnival wheel, ${spinCount} available`"
                     @click="handleSpin"
                   >
                     <span
@@ -1134,76 +1124,15 @@ onBeforeUnmount(() => {
                       aria-hidden="true"
                     ></span>
                     <span class="carnival-board__button-copy" aria-hidden="true">
-                      <span class="carnival-board__go-fallback">GO</span>
+                      <span class="carnival-board__go-fallback">SPIN!</span>
                       <span class="carnival-board__ticket-row">
                         <img :src="spinMode === 'premium' ? vipSpinTicketImage : spinTicketImage" alt="" draggable="false">
                         <b>x{{ formatNumber(spinCount) }}</b>
                       </span>
                     </span>
+                    <span class="carnival-board__go-count" aria-hidden="true">x{{ formatNumber(spinCount) }}</span>
                     <span v-if="spinning || wheelAnimating" class="carnival-spinner"></span>
                   </button>
-                </div>
-              </div>
-
-              <div
-                v-if="latestResult"
-                ref="carnivalResultRef"
-                class="carnival-result"
-                :class="[
-                  `carnival-result--${spinMode}`,
-                  latestResult.mystery ? 'carnival-result--mystery' : 'carnival-result--standard',
-                ]"
-                :style="resultLayoutStyle"
-                role="status"
-                aria-live="polite"
-              >
-                <div class="carnival-result__card">
-                  <div class="carnival-result__face carnival-result__face--back" aria-hidden="true">
-                    <span class="carnival-result__back-orbit"></span>
-                    <img :src="spinMode === 'premium' ? vipSpinTicketImage : spinTicketImage" alt="" draggable="false">
-                    <strong>{{ spinMode === 'premium' ? 'VIP REWARD' : 'REWARD' }}</strong>
-                  </div>
-
-                  <div class="carnival-result__face carnival-result__face--back-reverse" aria-hidden="true">
-                    <span class="carnival-result__back-orbit"></span>
-                    <img :src="spinMode === 'premium' ? vipSpinTicketImage : spinTicketImage" alt="" draggable="false">
-                    <strong>{{ spinMode === 'premium' ? 'VIP REWARD' : 'REWARD' }}</strong>
-                  </div>
-                </div>
-
-                <div class="carnival-result__reveal">
-                  <span class="carnival-result__eyebrow">{{ latestResult.mystery ? 'MYSTERY PRIZE' : 'SPIN COMPLETE' }}</span>
-                  <strong class="carnival-result__title">YOU GET!</strong>
-                  <div class="carnival-result__rewards">
-                    <span v-for="reward in displayedResultRewards" :key="reward.type" class="carnival-result__reward">
-                      <span class="carnival-result__reward-icon">
-                        <img :src="reward.icon" alt="" draggable="false">
-                      </span>
-                      <span class="carnival-result__reward-copy">
-                        <b v-if="latestResult.mystery" class="carnival-result__amount carnival-result__amount--rolling" :aria-label="reward.amountLabel">
-                          <span
-                            v-for="item in reward.amountChars"
-                            :key="item.id"
-                            class="carnival-result__amount-char"
-                            :class="item.isDigit ? 'carnival-result__amount-char--digit' : 'carnival-result__amount-char--symbol'"
-                            :style="{ '--digit-offset': item.digitOffset, '--roll-delay': `${Math.min(item.index, 10) * 34}ms` }"
-                            aria-hidden="true"
-                          >
-                            <span v-if="item.isDigit" class="carnival-result__amount-reel">
-                              <span v-for="(digit, digitIndex) in resultNumberReelDigits" :key="`${item.id}-${digitIndex}`" class="carnival-result__amount-digit">
-                                {{ digit }}
-                              </span>
-                            </span>
-                            <span v-else>{{ item.char }}</span>
-                          </span>
-                        </b>
-                        <b v-else>{{ reward.amountLabel }}</b>
-                        <em>{{ reward.type }}</em>
-                      </span>
-                    </span>
-                  </div>
-                </div>
-              </div>
 
             </div>
 
@@ -1230,18 +1159,14 @@ onBeforeUnmount(() => {
               >
                 <img :src="getNodeCardImage(index)" alt="" class="carnival-node__background" draggable="false">
                 <img :src="getGiftIcon(index)" alt="" class="carnival-node__gift" draggable="false">
-                <img v-if="isNodePurchaseLocked(node)" :src="`${ASSET_ROOT}/lock.svg`" alt="Locked" class="carnival-node__lock" draggable="false">
+                <img v-if="isNodePurchaseLocked(node)" src="/images/promos/carnival_of_rewards/lock.svg" alt="Locked" class="carnival-node__lock" draggable="false">
                 <span v-if="node.claimed" class="carnival-node__claimed-check" aria-label="Claimed"></span>
                 <span v-if="isNodePending(node)" class="carnival-node__spinner" aria-hidden="true"></span>
                 <div class="carnival-node__rewards">
                   <span v-for="reward in getOrderedFixedRewards(node)" :key="`${node.processId}-${reward.type}`">
                     <img :src="getRewardIcon(reward.type)" alt="" draggable="false">
-                    <strong>{{ formatNumber(Number(reward.num || 0)) }}</strong>
+                    <strong>x{{ formatNumber(Number(reward.num || 0)) }}<b v-if="getRewardSuffix(reward.type) === 'SC'"> + VIP</b></strong>
                     <small class="sr-only">{{ getRewardSuffix(reward.type) }}</small>
-                  </span>
-                  <span class="carnival-node__spin-reward">
-                    <img :src="vipSpinTicketImage" alt="VIP spin" class="carnival-node__vip-icon" draggable="false">
-                    <strong>x1</strong>
                   </span>
                   <em v-if="!node.fixedRewards.length">PREMIUM SPIN</em>
                 </div>
@@ -1249,6 +1174,25 @@ onBeforeUnmount(() => {
                   {{ node.claimable ? 'CLAIM' : node.paid ? 'PAID' : `$${formatNumber(node.cost)}` }}
                 </div>
               </article>
+            </div>
+
+            <div v-if="latestResult?.mystery" class="carnival-chest-reveal" role="status" aria-live="polite">
+              <span class="carnival-chest-reveal__shade" aria-hidden="true"></span>
+              <span
+                ref="carnivalResultRef"
+                class="carnival-chest-reveal__stage"
+                :style="{ '--chest-origin-x': `${chestStartOffset.x}px`, '--chest-origin-y': `${chestStartOffset.y}px` }"
+              >
+                <img
+                  v-if="!chestOpenReady"
+                  :src="spinMode === 'premium' ? vipSpinTicketImage : spinTicketImage"
+                  class="carnival-chest-reveal__closed"
+                  alt=""
+                  draggable="false"
+                >
+                <CarnivalChestSpine v-else :mode="spinMode" class="carnival-chest-reveal__spine" @complete="handleChestOpened" @glow="handleChestGlow" />
+              </span>
+              <span class="sr-only">Mystery chest opening</span>
             </div>
 
           </div>
@@ -1262,7 +1206,7 @@ onBeforeUnmount(() => {
             aria-modal="true"
             aria-labelledby="carnival-tour-title"
             aria-describedby="carnival-tour-description"
-            @click.stop
+            @click="closeActivityTour"
           >
             <svg class="carnival-tour__shade" width="100%" height="100%" aria-hidden="true">
               <defs>
@@ -1307,36 +1251,48 @@ onBeforeUnmount(() => {
               class="carnival-tour__panel"
               :class="`carnival-tour__panel--${activityTourPanelPlacement}`"
               :style="activityTourPanelStyle"
+              @click.stop
             >
               <button type="button" class="carnival-tour__close" aria-label="Close activity guide" @click="closeActivityTour">
                 <img src="/images/daily-checkin/close.webp" alt="" aria-hidden="true">
               </button>
 
-              <div class="carnival-tour__step-row">
+              <div class="carnival-tour__step-row" aria-live="polite">
                 <span>STEP {{ activityTourStepIndex + 1 }} OF {{ activityTourSteps.length }}</span>
-                <span class="carnival-tour__dots" aria-hidden="true">
-                  <i
+                <span class="carnival-tour__dots" aria-label="Guide steps">
+                  <button
                     v-for="(_, index) in activityTourSteps"
                     :key="`tour-dot-${index}`"
+                    type="button"
+                    class="carnival-tour__dot"
                     :class="{ 'is-active': index === activityTourStepIndex }"
-                  ></i>
+                    :aria-label="`Go to guide step ${index + 1}`"
+                    :aria-current="index === activityTourStepIndex ? 'step' : undefined"
+                    @click.stop="openActivityTour(index)"
+                  ></button>
                 </span>
               </div>
-              <span class="carnival-tour__eyebrow">{{ currentActivityTourStep.eyebrow }}</span>
-              <h2 id="carnival-tour-title" class="carnival-tour__title">{{ currentActivityTourStep.title }}</h2>
-              <p id="carnival-tour-description" class="carnival-tour__description">{{ currentActivityTourStep.description }}</p>
+              <Transition name="carnival-tour-content" mode="out-in">
+                <div :key="activityTourStepIndex" class="carnival-tour__content">
+                  <span class="carnival-tour__eyebrow">{{ currentActivityTourStep.eyebrow }}</span>
+                  <h2 id="carnival-tour-title" class="carnival-tour__title">{{ currentActivityTourStep.title }}</h2>
+                  <p id="carnival-tour-description" class="carnival-tour__description">{{ currentActivityTourStep.description }}</p>
+                </div>
+              </Transition>
 
               <div class="carnival-tour__actions">
                 <button
                   type="button"
                   class="carnival-tour__button carnival-tour__button--back"
                   :disabled="activityTourStepIndex === 0"
+                  aria-label="Previous guide step"
                   @click="showPreviousActivityTourStep"
                 >
                   Back
                 </button>
-                <button type="button" class="carnival-tour__button carnival-tour__button--next" @click="showNextActivityTourStep">
-                  {{ activityTourStepIndex === activityTourSteps.length - 1 ? 'Got it' : 'Next' }}
+                <button type="button" class="carnival-tour__button carnival-tour__button--next" :aria-label="activityTourStepIndex === activityTourSteps.length - 1 ? 'Finish activity guide' : 'Next guide step'" @click="showNextActivityTourStep">
+                  <span>{{ activityTourStepIndex === activityTourSteps.length - 1 ? 'Done' : 'Next' }}</span>
+                  <span v-if="activityTourStepIndex < activityTourSteps.length - 1" class="carnival-tour__button-arrow" aria-hidden="true">→</span>
                 </button>
               </div>
             </section>
@@ -1443,71 +1399,6 @@ onBeforeUnmount(() => {
   width: 29cqw;
   height: 4.166667cqw;
   transform: translateX(-50%);
-}
-
-.carnival-progress__track {
-  position: absolute;
-  top: 44%;
-  left: 50%;
-  width: 100%;
-  height: 0.88cqw;
-  border: 0.08cqw solid rgba(196, 192, 255, 0.74);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(45, 42, 103, 0.98), rgba(22, 21, 64, 0.98));
-  box-shadow: inset 0 0.12cqw 0.28cqw rgba(7, 5, 35, 0.72), 0 0 0.52cqw rgba(119, 81, 255, 0.24);
-  transform: translate(-50%, -50%) scale(0.92);
-  transform-origin: 50% 50%;
-}
-
-.carnival-progress__segments {
-  position: absolute;
-  z-index: 12;
-  top: 48%;
-  left: 50%;
-  display: grid;
-  grid-template-columns: repeat(7, 3.33cqw);
-  gap: 0.62cqw;
-  height: 0.703125cqw;
-  transform: translateX(-50%) scale(0.92);
-  transform-origin: 50% 50%;
-}
-
-.carnival-progress__segment {
-  position: relative;
-  border-radius: 0.364583cqw;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: inset 0 -1px 2px rgba(44, 17, 77, 0.24);
-}
-
-.carnival-progress__segment-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  max-width: 100%;
-  border-radius: inherit;
-  background: linear-gradient(180deg, #34f568, #0cda42);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 0 7px rgba(16, 237, 74, 0.48);
-  opacity: 1;
-  transition: width 420ms cubic-bezier(0.22, 0.72, 0.28, 1), opacity 160ms ease;
-}
-
-.carnival-progress__segment--empty .carnival-progress__segment-fill { box-shadow: none; opacity: 0; }
-.carnival-progress__segment--filled { box-shadow: 0 0 7px rgba(16, 237, 74, 0.65); }
-
-.carnival-progress__gift {
-  position: absolute;
-  z-index: 12;
-  left: 50%;
-  bottom: calc(100% + 0.12cqw);
-  width: 72%;
-  max-width: none;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 0.5cqw 0.5cqw rgba(0, 0, 0, 0.32));
-}
-
-.carnival-progress__gift--final {
-  width: 108%;
 }
 
 .carnival-wheel-zone {
@@ -1777,10 +1668,8 @@ onBeforeUnmount(() => {
   aspect-ratio: 1;
   border: 0;
   background: transparent;
-  transition: transform 180ms ease;
 }
 
-.carnival-mode-switch:hover { transform: scale(1.05); }
 .carnival-mode-switch:disabled { cursor: default; }
 .carnival-mode-switch__image { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 .carnival-mode-switch__count {
@@ -1811,363 +1700,70 @@ onBeforeUnmount(() => {
   animation: carnival-spin 0.7s linear infinite;
 }
 
-.carnival-result {
+.carnival-chest-reveal {
   position: absolute;
-  z-index: 20;
-  top: 43%;
-  left: 50%;
-  width: var(--carnival-result-width, 45cqw);
-  max-width: 72%;
-  aspect-ratio: 0.78;
-  transform: translate(-50%, -50%);
-  perspective: 90cqw;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-.carnival-result--normal { top: 43%; }
-
-.carnival-result--premium {
-  top: 43%;
-  left: 50%;
-}
-
-.carnival-result__card {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  will-change: transform, filter;
-  animation: carnival-result-card-flip-mystery 1.1s linear both;
-}
-
-.carnival-result--standard .carnival-result__card {
-  animation: carnival-result-card-arrive 0.4s cubic-bezier(0.16, 0.82, 0.22, 1) both;
-}
-
-.carnival-result__face {
-  position: absolute;
+  z-index: 25;
   inset: 0;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: center;
-  overflow: hidden;
-  padding: 3.2cqw 2.4cqw;
-  border: 0.16cqw solid transparent;
-  border-radius: 2.35cqw;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  box-shadow:
-    0 1.45cqw 3.4cqw rgba(0, 0, 0, 0.52),
-    -0.35cqw 0 1.5cqw rgba(0, 229, 255, 0.28),
-    0.35cqw 0 1.6cqw rgba(255, 43, 214, 0.3),
-    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1.2cqw 2.4cqw rgba(3, 4, 24, 0.24);
-  color: #fff;
-  isolation: isolate;
-}
-
-.carnival-result__face--back,
-.carnival-result__face--back-reverse {
-  gap: 2.2cqw;
-  background:
-    radial-gradient(circle at 22% 12%, rgba(39, 224, 255, 0.28), transparent 42%),
-    radial-gradient(circle at 86% 88%, rgba(255, 43, 214, 0.26), transparent 46%),
-    linear-gradient(145deg, rgba(10, 33, 69, 0.98), rgba(28, 19, 75, 0.98) 54%, rgba(62, 17, 76, 0.98)) padding-box,
-    linear-gradient(135deg, #73f7ff 0%, #7962ff 48%, #ff62d5 100%) border-box;
-}
-
-.carnival-result__face--back::before,
-.carnival-result__face--back-reverse::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0.85cqw;
-  border: 0.08cqw solid rgba(214, 235, 255, 0.24);
-  border-radius: 1.6cqw;
-  box-shadow: inset 0 0 1.4cqw rgba(100, 98, 255, 0.08);
-  content: '';
-}
-
-.carnival-result__face--back::after,
-.carnival-result__face--back-reverse::after {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(118deg, transparent 14%, rgba(255, 255, 255, 0.12) 34%, transparent 52%);
-  content: '';
-  opacity: 0.7;
   pointer-events: none;
 }
 
-.carnival-result__face--back img,
-.carnival-result__face--back-reverse img {
-  position: relative;
-  z-index: 2;
-  width: 11cqw;
-  height: 11cqw;
-  object-fit: contain;
-  filter: drop-shadow(0 0.35cqw 1.15cqw rgba(0, 229, 255, 0.3));
-}
-
-.carnival-result__face--back strong,
-.carnival-result__face--back-reverse strong {
-  position: relative;
-  z-index: 2;
-  color: rgba(242, 250, 255, 0.96);
-  font-size: 2.5cqw;
-  font-weight: 900;
-  letter-spacing: 0;
-  text-shadow: 0 0 0.8cqw rgba(0, 229, 255, 0.4);
-}
-
-.carnival-result__back-orbit {
+.carnival-chest-reveal__shade {
   position: absolute;
-  inset: 5.4cqw;
-  border: 0.12cqw solid rgba(99, 234, 255, 0.38);
-  border-radius: 50%;
-  box-shadow:
-    0 0 1.1cqw rgba(0, 229, 255, 0.22),
-    inset 0 0 1.3cqw rgba(255, 43, 214, 0.14);
+  inset: 0;
+  border-radius: 1.5cqw;
+  background: rgba(7, 11, 28, 0.28);
+  animation: carnival-chest-shade-in 300ms ease-out both;
 }
 
-.carnival-result__face--back-reverse {
-  transform: rotateY(180deg);
-}
-
-.carnival-result--premium .carnival-result__face--back,
-.carnival-result--premium .carnival-result__face--back-reverse {
-  background:
-    radial-gradient(circle at 22% 10%, rgba(255, 247, 193, 0.46), transparent 42%),
-    radial-gradient(circle at 88% 88%, rgba(198, 54, 151, 0.2), transparent 44%),
-    linear-gradient(148deg, rgba(153, 91, 30, 0.98), rgba(102, 53, 43, 0.98) 52%, rgba(62, 27, 61, 0.98)) padding-box,
-    linear-gradient(135deg, #fff4bd 0%, #ffd66b 36%, #ffad45 68%, #f6b5e8 100%) border-box;
-  box-shadow:
-    0 1.45cqw 3.4cqw rgba(0, 0, 0, 0.52),
-    -0.2cqw 0 1.45cqw rgba(255, 223, 118, 0.38),
-    0.3cqw 0 1.5cqw rgba(255, 104, 196, 0.2),
-    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.52),
-    inset 0 -1.2cqw 2.4cqw rgba(48, 12, 34, 0.2);
-}
-
-.carnival-result--premium .carnival-result__face--back::after,
-.carnival-result--premium .carnival-result__face--back-reverse::after {
-  background: linear-gradient(118deg, transparent 14%, rgba(255, 247, 207, 0.18) 34%, transparent 52%);
-}
-
-.carnival-result__face > img,
-.carnival-result__face > strong,
-.carnival-result__face > .carnival-result__back-orbit {
-  animation: carnival-result-card-content-hide 0.12s 0.94s ease-out both;
-}
-
-.carnival-result--standard .carnival-result__face > img,
-.carnival-result--standard .carnival-result__face > strong,
-.carnival-result--standard .carnival-result__face > .carnival-result__back-orbit {
-  animation-delay: 0.36s;
-  animation-duration: 0.08s;
-}
-
-.carnival-result__reveal {
+.carnival-chest-reveal__stage {
   position: absolute;
-  z-index: 4;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.55cqw;
-  overflow: hidden;
-  padding: 3.2cqw 2.4cqw;
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.62);
-  animation: carnival-result-reward-reveal 0.38s 1.02s cubic-bezier(0.16, 0.86, 0.24, 1.12) both;
-}
-
-.carnival-result--standard .carnival-result__reveal {
-  animation-delay: 0.4s;
-  animation-duration: 0.28s;
-}
-
-.carnival-result__eyebrow {
-  position: relative;
-  z-index: 3;
-  color: rgba(126, 239, 255, 0.9);
-  font-size: 1.65cqw;
-  font-style: normal;
-  font-weight: 800;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-.carnival-result__title {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 0.8cqw;
-  margin-top: 0.8cqw;
-  color: #f7fbff;
-  font-size: 4cqw;
-  font-weight: 1000;
-  line-height: 1;
-  paint-order: stroke fill;
-  text-shadow: 0 0 1cqw rgba(74, 215, 255, 0.34);
-  -webkit-text-stroke: 0.08cqw rgba(24, 26, 76, 0.74);
-}
-
-.carnival-result__title::before,
-.carnival-result__title::after {
-  width: 3.4cqw;
-  height: 0.12cqw;
-  background: linear-gradient(90deg, transparent, rgba(102, 232, 255, 0.66));
-  content: '';
-}
-
-.carnival-result__title::after {
-  transform: scaleX(-1);
-}
-
-.carnival-result__rewards {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 1.25cqw;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  margin-top: 2.6cqw;
-}
-
-.carnival-result__reward {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.1cqw;
-  flex: 0 0 auto;
-  width: 88%;
-  min-width: 0;
-  margin: 0;
-  padding: 0.35cqw 0;
-  color: #fff;
-  filter: drop-shadow(0 0 0.85cqw rgba(88, 113, 255, 0.26));
-}
-
-.carnival-result__reward-icon {
-  display: grid;
-  flex: 0 0 auto;
-  width: 6.6cqw;
-  height: 6.6cqw;
-  place-items: center;
-}
-
-.carnival-result__reward img {
-  width: 5.5cqw;
-  height: 5.5cqw;
-  max-width: none;
-  object-fit: contain;
-  filter: drop-shadow(0 0.25cqw 0.55cqw rgba(0, 0, 0, 0.28));
-}
-
-.carnival-result__reward-copy {
-  display: flex;
-  min-width: 0;
-  align-items: baseline;
-  justify-content: center;
-  gap: 0.55cqw;
-}
-
-.carnival-result__reward b {
-  color: #f7fcff;
-  font-size: calc(3.35cqw * var(--carnival-result-amount-scale, 1));
-  font-weight: 1000;
-  line-height: 1;
-  paint-order: stroke fill;
-  text-shadow: 0 0 0.75cqw rgba(72, 217, 255, 0.28);
-  -webkit-text-stroke: 0.06cqw rgba(23, 15, 68, 0.74);
-}
-
-.carnival-result__amount--rolling {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 100%;
-  align-items: baseline;
-  overflow: hidden;
-  perspective: 9rem;
-}
-
-.carnival-result__amount-char {
-  display: inline-block;
-  white-space: nowrap;
-  will-change: transform;
-}
-
-.carnival-result__amount-char--digit {
-  position: relative;
-  min-width: 0.58em;
-  height: 1.1em;
-  overflow: hidden;
-  text-align: center;
-  transform: translateZ(0);
-}
-
-.carnival-result__amount-char--symbol { opacity: 0.9; }
-
-.carnival-result__amount-reel {
-  display: flex;
-  flex-direction: column;
-  animation: carnival-result-digit-reel-spin 0.72s linear both;
-  animation-delay: calc(1.72s + var(--roll-delay));
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-}
-
-.carnival-result__amount-digit {
+  top: 44%;
+  left: 45.5%;
   display: block;
-  height: 1.1em;
-  line-height: 1.1;
+  width: 110cqw;
+  height: 110cqw;
+  transform: translate(-50%, -50%);
+  animation: carnival-chest-grow 650ms cubic-bezier(0.18, 0.82, 0.3, 1) both;
 }
 
-.carnival-result__reward em {
-  color: rgba(125, 232, 255, 0.9);
-  font-size: 1.55cqw;
-  font-style: normal;
-  font-weight: 900;
-  line-height: 1;
+.carnival-chest-reveal__stage::before {
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(252, 229, 176, 0.27), rgba(131, 206, 255, 0.1) 42%, transparent 72%);
+  content: '';
+  filter: blur(2cqw);
 }
 
-.carnival-result--premium .carnival-result__eyebrow { color: rgba(255, 232, 160, 0.92); }
-
-.carnival-result--premium .carnival-result__title {
-  color: #fff2b8;
-  text-shadow: 0 0 1cqw rgba(255, 186, 72, 0.34);
-  -webkit-text-stroke-color: rgba(91, 38, 30, 0.74);
+.carnival-chest-reveal__spine {
+  position: absolute;
+  inset: 0;
+  display: block;
 }
 
-.carnival-result--premium .carnival-result__title::before,
-.carnival-result--premium .carnival-result__title::after {
-  background: linear-gradient(90deg, transparent, rgba(255, 220, 123, 0.72));
+.carnival-chest-reveal__closed {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  width: 28%;
+  height: auto;
+  filter: drop-shadow(0 1cqw 1.5cqw rgba(0, 0, 0, 0.5));
+  transform: translate(-50%, -50%);
 }
 
-.carnival-result--premium .carnival-result__reward {
-  filter: drop-shadow(0 0 0.85cqw rgba(255, 184, 72, 0.24));
+@keyframes carnival-chest-shade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-.carnival-result--premium .carnival-result__reward b {
-  color: #fff7d8;
-  text-shadow: 0 0 0.75cqw rgba(255, 190, 74, 0.26);
-  -webkit-text-stroke-color: rgba(82, 35, 34, 0.72);
+@keyframes carnival-chest-grow {
+  from {
+    opacity: 0.8;
+    transform: translate(calc(-50% + var(--chest-origin-x)), calc(-50% + var(--chest-origin-y))) scale(0.34);
+  }
+  70% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
-
-.carnival-result--premium .carnival-result__reward em { color: rgba(255, 220, 139, 0.92); }
 
 .carnival-rules-control {
   position: absolute;
@@ -2415,98 +2011,30 @@ onBeforeUnmount(() => {
       drop-shadow(0 0 0.5cqw rgba(211, 108, 255, 0.76));
   }
 }
-@keyframes carnival-result-digit-reel-spin {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, calc(var(--digit-offset) * -1.1em), 0); }
-}
 @keyframes carnival-claimed-check-in {
   from { opacity: 0; transform: translate(-50%, -50%) scale(0.72); }
   to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
-@keyframes carnival-result-card-arrive {
-  0% {
-    opacity: 0.18;
-    filter: brightness(0.72);
-    transform:
-      translate3d(var(--carnival-result-origin-x, 0), var(--carnival-result-origin-y, 0), 0)
-      rotateZ(-720deg)
-      rotateY(0deg)
-      scale(0.12);
-  }
-  100% {
-    opacity: 1;
-    filter: brightness(1.15);
-    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(0deg) scale(1.05);
-  }
-}
-@keyframes carnival-result-card-flip-mystery {
-  0% {
-    opacity: 0.18;
-    filter: brightness(0.72);
-    transform:
-      translate3d(var(--carnival-result-origin-x, 0), var(--carnival-result-origin-y, 0), 0)
-      rotateZ(-720deg)
-      rotateY(0deg)
-      scale(0.12);
-    animation-timing-function: cubic-bezier(0.16, 0.82, 0.22, 1);
-  }
-  34% {
-    opacity: 1;
-    filter: brightness(1.15);
-    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(0deg) scale(1.05);
-    animation-timing-function: linear;
-  }
-  76% {
-    filter: brightness(1);
-    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(1080deg) scale(1.03);
-    animation-timing-function: cubic-bezier(0.16, 0.75, 0.2, 1);
-  }
-  91% {
-    filter: brightness(1.28);
-    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(1302deg) scale(1.06);
-    animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
-  }
-  100% {
-    opacity: 1;
-    filter: brightness(1);
-    transform: translate3d(0, 0, 0) rotateZ(0deg) rotateY(1260deg) scale(1);
-  }
-}
-@keyframes carnival-result-card-content-hide {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-@keyframes carnival-result-reward-reveal {
-  0% {
-    opacity: 0;
-    filter: brightness(2);
-    transform: translate(-50%, -50%) scale(0.62);
-  }
-  68% {
-    opacity: 1;
-    filter: brightness(1.18);
-    transform: translate(-50%, -50%) scale(1.08);
-  }
-  100% {
-    opacity: 1;
-    filter: brightness(1);
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
 @keyframes carnival-rules-attention {
   0%, 48%, 100% {
     filter: brightness(1);
-    transform: scale(1) rotate(0deg);
+    transform: translateY(0);
   }
   58% {
-    filter: brightness(1.34);
-    transform: scale(1.2) rotate(-7deg);
+    filter: brightness(1.2);
+    transform: translateY(-0.12cqw);
   }
-  66% { transform: scale(1.08) rotate(6deg); }
-  74% { transform: scale(1.15) rotate(-3deg); }
-  84% {
-    filter: brightness(1.1);
-    transform: scale(1) rotate(0deg);
+  68% {
+    filter: brightness(1.06);
+    transform: translateY(0.05cqw);
+  }
+  78% {
+    filter: brightness(1.12);
+    transform: translateY(-0.06cqw);
+  }
+  88% {
+    filter: brightness(1);
+    transform: translateY(0);
   }
 }
 @keyframes carnival-rules-ring {
@@ -2520,39 +2048,12 @@ onBeforeUnmount(() => {
     transform: scale(1.72);
   }
 }
-@keyframes carnival-wheel-zone-mode-switch-scale {
-  0% {
-    opacity: 1;
-    filter: brightness(1);
-    transform: translate(5.7%, -1.5cqw) scale(1);
-    animation-timing-function: cubic-bezier(0.5, 0.02, 0.78, 0.34);
-  }
-  46% {
-    opacity: 0.82;
-    filter: brightness(1.12) saturate(1.08);
-    transform: translate(5.7%, -1.5cqw) scale(0.18);
-  }
-  50% {
-    opacity: 0.45;
-    filter: brightness(1.24) saturate(1.1);
-    transform: translate(5.7%, -1.5cqw) scale(0.12);
-    animation-timing-function: cubic-bezier(0.16, 0.74, 0.22, 1);
-  }
-  54% {
-    opacity: 0.82;
-    filter: brightness(1.12) saturate(1.08);
-    transform: translate(5.7%, -1.5cqw) scale(0.18);
-  }
-  88% {
-    opacity: 1;
-    filter: brightness(1.04);
-    transform: translate(5.7%, -1.5cqw) scale(1.015);
-  }
-  100% {
-    opacity: 1;
-    filter: brightness(1);
-    transform: translate(5.7%, -1.5cqw) scale(1);
-  }
+@keyframes carnival-wheel-mode-swap {
+  0%, 100% { opacity: 1; filter: brightness(1); transform: scale(1); }
+  40% { opacity: 1; filter: brightness(1.08); transform: scale(0.9); }
+  48%, 52% { opacity: 0; filter: brightness(1.18); transform: scale(0.78); }
+  60% { opacity: 1; filter: brightness(1.08); transform: scale(0.9); }
+  90% { opacity: 1; filter: brightness(1.02); transform: scale(1.015); }
 }
 @keyframes carnival-go-copy-press {
   0% {
@@ -2613,12 +2114,8 @@ onBeforeUnmount(() => {
   .carnival-node__price-tag::after { animation: none; }
   .carnival-node__claimed-check { animation: none; }
   .carnival-board__button-copy { animation: none !important; }
-  .carnival-result__card { animation-duration: 0.01ms; }
-  .carnival-result__face > img,
-  .carnival-result__face > strong,
-  .carnival-result__face > .carnival-result__back-orbit { animation-duration: 0.01ms; animation-delay: 0ms; }
-  .carnival-result__reveal { animation-duration: 0.01ms; animation-delay: 0ms; }
-  .carnival-result__amount-reel { animation-duration: 1ms; animation-delay: 0ms; }
+  .carnival-chest-reveal__shade,
+  .carnival-chest-reveal__stage { animation-duration: 0.01ms; }
 }
 
 /* Carnival v2: one responsive coordinate system for the title, progress, wheel and offers. */
@@ -2781,149 +2278,6 @@ onBeforeUnmount(() => {
   z-index: 3;
   font-size: 2.4cqw;
   font-weight: 800;
-}
-
-.carnival-progress__track {
-  top: 4.5cqw;
-  left: 11.4cqw;
-  width: calc(100% - 11.4cqw);
-  height: 5.4cqw;
-  border: 1px solid rgba(142, 134, 193, 0.62);
-  background: linear-gradient(90deg, #20294b 0%, #312a58 55%, #252e54 100%);
-  box-shadow:
-    inset 0 2px 4px rgba(8, 10, 24, 0.58),
-    0 0 6px rgba(120, 103, 255, 0.2);
-  transform: translateY(-50%);
-}
-
-.carnival-progress__total {
-  position: absolute;
-  z-index: 16;
-  top: 0.9cqw;
-  left: 1.2cqw;
-  display: grid;
-  width: 7.2cqw;
-  aspect-ratio: 1;
-  place-items: center;
-  transform: translateX(-2.8cqw);
-}
-
-.carnival-progress__total img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.carnival-progress__total strong {
-  position: relative;
-  z-index: 1;
-  color: #fff;
-  font-size: 1.95cqw;
-  font-weight: 900;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.1cqw #7b258f;
-}
-
-.carnival-progress__segments {
-  top: 0;
-  right: 0;
-  left: 11cqw;
-  display: flex;
-  width: auto;
-  height: 100%;
-  gap: 0;
-  transform: translateX(-2.8cqw);
-}
-
-.carnival-progress__segment {
-  position: relative;
-  flex: 1 1 0;
-  height: 5.4cqw;
-  margin-top: 1.8cqw;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.carnival-progress__segment:first-child,
-.carnival-progress__segment:first-child .carnival-progress__segment-fill {
-  border-radius: 999px 0 0 999px;
-}
-
-.carnival-progress__segment:last-child,
-.carnival-progress__segment:last-child .carnival-progress__segment-fill {
-  border-radius: 0 999px 999px 0;
-}
-
-.carnival-progress__reward {
-  position: absolute;
-  z-index: 14;
-  top: 50%;
-  bottom: auto;
-  left: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  transform: translate(-50%, -50%);
-}
-
-.carnival-progress__gift,
-.carnival-progress__gift--final {
-  position: relative;
-  bottom: auto;
-  left: auto;
-  width: 7.8cqw;
-  height: 8.6cqw;
-  object-fit: contain;
-  transform: none;
-  filter: drop-shadow(0 0.6cqw 0.7cqw rgba(0, 0, 0, 0.28));
-}
-
-.carnival-progress__segment:nth-child(-n + 3) .carnival-progress__gift {
-  width: 6.6cqw;
-  height: 7.4cqw;
-}
-
-.carnival-progress__reward-count {
-  position: absolute;
-  z-index: 20;
-  right: 0.2cqw;
-  bottom: 0.2cqw;
-  display: flex;
-  align-items: center;
-  gap: 0.15cqw;
-  white-space: nowrap;
-}
-
-.carnival-progress__reward b {
-  margin: 0;
-  color: #fff;
-  font-family: "AntonLocal", Impact, sans-serif;
-  font-size: 2.8cqw;
-  font-weight: 400;
-  line-height: 1;
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.13cqw rgba(42, 8, 86, 0.9);
-  text-shadow: 0 0.2cqw 0.35cqw rgba(20, 3, 51, 0.78);
-}
-
-.carnival-progress__reward .carnival-progress__count-ticket {
-  width: 4.2cqw;
-  height: 4.6cqw;
-  object-fit: contain;
-  filter: drop-shadow(0 0.15cqw 0.2cqw rgba(31, 3, 55, 0.55));
-}
-
-.carnival-progress__target {
-  position: absolute;
-  top: 7.3cqw;
-  left: 100%;
-  color: #fff;
-  font-size: 3.6cqw;
-  font-weight: 500;
-  line-height: 1;
-  transform: translateX(-50%);
 }
 
 .carnival-rules-control {
@@ -3181,20 +2535,6 @@ onBeforeUnmount(() => {
   gap: 5px;
 }
 
-.carnival-tour__dots i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
-  transition: width 0.2s ease, background 0.2s ease;
-}
-
-.carnival-tour__dots i.is-active {
-  width: 16px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #67efff, #9a62ff, #ff5dcc);
-}
-
 .carnival-tour__eyebrow {
   display: block;
   margin-top: 11px;
@@ -3299,10 +2639,10 @@ onBeforeUnmount(() => {
   transform: translate(5.7%, -1.5cqw);
 }
 
-.carnival-wheel-zone--mode-switching {
-  transform-origin: 50% 50%;
+.carnival-wheel-zone--mode-switching .carnival-board {
+  transform-origin: 40.5cqw 44.5cqw;
   will-change: filter, opacity, transform;
-  animation: carnival-wheel-zone-mode-switch-scale 1.1s linear both;
+  animation: carnival-wheel-mode-swap 1.1s ease-in-out both;
 }
 
 .carnival-wheel-zone__floor {
@@ -3534,15 +2874,11 @@ onBeforeUnmount(() => {
   left: auto;
   right: 3%;
   width: 9.6%;
-  transition: top 180ms ease, opacity 180ms ease, transform 180ms ease;
+  transition: top 180ms ease, opacity 180ms ease;
 }
 
 .carnival-wheel-zone--normal .carnival-mode-switch { top: 50.4%; }
 .carnival-wheel-zone--premium .carnival-mode-switch { top: 49%; }
-
-.carnival-result { top: 43%; }
-.carnival-result--normal { top: 43%; }
-.carnival-result--premium { top: 43%; }
 
 .carnival-nodes {
   position: relative;
@@ -3686,5 +3022,498 @@ onBeforeUnmount(() => {
   .carnival-tour-leave-active,
   .carnival-tour-enter-active .carnival-tour__panel,
   .carnival-tour-leave-active .carnival-tour__panel { transition-duration: 0.01ms; }
+}
+
+.carnival-modal__backdrop {
+  align-items: flex-start;
+  overflow-y: auto;
+  padding: clamp(48px, 9.5vh, 120px) 8px 24px 108px;
+}
+
+.carnival-modal {
+  width: min(550px, calc(100vw - 132px), calc((100svh - 80px) / 1.65));
+  flex: 0 0 auto;
+}
+
+.carnival-stage__title {
+  width: 90%;
+  margin: 0 auto -3cqw;
+  transform: none;
+}
+
+.carnival-modal__close {
+  top: 0;
+  right: -1cqw;
+  width: 7cqw;
+}
+
+.carnival-progress {
+  position: absolute;
+  z-index: 14;
+  top: 66cqw;
+  left: 93%;
+  width: 14cqw;
+  height: 58cqw;
+  margin: 0;
+  transform: translateY(3cqw);
+}
+
+.carnival-progress__frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.carnival-progress__fill {
+  position: absolute;
+  right: 23%;
+  width: 9%;
+  border-radius: 999px;
+  background: linear-gradient(#c1ff60, #4bea21);
+  box-shadow: 0 0 0.9cqw #56f731;
+  transition: height 450ms ease;
+}
+.carnival-progress__milestone {
+  position: absolute;
+  right: -35%;
+  width: 64%;
+  height: 13%;
+  transform: translateY(50%);
+}
+.carnival-progress__tick { position: absolute; z-index: 1; left: 13%; width: 44%; transform: translateY(50%); }
+.carnival-progress__milestone img { position: absolute; top: 0; right: -34%; width: 100%; height: 100%; object-fit: contain; }
+.carnival-progress__thumb { position: absolute; right: 2%; width: 47%; transition: bottom 450ms ease; }
+.carnival-stage__timer { top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; padding: 0; border: 0; clip-path: inset(50%); white-space: nowrap; }
+.carnival-rules-control { top: -9cqw; right: 0; }
+
+.carnival-wheel-zone {
+  position: relative;
+  width: 100%;
+  height: 98cqw;
+  margin: 5cqw auto 0;
+}
+.carnival-wheel-zone__floor { display: none; }
+.carnival-wheel-zone__base { position: absolute; top: 0; left: -4cqw; width: 100cqw; max-width: none; height: auto; pointer-events: none; }
+.carnival-board,
+.carnival-board--premium { position: absolute; top: 0; left: 0; width: 100%; height: 100%; aspect-ratio: auto; margin: 0; pointer-events: none; }
+.carnival-board__disc {
+  position: absolute;
+  z-index: 2;
+  top: 3cqw;
+  left: -1cqw;
+  width: 81cqw;
+  height: 81cqw;
+  transform: rotate(calc(var(--wheel-turn) * 45deg));
+  transition: transform var(--wheel-step-duration, 70ms) linear;
+}
+.carnival-board__base { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); transform: none; }
+.carnival-board__grid,
+.carnival-board--premium .carnival-board__grid {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+.carnival-board__cell {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 22%;
+  height: 22%;
+  transform: translate(-50%, -50%) rotate(calc((var(--sector-index) - 1) * 45deg)) translateY(-28cqw);
+}
+.carnival-board__cell-bg { display: none; }
+.carnival-board__cell-content { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.carnival-board__cell-content--currencies { transform: none; }
+.carnival-board__currency-icons,
+.carnival-board--premium .carnival-board__currency-icons {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 3.4cqw max-content;
+  column-gap: 0.4cqw;
+  row-gap: 0.65cqw;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  justify-items: start;
+  transform: none;
+}
+.carnival-board__currency-icons .carnival-board__reward-line { display: contents; }
+.carnival-board__reward-icon,
+.carnival-board--premium .carnival-board__reward-icon { width: 3.4cqw; height: 3.4cqw; }
+.carnival-board__currency-icons strong,
+.carnival-board--premium .carnival-board__currency-icons strong { color: #edf5ff; font-size: 3.8cqw; font-weight: 400; line-height: 1; text-align: left; white-space: nowrap; text-shadow: 0 1px 3px #0b1529; -webkit-text-stroke: 0; }
+.carnival-board__currency-icons .carnival-board__multiplier { font-size: 3.4cqw; font-weight: 400; }
+.carnival-board__mystery-chest,
+.carnival-board--premium .carnival-board__mystery-chest { top: 50%; left: 50%; width: 82%; height: 80%; object-fit: contain; transform: translate(-50%, -50%); }
+.carnival-board__max,
+.carnival-board__mystery-price { display: none; }
+.carnival-board__cell--active,
+.carnival-board--premium .carnival-board__cell--active { filter: drop-shadow(0 0 0.8cqw #9cfaff); }
+.carnival-board__pointer { position: absolute; z-index: 5; top: 9.4cqw; left: 37cqw; width: 61cqw; max-width: none; pointer-events: none; transform: rotate(24deg); transform-origin: 72% 45%; transition: transform 720ms cubic-bezier(0.22, 0.86, 0.3, 1); will-change: transform; }
+.carnival-board__pointer--pulled { transform: rotate(0deg); transition-duration: 780ms; transition-timing-function: cubic-bezier(0.65, 0.05, 0.35, 1); }
+.carnival-board__center { position: absolute; z-index: 6; top: 43cqw; left: 39.5cqw; width: 5.7cqw; pointer-events: none; transform: translate(-50%, -50%); }
+.carnival-mode-switch,
+.carnival-wheel-zone--normal .carnival-mode-switch,
+.carnival-wheel-zone--premium .carnival-mode-switch {
+  position: absolute;
+  z-index: 7;
+  top: 49cqw;
+  right: auto;
+  left: -23cqw;
+  width: 18cqw;
+  height: 18cqw;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.carnival-board__light-spine,
+.carnival-board--premium .carnival-board__light-spine { position: absolute; inset: 0; width: 100%; height: 100%; transform: none; }
+.carnival-mode-switch--ready { background: transparent; }
+.carnival-board__go {
+  position: absolute;
+  z-index: 8;
+  top: 74cqw;
+  left: -20cqw;
+  display: block;
+  width: 19cqw;
+  height: 19cqw;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f8fcff, #728aaa 46%, #233655 71%, #080f20);
+  box-shadow: 0 0 0 0.45cqw #a6bdd3, 0 0 0 0.85cqw #ff8dbf, 0 0 2cqw #e475db;
+}
+.carnival-board__button-spine,
+.carnival-board--premium .carnival-board__button-spine { position: absolute; inset: -15%; width: 130%; height: 130%; }
+.carnival-board__go--ready { background: transparent; box-shadow: none; }
+.carnival-board__go--ready .carnival-board__button-copy { opacity: 0; }
+.carnival-board__go-count {
+  position: absolute;
+  z-index: 4;
+  bottom: 35%;
+  left: 50%;
+  color: #293548;
+  font-size: 3.4cqw;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.carnival-board__go-fallback,
+.carnival-board--premium .carnival-board__go-fallback { position: absolute; top: 34%; left: 0; width: 100%; color: #293548; font-size: 3.5cqw; font-weight: 900; text-align: center; text-shadow: 0 1px #fff; transform: none; }
+.carnival-board__ticket-row { display: none; }
+.carnival-nodes {
+  position: relative;
+  z-index: 10;
+  width: 94%;
+  gap: 2.5cqw 5cqw;
+  margin: 0 auto;
+}
+.carnival-node { aspect-ratio: 572 / 258; overflow: visible; }
+.carnival-node__background { position: absolute; inset: 0; width: 100%; height: 100%; }
+.carnival-node__gift { top: 3%; right: auto; left: 7%; width: 28%; height: 67%; }
+.carnival-node__rewards { top: 19%; right: 3%; left: auto; width: 49%; gap: 0.3cqw; }
+.carnival-node__rewards span { white-space: nowrap; }
+.carnival-node__rewards img,
+.carnival-node__rewards .carnival-node__vip-icon { width: 3.3cqw; height: 3.3cqw; }
+.carnival-node__rewards strong,
+.carnival-node__spin-reward strong { margin-left: 0.3cqw; font-size: 2.6cqw; }
+.carnival-node__rewards strong b { font-size: 0.85em; font-weight: inherit; }
+.carnival-node__spin-reward { display: none; }
+.carnival-node__price-tag { right: 26%; bottom: 2%; width: 48%; height: 26%; border-radius: 999px; background: linear-gradient(#aaff73 0%, #54dc22 53%, #259c08 54%, #3cbb13 100%); box-shadow: inset 0 1px #ddffaf, 0 2px 1px #124715; color: #fff; font-size: 3.8cqw; text-shadow: 0 1px 2px #236018; }
+.carnival-node__lock { width: 11%; }
+
+@media (max-width: 1000px) {
+  .carnival-modal__backdrop { padding: max(36px, env(safe-area-inset-top)) 8px max(20px, env(safe-area-inset-bottom)); }
+  .carnival-modal { width: min(calc(100vw - 24px), calc((100svh - 70px) / 1.65)); }
+  .carnival-progress { left: 79%; }
+  .carnival-mode-switch,
+  .carnival-wheel-zone--normal .carnival-mode-switch,
+  .carnival-wheel-zone--premium .carnival-mode-switch,
+  .carnival-board__go { left: -5cqw; }
+}
+
+@media (max-width: 600px) {
+  .carnival-wheel-zone {
+    height: 86cqw;
+    transform: translate(5.7%, -1.5cqw) scale(0.8);
+    transform-origin: 50% 0;
+  }
+  .carnival-progress { top: 59cqw; left: 82.5%; height: 50cqw; transform: translateY(18cqw) scale(0.86); transform-origin: top left; }
+  .carnival-progress__milestone { right: -64%; }
+  .carnival-progress__milestone img { right: 0; }
+  .carnival-mode-switch,
+  .carnival-wheel-zone--normal .carnival-mode-switch,
+  .carnival-wheel-zone--premium .carnival-mode-switch {
+    top: 56cqw;
+    left: -18cqw;
+    width: 28cqw;
+    height: 28cqw;
+  }
+  .carnival-board__go { top: 83cqw; left: -11cqw; width: 26cqw; height: 26cqw; }
+  .carnival-board__go-count { bottom: 43%; left: 43%; }
+  .carnival-nodes { margin-top: 5cqw; }
+}
+
+.carnival-wheel-zone .carnival-rules-control {
+  top: -4cqw;
+  right: auto;
+  left: -5cqw;
+  z-index: 20;
+}
+
+.carnival-wheel-zone .carnival-rules-trigger {
+  position: relative;
+  isolation: isolate;
+  width: 7.2cqw;
+  min-width: 34px;
+  border: 0.14cqw solid transparent;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 27%, rgba(71, 88, 145, 0.98), rgba(24, 25, 59, 0.98) 62%, rgba(46, 15, 66, 0.98)) padding-box,
+    linear-gradient(135deg, rgba(255, 248, 108, 0.76), rgba(164, 31, 253, 0.9) 48%, rgba(0, 245, 255, 0.78)) border-box;
+  box-shadow:
+    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.22),
+    inset 0 -0.22cqw 0.5cqw rgba(5, 6, 27, 0.6),
+    0 0.38cqw 0.9cqw rgba(5, 4, 28, 0.52),
+    0 0 1.15cqw rgba(164, 31, 253, 0.26);
+  color: #fff86c;
+  animation: carnival-rules-attention 3.2s ease-in-out 2;
+  transition: border-color 180ms ease, box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
+  will-change: filter, transform;
+}
+
+.carnival-wheel-zone .carnival-rules-trigger::before {
+  position: absolute;
+  z-index: -1;
+  inset: -0.42cqw;
+  border: max(1px, 0.08cqw) solid rgba(164, 31, 253, 0.44);
+  border-radius: 50%;
+  box-shadow: 0 0 0.7cqw rgba(164, 31, 253, 0.54), 0 0 1.25cqw rgba(0, 245, 255, 0.2);
+  content: '';
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.carnival-wheel-zone .carnival-rules-trigger::after {
+  position: absolute;
+  inset: 0.24cqw;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.1), transparent 48%);
+  content: '';
+  pointer-events: none;
+}
+
+.carnival-wheel-zone .carnival-rules-trigger__glyph {
+  position: relative;
+  z-index: 1;
+  font-size: 4cqw;
+  font-weight: 850;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(20, 9, 51, 0.9), 0 0 0.65cqw rgba(255, 248, 108, 0.42);
+}
+
+.carnival-wheel-zone .carnival-rules-trigger:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.28),
+    inset 0 -0.22cqw 0.5cqw rgba(5, 6, 27, 0.6),
+    0 0.38cqw 0.9cqw rgba(5, 4, 28, 0.52),
+    0 0 1.35cqw rgba(0, 245, 255, 0.34);
+  transform: translateY(-0.1cqw);
+}
+
+.carnival-wheel-zone .carnival-rules-trigger[aria-expanded='true'] {
+  background:
+    linear-gradient(145deg, rgba(51, 43, 95, 0.98), rgba(43, 20, 72, 0.98) 62%, rgba(69, 23, 71, 0.98)) padding-box,
+    linear-gradient(135deg, rgba(255, 248, 108, 0.98), rgba(164, 31, 253, 0.98) 48%, rgba(0, 245, 255, 0.94)) border-box;
+  box-shadow:
+    inset 0 0.14cqw 0 rgba(255, 255, 255, 0.28),
+    0 0 1.25cqw rgba(255, 248, 108, 0.28),
+    0 0 1.8cqw rgba(164, 31, 253, 0.42),
+    0 0.38cqw 0.9cqw rgba(5, 4, 28, 0.52);
+}
+
+.carnival-tour__shade rect {
+  fill: rgba(4, 5, 18, 0.72);
+}
+
+.carnival-tour__focus {
+  border-width: 1px;
+  border-color: rgba(0, 245, 255, 0.92);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px rgba(164, 31, 253, 0.48),
+    0 0 9px rgba(0, 245, 255, 0.78),
+    0 0 22px rgba(164, 31, 253, 0.42),
+    inset 0 0 12px rgba(0, 245, 255, 0.08);
+}
+
+.carnival-tour__panel {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px 22px 18px;
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, rgba(24, 29, 61, 0.985), rgba(13, 16, 39, 0.99) 58%, rgba(35, 15, 52, 0.985)) padding-box,
+    linear-gradient(135deg, rgba(255, 248, 108, 0.55), rgba(164, 31, 253, 0.82) 46%, rgba(0, 245, 255, 0.68)) border-box;
+  box-shadow:
+    0 22px 58px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(5, 5, 21, 0.72),
+    0 0 28px rgba(164, 31, 253, 0.24);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.carnival-tour__panel::before {
+  position: absolute;
+  top: 0;
+  left: 22px;
+  width: 112px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fff86c, #a41ffd 52%, #00f5ff);
+  box-shadow: 0 0 10px rgba(164, 31, 253, 0.72);
+  content: '';
+}
+
+.carnival-tour__close {
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(217, 184, 255, 0.18);
+  border-radius: 9px;
+  background: rgba(10, 12, 31, 0.58);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.1), 0 0 10px rgba(164, 31, 253, 0.18);
+}
+
+.carnival-tour__close:hover {
+  border-color: rgba(255, 248, 108, 0.46);
+  background: rgba(52, 25, 84, 0.74);
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.carnival-tour__close img { width: 16px; height: 16px; }
+
+.carnival-tour__step-row {
+  min-height: 20px;
+  padding-right: 38px;
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.carnival-tour__dots { gap: 6px; }
+.carnival-tour__dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid rgba(217, 184, 255, 0.26);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: width 180ms ease, border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+.carnival-tour__dot:hover { border-color: rgba(0, 245, 255, 0.78); background: rgba(0, 245, 255, 0.16); transform: scale(1.12); }
+.carnival-tour__dot.is-active {
+  width: 24px;
+  border-color: transparent;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fff86c, #a41ffd 54%, #00f5ff);
+  box-shadow: 0 0 8px rgba(164, 31, 253, 0.56);
+}
+
+.carnival-tour__content { min-height: 126px; }
+.carnival-tour-content-enter-active,
+.carnival-tour-content-leave-active { transition: opacity 160ms ease, transform 190ms cubic-bezier(0.22, 0.72, 0.28, 1); }
+.carnival-tour-content-enter-from { opacity: 0; transform: translateY(7px); }
+.carnival-tour-content-leave-to { opacity: 0; transform: translateY(-5px); }
+
+.carnival-tour__eyebrow {
+  margin-top: 16px;
+  color: #fff86c;
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: 0.16em;
+}
+
+.carnival-tour__title {
+  margin-top: 7px;
+  padding-right: 28px;
+  color: #ffffff;
+  font-size: 23px;
+  line-height: 1.16;
+  text-shadow: 0 2px 14px rgba(164, 31, 253, 0.2);
+}
+
+.carnival-tour__description {
+  min-height: 48px;
+  margin-top: 11px;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.carnival-tour__actions { gap: 11px; margin-top: 21px; }
+
+.carnival-tour__button {
+  height: 44px;
+  border-radius: 12px;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  outline: none;
+}
+
+.carnival-tour__button--back {
+  border-color: rgba(217, 184, 255, 0.18);
+  background: linear-gradient(180deg, rgba(33, 39, 78, 0.88), rgba(13, 16, 39, 0.9));
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.carnival-tour__button--next {
+  background:
+    linear-gradient(180deg, rgba(164, 31, 253, 0.96), rgba(87, 0, 217, 0.98)) padding-box,
+    linear-gradient(90deg, rgba(255, 248, 108, 0.62), rgba(217, 184, 255, 0.48), rgba(0, 245, 255, 0.58)) border-box;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.28), 0 6px 16px rgba(87, 0, 217, 0.3);
+}
+.carnival-tour__button--next { gap: 8px; }
+.carnival-tour__button-arrow { font-size: 18px; font-weight: 500; line-height: 1; transition: transform 180ms ease; }
+.carnival-tour__button--next:hover .carnival-tour__button-arrow { transform: translateX(3px); }
+
+.carnival-tour__button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.carnival-tour__button:active:not(:disabled) { transform: translateY(0); }
+
+.carnival-tour__button:focus-visible,
+.carnival-tour__close:focus-visible,
+.carnival-tour__dot:focus-visible {
+  outline: 2px solid rgba(255, 248, 108, 0.82);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .carnival-wheel-zone .carnival-rules-control { top: -5cqw; left: -5cqw; }
+  .carnival-wheel-zone .carnival-rules-trigger { width: 8.2cqw; }
+  .carnival-wheel-zone .carnival-rules-trigger__glyph { font-size: 4.55cqw; }
+  .carnival-tour__panel { width: calc(100vw - 24px); padding: 20px 18px 16px; border-radius: 14px; }
+  .carnival-tour__panel::before { left: 18px; width: 92px; }
+  .carnival-tour__close { top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 8px; }
+  .carnival-tour__title { font-size: 20px; }
+  .carnival-tour__description { min-height: 44px; font-size: 12px; }
+  .carnival-tour__content { min-height: 116px; }
+  .carnival-tour__actions { margin-top: 17px; }
+  .carnival-tour__button { height: 40px; }
 }
 </style>

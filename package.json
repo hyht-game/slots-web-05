@@ -19,13 +19,8 @@
   },
   "dependencies": {
     "@vueuse/core": "^14.2.1",
-    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "container-query-polyfill": "^1.0.2",
-    "decimal.js": "^10.6.0",
-    "embla-carousel-vue": "^8.6.0",
-    "gsap": "^3.14.2",
-    "howler": "^2.2.4",
     "nuxt": "^4.5.2",
     "radix-vue": "^1.9.17",
     "tailwind-merge": "^3.5.0",
@@ -37,7 +32,6 @@
   "devDependencies": {
     "@nuxtjs/google-fonts": "^3.2.0",
     "@tailwindcss/vite": "^4.3.3",
-    "@types/howler": "^2.2.12",
     "@types/node": "^24.13.3",
     "lightningcss": "^1.32.0",
     "tailwindcss": "^4.3.3",

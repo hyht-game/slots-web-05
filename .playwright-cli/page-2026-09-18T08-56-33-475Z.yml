@@ -1,7 +1,0 @@
-- generic [ref=f11e3]:
-  - button "GC 12,500.00" [ref=f11e4] [cursor=pointer]:
-    - generic [ref=f11e5]: GC
-    - generic [ref=f11e7]: 12,500.00
-  - button "SC 4.18" [ref=f11e8] [cursor=pointer]:
-    - generic [ref=f11e9]: SC
-    - generic [ref=f11e11]: "4.18"

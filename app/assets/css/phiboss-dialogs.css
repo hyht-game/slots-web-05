@@ -1,8 +1,9 @@
 /* Shared utility dialog chrome. Activity dialogs keep their existing styles. */
 :root[data-brand='phiboss'] {
-  --pb-dialog-background: linear-gradient(145deg, #121432, #251750 70%, #361c65);
-  --pb-dialog-border: #7154ac;
-  --pb-dialog-shadow: 0 24px 80px #0009, 0 0 20px #7749bb26;
+  --pb-dialog-art: url('/images/common/dialog-purple.webp');
+  --pb-dialog-background: transparent;
+  --pb-dialog-border: transparent;
+  --pb-dialog-shadow: none;
   --pb-dialog-muted: #b4a7cc;
   --pb-dialog-input: #0d102c;
   --pb-dialog-action: linear-gradient(180deg, #c967e6, #8338d6 48%, #5f2bb9);
@@ -19,11 +20,17 @@
   .payment-redirect-lock__panel, .recharge-loading-modal__panel,
   .logout-confirm-panel, .profile-mobile-logout-confirm__panel, .profile-mobile-picker__sheet,
   .currency-guide-coachmark, .top-game-launch-guide__card,
-  .mobile-landscape-blocker__panel, .auth-google-lock__panel
+  .mobile-landscape-blocker__panel, .auth-google-lock__panel, .auth-modal-shell
 ) {
   border: 1px solid var(--pb-dialog-border) !important;
   border-radius: 14px !important;
   background: var(--pb-dialog-background) !important;
+  border-style: solid !important;
+  border-image-source: var(--pb-dialog-art) !important;
+  border-image-slice: 24 fill !important;
+  border-image-width: 16px !important;
+  border-image-outset: 0 !important;
+  border-image-repeat: stretch !important;
   color: #eee8ff !important;
   box-shadow: var(--pb-dialog-shadow) !important;
   font-family: var(--font-body);
@@ -172,13 +179,13 @@
   .browser-compatibility__button, .logout-confirm-action--primary,
   .profile-mobile-logout-confirm__btn--primary, .currency-guide-coachmark__next
 ) {
-  border: 1px solid #b675e2 !important;
-  border-radius: 8px !important;
-  background: var(--pb-dialog-action) !important;
+  border: 1px solid var(--pb-buy-border) !important;
+  border-radius: var(--pb-buy-radius) !important;
+  background: var(--pb-buy-background) !important;
   color: #fff !important;
-  box-shadow: var(--pb-dialog-action-shadow) !important;
+  box-shadow: var(--pb-buy-shadow) !important;
   font-family: var(--font-body) !important;
-  font-weight: 600 !important;
+  font-weight: var(--pb-buy-font-weight) !important;
   text-shadow: none !important;
   -webkit-text-stroke: 0 !important;
   filter: none !important;

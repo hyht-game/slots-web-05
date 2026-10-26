@@ -2196,9 +2196,8 @@ onUnmounted(() => {
     border-bottom: 2px solid rgba(49, 77, 190, 0.34);
     border-radius: 0;
     padding: 0 26px;
-    /* 右侧操作区与正文列右缘对齐：把内容列两侧的居中留白补进右内边距。
-       左侧保持 26px，与侧边栏图标列对齐。 */
-    padding-right: max(26px, calc((100% - var(--app-sidebar-width, 0px) - var(--app-content-max, 1440px)) / 2));
+    /* Keep the PC action group anchored to the viewport edge. */
+    padding-right: 26px;
     background: linear-gradient(296.57deg, #151440 33.33%, #0b0c28 100%);
     box-shadow: 0 5px 18px rgba(0, 3, 24, 0.34);
     transform: none;
@@ -2282,13 +2281,13 @@ onUnmounted(() => {
     align-items: center;
     justify-content: center;
     gap: 9px;
-    border: 1px solid rgba(209, 79, 255, 0.86);
-    border-radius: 7px;
-    background: linear-gradient(180deg, #dc54ff 0%, #8d19ea 54%, #5c0bc3 100%);
+    border: 1px solid var(--pb-buy-border);
+    border-radius: var(--pb-buy-radius);
+    background: var(--pb-buy-background);
     color: #fff;
     font-size: 18px;
     font-weight: 800;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 14px rgba(161, 40, 255, 0.58);
+    box-shadow: var(--pb-buy-shadow);
     transition: filter 160ms ease, transform 160ms ease;
   }
 

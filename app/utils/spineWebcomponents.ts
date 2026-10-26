@@ -9,6 +9,7 @@ type SpineOverlayAttributeValue = boolean | number | string | null | undefined
 export interface SpineAssetSource {
   animation?: string
   animationBounds?: string
+  loop?: boolean
   atlasUrl: string
   imageUrl?: string
   imageUrls?: string[]
@@ -72,26 +73,40 @@ export const TREASURE_VAULT_SPINE_ASSET = {
 export const BONUS_LADDER_TITLE_SPINE_ASSET = {
   animation: 'animation',
   animationBounds: 'animation',
-  atlasUrl: '/spine/bonus_ladder/BiaoTi/JiangLiJieTi_BiaoTi.atlas',
-  imageUrl: '/spine/bonus_ladder/BiaoTi/JiangLiJieTi_BiaoTi.webp',
-  skeletonUrl: '/spine/bonus_ladder/BiaoTi/JiangLiJieTi_BiaoTi.skel',
+  atlasUrl: '/spine/bonus-ladder/Logo/Bonus Ladder.atlas',
+  imageUrl: '/spine/bonus-ladder/Logo/Bonus Ladder.webp',
+  skeletonUrl: '/spine/bonus-ladder/Logo/Bonus Ladder.skel',
 } satisfies SpineAssetSource
 
 export const BONUS_LADDER_PAID_UI_SPINE_ASSET = {
   animation: 'animation',
   animationBounds: 'animation',
-  atlasUrl: '/spine/bonus_ladder/FuFeiUi/JiangLiJieTi_UI.atlas',
-  imageUrl: '/spine/bonus_ladder/FuFeiUi/JiangLiJieTi_UI.webp',
-  skeletonUrl: '/spine/bonus_ladder/FuFeiUi/JiangLiJieTi_UI.skel',
+  atlasUrl: '/spine/bonus-ladder/Kuang/BonusKuang.atlas',
+  imageUrl: '/spine/bonus-ladder/Kuang/BonusKuang.webp',
+  skeletonUrl: '/spine/bonus-ladder/Kuang/BonusKuang.skel',
+} satisfies SpineAssetSource
+
+export const BONUS_LADDER_CLAIMABLE_UI_SPINE_ASSET = {
+  animation: 'animation',
+  animationBounds: 'animation',
+  atlasUrl: '/spine/bonus-ladder/KuangPT/BonusPTKuang.atlas',
+  imageUrl: '/spine/bonus-ladder/KuangPT/BonusPTKuang.webp',
+  skeletonUrl: '/spine/bonus-ladder/KuangPT/BonusPTKuang.skel',
 } satisfies SpineAssetSource
 
 
 export const NEW_PLAYER_GIFT_SPINE_ASSET = {
-  animation: 'animation2',
-  animationBounds: 'animation2',
-  atlasUrl: '/spine/SanXuanYi/HZQ_SanXuanYi.atlas',
-  imageUrl: '/spine/SanXuanYi/HZQ_SanXuanYi.webp',
-  skeletonUrl: '/spine/SanXuanYi/HZQ_SanXuanYi.skel',
+  animation: 'animation',
+  animationBounds: 'animation',
+  atlasUrl: '/spine/SanXuanYi/SanXuanYi.atlas',
+  imageUrl: '/spine/SanXuanYi/SanXuanYi.webp',
+  imageUrls: [
+    '/spine/SanXuanYi/SanXuanYi.webp',
+    '/spine/SanXuanYi/SanXuanYi_2.webp',
+    '/spine/SanXuanYi/SanXuanYi_3.webp',
+  ],
+  loop: false,
+  skeletonUrl: '/spine/SanXuanYi/SanXuanYi.skel',
 } satisfies SpineAssetSource
 
 export const FORTUNE_DAY_BY_DAY_SPINE_ASSET = {
@@ -108,6 +123,30 @@ export const CARNIVAL_WHEEL_SWITCH_SPINE_ASSET = {
   atlasUrl: '/spine/ZP_ZhuanHuan_DC/ZP_ZhuanHuan.atlas',
   imageUrl: '/spine/ZP_ZhuanHuan_DC/ZP_ZhuanHuan.webp',
   skeletonUrl: '/spine/ZP_ZhuanHuan_DC/ZP_ZhuanHuan.skel',
+} satisfies SpineAssetSource
+
+export const CARNIVAL_V3_BUTTON_SPINE_ASSET = {
+  animation: '1Idle',
+  animationBounds: '1Idle',
+  atlasUrl: '/spine/carnival_v3/AnNiu/ZPAnNiu.atlas',
+  imageUrl: '/spine/carnival_v3/AnNiu/ZPAnNiu.webp',
+  skeletonUrl: '/spine/carnival_v3/AnNiu/ZPAnNiu.skel',
+} satisfies SpineAssetSource
+
+export const CARNIVAL_V3_SWITCH_SPINE_ASSET = {
+  animation: '1Normal_Idle',
+  animationBounds: '1Normal_Idle',
+  atlasUrl: '/spine/carnival_v3/QieHuan/ZhuanPanQieHuan.atlas',
+  imageUrl: '/spine/carnival_v3/QieHuan/ZhuanPanQieHuan.webp',
+  skeletonUrl: '/spine/carnival_v3/QieHuan/ZhuanPanQieHuan.skel',
+} satisfies SpineAssetSource
+
+export const CARNIVAL_V3_CHEST_SPINE_ASSET = {
+  animation: 'animation',
+  animationBounds: 'animation',
+  atlasUrl: '/spine/carnival_v3/XiangZi/ZhuanPanXiangZi.atlas',
+  imageUrl: '/spine/carnival_v3/XiangZi/ZhuanPanXiangZi.webp',
+  skeletonUrl: '/spine/carnival_v3/XiangZi/ZhuanPanXiangZi.skel',
 } satisfies SpineAssetSource
 
 export const CARNIVAL_NORMAL_BUTTON_SPINE_ASSET = {
@@ -492,6 +531,7 @@ export async function preloadPromotionModalSpine(kind?: string, timeoutMs = DEFA
     return preloadSpineAssets([
       BONUS_LADDER_TITLE_SPINE_ASSET,
       BONUS_LADDER_PAID_UI_SPINE_ASSET,
+      BONUS_LADDER_CLAIMABLE_UI_SPINE_ASSET,
     ], timeoutMs)
   }
   if (kind === 'carnival-of-rewards') {
