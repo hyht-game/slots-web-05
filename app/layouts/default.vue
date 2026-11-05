@@ -52,13 +52,13 @@ onMounted(() => {
 
     <main
       :data-profile-page="route.path.replace(/\/$/, '') === '/profile' || undefined"
-      :class="{ 'default-layout-main--managed-bottom': hasManagedBottomSpacing }"
+      :class="{ 'default-layout-main--managed-bottom': hasManagedBottomSpacing, 'default-layout-main--home-footer': route.path === '/' }"
       class="default-layout-main relative z-[1] min-h-screen pt-[44px] pb-[calc(clamp(64px,20vw,82px)+max(env(safe-area-inset-bottom),8px))] min-[1001px]:pt-[88px] min-[1001px]:pb-0"
     >
       <slot />
     </main>
 
-    <div v-if="showFooter" class="default-layout-footer relative z-[1] hidden min-[1001px]:block">
+    <div v-if="showFooter" class="default-layout-footer relative z-[1]" :class="{ 'hidden min-[1001px]:block': route.path !== '/' }">
       <TheFooter />
     </div>
 
@@ -145,5 +145,6 @@ onMounted(() => {
 }
 @media (max-width: 1000px) {
   .default-layout-main[data-profile-page] { padding-bottom: calc(60px + min(env(safe-area-inset-bottom, 0px), 34px) + 16px); }
+  .default-layout-main--home-footer { padding-bottom: 0; }
 }
 </style>

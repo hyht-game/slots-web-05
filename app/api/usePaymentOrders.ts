@@ -1,4 +1,5 @@
 import { stripEventSourceUrlParams } from '~/utils/eventSourceUrl'
+import { getBrowserDeviceId } from '~/lib/browser-device-id'
 
 export const PAYMENT_ORDER_SOURCE = {
   UNSPECIFIED: 0,
@@ -16,6 +17,7 @@ export type PaymentOrderSource = typeof PAYMENT_ORDER_SOURCE[keyof typeof PAYMEN
 export type PaymentMethodCode = string
 
 export interface CreatePaymentOrderBody {
+  device_id?: string
   event_source_url?: string
   order_source: PaymentOrderSource
   payment_method: PaymentMethodCode
@@ -72,6 +74,7 @@ export function usePaymentOrders() {
     try {
       const requestBody: CreatePaymentOrderBody = {
         ...body,
+        device_id: await getBrowserDeviceId(),
         event_source_url: stripEventSourceUrlParams(body.event_source_url?.trim() || getDefaultEventSourceUrl()),
       }
       const response = await game.post<ApiEnvelope<CreatePaymentOrderResponseData>, CreatePaymentOrderBody>('/player/payment/orders', requestBody, { silent: true })

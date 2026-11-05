@@ -1,4 +1,5 @@
 import { normalizeApiCurrencyAmount } from '~/lib/utils'
+import { getBrowserDeviceId } from '~/lib/browser-device-id'
 
 export const PAYOUT_ORDER_SOURCE = {
   REDEEMABLE: 1,
@@ -16,6 +17,8 @@ export interface CreatePayoutOrderBody {
   amount: number
   // 币种，默认 USD。
   currency?: string
+  // 浏览器指纹，由创建订单入口统一生成并附加。
+  device_id?: string
   // 不同提现方式的额外字段，例如 ACH routingNumber、Card cardValid。
   extra?: Record<string, string>
   // 收款人姓名。
@@ -90,9 +93,13 @@ export function usePayoutOrders() {
     createPayoutOrderError.value = null
 
     try {
-      const response = await game.post<ApiEnvelope<CreatePayoutOrderResponseData>, CreatePayoutOrderBody>(
+      const payload = {
+        ...body,
+        device_id: await getBrowserDeviceId(),
+      }
+      const response = await game.post<ApiEnvelope<CreatePayoutOrderResponseData>, typeof payload>(
         '/player/payout/orders',
-        body,
+        payload,
         { silent: true },
       )
       markPlayerDataMayChange({ repeatForMs: 10 * 60 * 1000 })

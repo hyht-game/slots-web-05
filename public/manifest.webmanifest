@@ -1,7 +1,7 @@
 {
-  "name": "PhiBoss Casino",
-  "short_name": "PhiBoss",
-  "description": "Explore games, rewards, and promotions at PhiBoss.",
+  "name": "Sunset Jack Casino",
+  "short_name": "Sunset Jack",
+  "description": "Join Sunset Jack for casino-style games, daily rewards, and fresh promotions.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -9,15 +9,15 @@
   "theme_color": "#03050F",
   "icons": [
     {
-      "src": "/brands/phiboss/pwa/icon-192.webp",
+      "src": "/brands/sunset-jack/pwa/icon-192.png",
       "sizes": "192x192",
-      "type": "image/webp",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/brands/phiboss/pwa/icon-512.webp",
+      "src": "/brands/sunset-jack/pwa/icon-512.png",
       "sizes": "512x512",
-      "type": "image/webp",
+      "type": "image/png",
       "purpose": "any"
     }
   ]

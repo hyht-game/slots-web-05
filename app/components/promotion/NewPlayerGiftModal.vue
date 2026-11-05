@@ -437,7 +437,7 @@ onUnmounted(() => {
 .gift-modal__countdown {
   position: absolute;
   top: 15cqw;
-  left: 50%;
+  left: calc(50% + 13cqw);
   z-index: 2;
   width: max-content;
   margin: 0;

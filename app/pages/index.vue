@@ -23,6 +23,7 @@ import { onSharedViewportChange, preloadDailyCheckinSpineForOpen, preloadPromoti
 definePageMeta({ layout: 'default' })
 
 const route = useRoute()
+const brand = useBrand()
 const isPageVisible = ref(true)
 const hasMounted = ref(false)
 const { authReady, authUserKey, user } = useAuth()
@@ -1776,7 +1777,7 @@ const mainBanners: MainBanner[] = [
     id: 'banner-unlogin',
     action: 'signup',
     badge: '',
-    title: 'Join PHIBOSS',
+    title: `Join ${brand.name}`,
     background: 'linear-gradient(120deg, #2A143F 0%, #151920 100%)',
     desktopImage: '/images/banner/unlogin.webp',
     mobileImage: '/images/banner/mobile/unlogin.webp',
@@ -4172,7 +4173,7 @@ onUnmounted(() => {
       <div class="mobile-design-sections">
         <section v-for="section in gameSections" :key="section.id" :ref="getMobileGameSectionRef(section.id)" class="mobile-design-section">
           <header class="mobile-design-section__header">
-            <div class="game-section-heading" :style="{ '--heading-color': getGameHeadingColor(section.id) }"><img :src="getGameTagIcon(section.id)" alt=""><h2>{{ getGameHeadingLabel(section.id, section.label) }}</h2></div>
+            <div class="game-section-heading" :style="{ '--heading-color': getGameHeadingColor(section.id) }"><img :src="getGameTagIcon(section.id)" alt=""><div class="game-section-heading__text"><h2>{{ getGameHeadingLabel(section.id, section.label) }}</h2></div></div>
             <div class="mobile-design-actions">
               <NuxtLink :to="getGameTagPagePath(section.id)">View All</NuxtLink>
               <button type="button" aria-label="Previous games" :disabled="!carouselRefs[section.id]?.canScrollPrev" @click="carouselRefs[section.id]?.scrollPrev()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5v15L7 12z" /></svg></button>
@@ -4253,7 +4254,7 @@ onUnmounted(() => {
       <div class="nova-desktop-benefits mt-5">
         <div class="nova-desktop-section-kicker">
           <h2>Benefits in motion</h2>
-          <NuxtLink to="/promotions">View all benefits &gt;</NuxtLink>
+          <NuxtLink to="/promotions" class="nova-section-view-all">View all benefits &gt;</NuxtLink>
         </div>
         <div class="relative">
           <GameCarousel
@@ -4393,7 +4394,7 @@ onUnmounted(() => {
         <div class="desktop-game-section-header mb-2 flex items-center justify-between gap-4">
           <div class="game-section-heading flex min-w-0 items-center gap-3" :style="{ '--heading-color': getGameHeadingColor(content.section.id) }">
             <span class="game-section-heading__icon"><img :src="getGameTagIcon(content.section.id)" alt="" class="home-section-icon" /></span>
-            <div class="min-w-0">
+            <div class="game-section-heading__text min-w-0">
               <h2 class="home-section-title truncate text-[18px] font-black tracking-[-0.02em] text-white">{{ getGameHeadingLabel(content.section.id, content.section.label) }}</h2>
             </div>
           </div>
@@ -4484,7 +4485,7 @@ onUnmounted(() => {
         <div class="desktop-game-section-header mb-3 flex items-center justify-between gap-4">
           <div class="game-section-heading flex items-center gap-3" style="--heading-color: #53c8eb">
             <img src="/icons/tab-provider.svg" alt="Providers" class="home-section-icon h-[18px] w-[18px] shrink-0 opacity-95 min-[1001px]:h-[20px] min-[1001px]:w-[20px]" />
-            <div>
+            <div class="game-section-heading__text">
               <h2 class="home-section-title text-[15px] font-black tracking-[-0.02em] text-white min-[1001px]:text-[18px]">Providers</h2>
             </div>
           </div>

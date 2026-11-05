@@ -110,11 +110,11 @@ export const NEW_PLAYER_GIFT_SPINE_ASSET = {
 } satisfies SpineAssetSource
 
 export const FORTUNE_DAY_BY_DAY_SPINE_ASSET = {
-  animation: 'Idle',
-  animationBounds: 'Idle',
-  atlasUrl: '/spine/MeiRiCaiFu_DC/Fortune_Day_By_Day.atlas',
-  imageUrl: '/spine/MeiRiCaiFu_DC/Fortune_Day_By_Day.webp',
-  skeletonUrl: '/spine/MeiRiCaiFu_DC/Fortune_Day_By_Day.skel',
+  animation: 'animation',
+  animationBounds: 'animation',
+  atlasUrl: '/spine/MeiRiCaiFu_DC/DBDBTSp.atlas',
+  imageUrl: '/spine/MeiRiCaiFu_DC/DBDBTSp.webp',
+  skeletonUrl: '/spine/MeiRiCaiFu_DC/DBDBTSp.skel',
 } satisfies SpineAssetSource
 
 export const CARNIVAL_WHEEL_SWITCH_SPINE_ASSET = {

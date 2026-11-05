@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
     <DialogPortal>
       <DialogContent class="notification-modal" @interact-outside.prevent @open-auto-focus.prevent @close-auto-focus.prevent @escape-key-down="dismissPrompt">
         <div class="notification-heading">
-          <img :src="brand.assets.logoWordmark" :alt="brand.name" class="notification-logo" draggable="false">
+          <img :src="brand.assets.logoMark" :alt="brand.name" class="notification-logo" draggable="false">
           <DialogTitle class="notification-title">Stay in the loop</DialogTitle>
         </div>
         <DialogDescription class="notification-description">
@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
   .notification-modal[data-state] { animation: none; }
 }
 .notification-heading { display: flex; align-items: center; gap: 14px; }
-.notification-logo { width: 100px; height: 28px; object-fit: contain; flex-shrink: 0; }
+.notification-logo { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
 .notification-title { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
 .notification-description { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #647083; }
 .notification-message { margin: 16px 0 0; font-size: 13px; line-height: 1.6; color: #955017; }
@@ -160,7 +160,7 @@ onBeforeUnmount(() => {
   .notification-modal { padding: 14px 16px; top: max(10px, env(safe-area-inset-top)); }
   .notification-title { font-size: 16px; }
   .notification-heading { gap: 12px; }
-  .notification-logo { width: 88px; height: 26px; }
+  .notification-logo { width: 36px; height: 36px; }
   .notification-description { font-size: 12px; }
   .notification-actions { margin-top: 12px; gap: 10px; }
   .notification-actions button { flex: 1 1 auto; padding-inline: 12px; }

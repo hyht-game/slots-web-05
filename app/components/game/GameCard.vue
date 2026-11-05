@@ -359,7 +359,7 @@ function getBottomColorOverlay(game: Game) {
 .game-card-figma-gradient { z-index: 18; }
 .game-card-figma-frame {
   z-index: 26;
-  border: 2px solid #5052ae;
+  border: 2px solid var(--app-game-border);
   border-radius: 16px;
   box-sizing: border-box;
 }

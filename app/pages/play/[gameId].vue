@@ -573,7 +573,9 @@ watch(launchUrl, () => {
         <div class="game-topbar__main">
           <div class="game-topbar__left">
             <button type="button" class="game-back-button" aria-label="Go back" @click="handleBack">
-              <img src="/icons/icon-chevron-left.svg" alt="" draggable="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                <path d="M15.5 18.5 9 12l6.5-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </button>
 
             <NuxtLink to="/" class="game-brand-home hidden items-center text-white sm:flex">
@@ -978,7 +980,7 @@ watch(launchUrl, () => {
   transform: scale(0.96);
 }
 
-.game-back-button img {
+.game-back-button svg {
   position: relative;
   z-index: 1;
   width: 22px;
@@ -1416,7 +1418,7 @@ watch(launchUrl, () => {
     height: 15px;
   }
 
-  .game-back-button img {
+  .game-back-button svg {
     width: 18px;
     height: 18px;
   }
@@ -1542,7 +1544,7 @@ watch(launchUrl, () => {
   height: 15px;
 }
 
-.game-play-page--mobile-shell .game-back-button img {
+.game-play-page--mobile-shell .game-back-button svg {
   width: 18px;
   height: 18px;
 }

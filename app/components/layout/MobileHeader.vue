@@ -731,13 +731,14 @@ onUnmounted(() => {
 @media (min-width: 351px) {
   .mobile-guest-brand,
   .mobile-guest-brand__picture {
-    width: clamp(78px, 24vw, 102px);
-    flex-basis: clamp(78px, 24vw, 102px);
+    width: clamp(96px, 29vw, 124px);
+    height: 40px;
+    flex-basis: clamp(96px, 29vw, 124px);
   }
 
   .mobile-guest-brand__badge {
     width: 100%;
-    height: var(--mobile-header-control-size);
+    height: 40px;
   }
 }
 

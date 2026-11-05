@@ -315,7 +315,7 @@ onUnmounted(() => {
       <div key="wallet-left" class="nova-header-left flex min-w-0 items-center gap-2 xl:gap-4">
         <button type="button" class="header-entry header-brand-button" style="--header-entry-delay: 70ms" :aria-label="`${brand.name} home`" @click="handleBrandClick">
           <picture class="header-brand-picture">
-            <source media="(min-width: 1201px)" :srcset="brand.assets.logoWordmark" />
+            <source media="(min-width: 1001px)" :srcset="brand.assets.logoWordmark" />
             <img :src="brand.assets.logoMark" alt="" class="header-brand-logo" />
           </picture>
         </button>
@@ -453,7 +453,7 @@ onUnmounted(() => {
       <div key="guest-left" class="nova-header-left flex min-w-0 items-center gap-2 xl:gap-4">
         <NuxtLink to="/" class="header-entry guest-brand min-w-0" style="--header-entry-delay: 80ms">
           <picture class="header-brand-picture">
-            <source media="(min-width: 1201px)" :srcset="brand.assets.logoWordmark" />
+            <source media="(min-width: 1001px)" :srcset="brand.assets.logoWordmark" />
             <img :src="brand.assets.logoMark" :alt="brand.name" class="header-brand-logo header-brand-logo--guest" />
           </picture>
         </NuxtLink>
@@ -2213,15 +2213,15 @@ onUnmounted(() => {
 
   .header-brand-button,
   .guest-brand {
-    width: 116px;
-    height: 40px;
-    flex: 0 0 116px;
+    width: 150px;
+    height: 48px;
+    flex: 0 0 150px;
   }
 
   .header-brand-logo,
   .header-brand-logo--guest {
-    width: 116px;
-    height: 40px;
+    width: 150px;
+    height: 48px;
     max-width: none;
     object-fit: contain;
   }

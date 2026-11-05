@@ -4,21 +4,21 @@ const searchQuery = ref('')
 const panelRef = ref<HTMLElement | null>(null)
 const searchInputRef = ref<HTMLInputElement | null>(null)
 const searchResultsRef = ref<HTMLElement | null>(null)
-const activeCategory = ref<string>('all')
+const activeCategory = ref('ALL')
 const { setPageScrollLocked } = usePageScrollLock()
 const { gameConfig, refreshGameConfig } = useGameConfig()
 const gameConfigIsLoading = computed(() => gameConfig.value.loading && gameConfig.value.games.length === 0)
 
-const categories = computed(() => [
-  { id: 'all', label: 'All' },
-  ...gameConfig.value.tags
-    .filter(tag => tag.id !== 'ALL')
-    .map(tag => ({ id: tag.id, label: tag.label })),
-].slice(0, 8))
+const { categoryNavigation, gamesForCategory } = useGameCatalogCategories(isOpen)
+const searchCategories = computed(() => [
+  ...categoryNavigation.value.filter(category => category.id === 'ALL'),
+  ...categoryNavigation.value.filter(category => category.id !== 'ALL'),
+])
+const { syncFavoriteGamesFromStorage } = useFavoriteGames()
+const { syncGameHistoryFromStorage } = useGameHistory()
 
 const filteredGames = computed(() => {
-  const categoryTag = activeCategory.value === 'all' ? 'ALL' : normalizeGameCategoryTag(activeCategory.value)
-  let list = filterGamesByTag(gameConfig.value.games, categoryTag)
+  let list = gamesForCategory(activeCategory.value)
 
   if (searchQuery.value.trim()) {
     const query = searchQuery.value.trim().toLowerCase()
@@ -49,11 +49,9 @@ function handleGameActivate() {
 
 function getSearchResultsRoute() {
   const query = searchQuery.value.trim()
-  if (!query) return '/games'
-
   return {
-    path: activeCategory.value === 'all' ? '/games' : getGameTagPagePath(activeCategory.value),
-    query: { search: query },
+    path: '/games',
+    query: { category: activeCategory.value, ...(query ? { search: query } : {}) },
   }
 }
 
@@ -63,7 +61,9 @@ watch(isOpen, (open, wasOpen) => {
   setPageScrollLocked(open)
   if (open && !wasOpen) {
     searchQuery.value = ''
-    activeCategory.value = 'all'
+    activeCategory.value = 'ALL'
+    void syncFavoriteGamesFromStorage()
+    void syncGameHistoryFromStorage()
     void refreshGameConfig({ force: true }).catch(() => {
       // 搜索弹窗每次打开都刷新游戏配置；失败时继续展示现有缓存。
     })
@@ -109,6 +109,10 @@ useModalLayer({
           <div class="search-modal-header flex items-center justify-between">
             <div class="search-modal-heading">
               <h2 id="game-search-modal-title" class="search-modal-title">Search Games</h2>
+              <span v-if="!gameConfigIsLoading" class="search-modal-count" aria-live="polite">
+                <strong>{{ filteredGames.length }}</strong>
+                <small>games</small>
+              </span>
             </div>
             <button
               type="button"
@@ -146,26 +150,16 @@ useModalLayer({
           </div>
 
           <div class="search-modal-filter-row">
-            <div class="search-modal-tabs">
-              <button
-                v-for="cat in categories"
-                :key="cat.id"
-                type="button"
-                :class="{ 'search-modal-tab--active': activeCategory === cat.id }"
-                :aria-pressed="activeCategory === cat.id"
-                @click="activeCategory = cat.id"
-              >
-                {{ cat.label }}
-              </button>
-            </div>
-            <span v-if="!gameConfigIsLoading" class="search-modal-count" aria-live="polite">
-              <strong>{{ filteredGames.length }}</strong>
-              <small>games</small>
-            </span>
+            <CatalogCategoryRail
+              compact
+              :categories="searchCategories"
+              :active-id="activeCategory"
+              @select="activeCategory = $event"
+            />
           </div>
 
           <div ref="searchResultsRef" class="search-modal-results min-h-0 flex-1 overflow-y-auto">
-            <div v-if="gameConfigIsLoading" class="py-2">
+            <div v-if="gameConfigIsLoading" class="search-results-loading py-2">
               <GameListLoading :count="12" label="Loading games..." />
             </div>
             <div v-else-if="filteredGames.length === 0" class="search-modal-empty">
@@ -192,9 +186,9 @@ useModalLayer({
 
 <style scoped>
 .search-overlay { padding: 32px; background: #020411bd; }
-.search-modal-panel { width: min(1080px, 100%); height: min(760px, calc(100dvh - 64px)); border: 1px solid #7154ac; border-radius: 14px; background: linear-gradient(145deg, #121432, #251750 70%, #361c65); color: #eee8ff; box-shadow: 0 24px 80px #0009; font-family: var(--font-body); }
+.search-modal-panel { width: min(1080px, 100%); height: calc(100dvh - 64px); border: 1px solid #7154ac; border-radius: 14px; background: linear-gradient(145deg, #121432, #251750 70%, #361c65); color: #eee8ff; box-shadow: 0 24px 80px #0009; font-family: var(--font-body); }
 .search-modal-header { min-height: 64px; flex-shrink: 0; padding: 16px 20px 8px; border: 0; }
-.search-modal-heading { min-width: 0; }
+.search-modal-heading { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
 .search-modal-title { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.3; }
 .search-modal-close { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid #705099; border-radius: 8px; background: #1b1639; color: #c7b9dc; }
 .search-modal-close svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
@@ -206,11 +200,7 @@ useModalLayer({
 .search-modal-input::placeholder { color: #978bab; }
 .search-modal-input-clear { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; flex-shrink: 0; border-radius: 6px; color: #c7b9dc; }
 .search-modal-input-clear svg { width: 16px; height: 16px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-.search-modal-filter-row { display: flex; align-items: center; gap: 12px; flex-shrink: 0; padding: 0 20px 14px; border-bottom: 1px solid #48345f; }
-.search-modal-tabs { display: flex; gap: 8px; flex: 1; min-width: 0; overflow-x: auto; padding: 3px 1px; scrollbar-width: none; }
-.search-modal-tabs::-webkit-scrollbar { display: none; }
-.search-modal-tabs button { height: 34px; flex-shrink: 0; padding: 0 16px; border: 1px solid #48345f; border-radius: 20px; background: #0d102c; color: #b4a7cc; font-size: 13px; font-weight: 500; white-space: nowrap; }
-.search-modal-tabs .search-modal-tab--active { border-color: #a066d9; background: linear-gradient(110deg, #60307f, #4631b3); color: #fff; }
+.search-modal-filter-row { flex-shrink: 0; padding: 0 20px 14px; border-bottom: 1px solid #48345f; }
 .search-modal-count { display: flex; gap: 5px; align-items: baseline; flex-shrink: 0; color: #b4a7cc; white-space: nowrap; }
 .search-modal-count strong { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: #ddd0ee; }
 .search-modal-count small { font-size: 11px; }
@@ -222,11 +212,13 @@ useModalLayer({
 .search-modal-empty p { margin: 0; color: #a99aba; font-size: 13px; text-align: center; }
 .search-results-grid :deep(.group\/game-card) { border-radius: 8px !important; }
 .search-results-grid :deep(.game-card-media) { border: 0 !important; border-radius: 8px !important; clip-path: none; overflow: hidden; box-shadow: 0 3px 10px #7749bb33 !important; }
-.search-results-grid :deep(.game-card-figma-frame) { border: 2px solid #484080; border-radius: 8px; }
+.search-results-grid :deep(.game-card-figma-frame) { border: 2px solid var(--app-game-border); border-radius: 8px; }
 .search-results-grid :deep(.game-card-figma-gradient) { display: none; }
 .search-results-grid :deep(.game-card-caption) { min-height: 40%; padding: 24px 6px 9px !important; background: linear-gradient(180deg, transparent, #040719ad 50%, #040719e6) !important; }
-.search-results-grid :deep(.game-card-title) { font-family: var(--font-body); font-size: 14px !important; font-weight: 600; line-height: 1.25; min-height: 2.5em; letter-spacing: 0; -webkit-text-stroke: 0; text-shadow: 0 1px 3px #000a; filter: none; }
+.search-results-grid :deep(.game-card-title) { font-family: var(--font-body); font-size: var(--game-title-fitted-size, 14px) !important; font-weight: 600; line-height: 1.25; min-height: 0; letter-spacing: 0; -webkit-text-stroke: 0; text-shadow: 0 1px 3px #000a; filter: none; }
 .search-results-grid :deep(.game-card-provider) { margin-top: 4px; color: #a3a8c3; font-size: 10px !important; font-weight: 400; }
+.search-results-loading :deep(.game-list-loading__cards--grid) { grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 10px; }
+.search-results-loading :deep(.game-list-loading__card) { aspect-ratio: 219 / 259; border-radius: 8px; }
 .search-modal-panel button:focus-visible { outline: 2px solid #d2a4ff; outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {
   .search-modal-input-clear:hover { background: #30204d; color: #fff; }
@@ -241,16 +233,16 @@ useModalLayer({
   .search-modal-header { min-height: 56px; padding: 12px 12px 6px; }
   .search-modal-input-wrap { padding: 8px 12px 12px; }
   .search-modal-input { font-size: 16px; }
-  .search-modal-filter-row { padding: 0 12px 10px; gap: 8px; }
-  .search-modal-tabs { gap: 6px; }
-  .search-modal-tabs button { padding: 0 12px; font-size: 12px; }
+  .search-modal-filter-row { padding: 0 12px 10px; }
   .search-modal-count { gap: 3px; }
   .search-modal-count strong { font-size: 12px; }
   .search-modal-count small { font-size: 10px; }
   .search-modal-results { padding: 12px; }
   .search-results-grid :deep(.game-card-caption) { padding: 18px 3px 7px !important; }
-  .search-results-grid :deep(.game-card-title) { font-size: 11px !important; }
+  .search-results-grid :deep(.game-card-title) { font-size: var(--game-title-fitted-size, 11px) !important; }
   .search-results-grid :deep(.game-card-provider) { font-size: 9px !important; }
+  .search-results-loading :deep(.game-list-loading__cards--grid) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .search-results-loading :deep(.game-list-loading__card) { aspect-ratio: 4 / 5; }
 }
 @media (prefers-reduced-motion: reduce) {
   .search-results-grid :deep(.game-card-image), .search-results-grid :deep(.game-card-figma-frame) { transition: none; }

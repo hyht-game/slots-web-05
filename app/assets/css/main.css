@@ -270,8 +270,7 @@ html.app-legacy-viewport-units .new-user-reward {
     .safari-backdrop,
     .carnival-modal__backdrop,
     .power-up-backdrop,
-    .vault-backdrop,
-    .fortune-backdrop
+    .vault-backdrop
   ) {
     backdrop-filter: blur(8px);
   }
@@ -2342,6 +2341,6 @@ textarea:disabled {
   --app-control-border: #51436f;
   --app-control-hover: #29203f;
   --app-game-radius: 8px;
-  --app-game-border: #65569b;
+  --app-game-border: rgba(48, 57, 143, 1);
   --app-game-shadow: 0 3px 10px #7749bb33;
 }

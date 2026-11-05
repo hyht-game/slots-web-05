@@ -175,15 +175,11 @@ function getRankHeaderImage(rank: number) {
   height: 38px;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(68, 126, 182, 0.34);
-  border-radius: 50%;
-  background: rgba(8, 20, 43, 0.82);
   color: rgba(208, 225, 245, 0.76);
-  transition: border-color 160ms ease, color 160ms ease, filter 160ms ease;
+  transition: color 160ms ease, filter 160ms ease;
 }
 
 .top-games__controls button:not(:disabled):hover {
-  border-color: rgba(85, 229, 247, 0.62);
   color: #fff;
   filter: brightness(1.12);
 }
@@ -382,12 +378,7 @@ function getRankHeaderImage(rank: number) {
   .top-games__controls button {
     width: 30px;
     height: 30px;
-    border-color: rgba(76, 222, 255, 0.72);
-    background: linear-gradient(135deg, rgba(25, 76, 124, 0.96), rgba(73, 36, 124, 0.96));
     color: #fff;
-    box-shadow:
-      0 0 8px rgba(42, 214, 255, 0.38),
-      inset 0 0 5px rgba(255, 255, 255, 0.16);
   }
 
   .top-games__controls svg {
@@ -516,31 +507,31 @@ function getRankHeaderImage(rank: number) {
     isolation: isolate;
   }
 
-  .top-games__title::before {
+  .top-games__title h2::before {
     content: '';
     position: absolute;
     z-index: -1;
-    left: -8px;
-    width: calc(100% + 16px);
-    max-width: 220px;
+    left: 50%;
+    width: calc(100% + 32px);
     top: 50%;
-    height: 32px;
-    transform: translateY(-50%);
-    background: radial-gradient(ellipse at 30% 50%, rgba(255, 207, 79, 0.34), transparent 72%);
-    filter: blur(5px);
+    height: 36px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: linear-gradient(180deg, transparent, rgba(255, 207, 79, 0.34) 50%, transparent);
+    filter: blur(8px);
     pointer-events: none;
   }
-  .top-games__title::after {
+  .top-games__title h2::after {
     content: '';
     position: absolute;
-    left: 8px;
-    top: 62%;
+    left: 50%;
+    top: 50%;
     z-index: -1;
-    width: calc(100% - 12px);
-    max-width: 180px;
+    width: calc(100% + 16px);
     height: 5px;
-    background: linear-gradient(90deg, transparent, rgba(255, 207, 79, 0.3) 28%, transparent);
-    filter: blur(4px);
+    transform: translate(-50%, -50%);
+    background: linear-gradient(90deg, transparent, rgba(255, 207, 79, 0.3) 8%, rgba(255, 207, 79, 0.3) 92%, transparent);
+    filter: blur(6px);
     pointer-events: none;
   }
   .top-games__title .top-games__heading-icon { width: 27px; height: 24px; filter: none; opacity: 1; }
@@ -565,6 +556,7 @@ function getRankHeaderImage(rank: number) {
 
   .top-games__title h2 {
     position: relative;
+    isolation: isolate;
     z-index: 1;
     color: #ffcf4f;
     font-family: var(--font-body);
@@ -593,10 +585,10 @@ function getRankHeaderImage(rank: number) {
     padding-top: 26px;
   }
   .top-games__card {
-    aspect-ratio: 219 / 259;
+    aspect-ratio: 219 / 287;
     box-shadow: 0 3px 12px rgba(131, 62, 225, 0.25);
     overflow: visible;
-    border: 2px solid #5052ae;
+    border: 2px solid var(--app-game-border);
     border-radius: 16px;
     background: transparent;
   }
@@ -608,6 +600,10 @@ function getRankHeaderImage(rank: number) {
 
   .top-games__card--fallback :deep(.group\/game-card) {
     box-shadow: none;
+  }
+
+  .top-games__item--with-ticker :deep(.game-card-caption) {
+    padding-bottom: 44px !important;
   }
 
   .top-games__media {
@@ -696,23 +692,16 @@ function getRankHeaderImage(rank: number) {
 }
 
 .top-games__controls button {
-  border: 2px solid #30376d;
-  border-radius: 6px;
-  background: #101640;
   color: #d5d9f0;
   box-shadow: none;
 }
 
 .top-games__controls button:not(:disabled):hover {
-  border-color: #68639e;
-  background: #101640;
   color: #d5d9f0;
   filter: none;
 }
 
 .top-games__controls button:disabled {
-  border-color: #1b2147;
-  background: #0c102b;
   color: #575e80;
   opacity: 1;
 }

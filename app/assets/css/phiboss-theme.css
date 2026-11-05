@@ -234,7 +234,6 @@ html[data-brand='phiboss'] :is(
   .payout-limit-modal,
   .browser-compatibility-modal,
   .pwa-install-guide,
-  .daily-pwa-modal,
   .install-reward-modal,
   .profile-mobile-picker__sheet,
   .profile-mobile-logout-confirm__panel
@@ -262,8 +261,7 @@ html[data-brand='phiboss'] :is(
 
 html[data-brand='phiboss'] :is(
   .payment-method-modal__option,
-  .payout-method-modal__option,
-  .search-modal-tabs button
+  .payout-method-modal__option
 ) {
   border: 2px solid var(--pb-border) !important;
   border-radius: 9px !important;
@@ -274,10 +272,8 @@ html[data-brand='phiboss'] :is(
 
 html[data-brand='phiboss'] :is(
   .payment-method-modal__option,
-  .payout-method-modal__option,
-  .search-modal-tabs button
-):hover:not(:disabled),
-html[data-brand='phiboss'] .search-modal-tabs .search-modal-tab--active {
+  .payout-method-modal__option
+):hover:not(:disabled) {
   border-color: #7653c2 !important;
   background: var(--pb-surface-hover) !important;
   color: #fff !important;
@@ -376,7 +372,6 @@ html[data-brand='phiboss'] .mobile-vip-tier-scroll__item--active {
 }
 
 html[data-brand='phiboss'] :is(
-  .search-modal-tabs .search-modal-tab--active,
   .games-category-card--active,
   .vip-level-option--selected
 )::before {
@@ -609,8 +604,8 @@ html[data-brand='phiboss'] :is(
   html[data-brand='phiboss'] .default-layout-main { padding-top: 52px; }
   html[data-brand='phiboss'] .nova-mobile-home { padding-bottom: 0 !important; }
   .mobile-header-single { display: flex; box-sizing: border-box; align-items: center; gap: 6px; width: 100%; height: 52px; padding-inline: 10px; }
-  .mobile-header-single__brand { flex: 0 0 76px; }
-  .mobile-header-single__brand img { width: 76px; height: 30px; object-fit: contain; }
+  .mobile-header-single__brand { flex: 0 0 88px; }
+  .mobile-header-single__brand img { width: 88px; height: 36px; object-fit: contain; }
   .mobile-header-single__support { display: grid; place-items: center; width: 26px; height: 32px; padding: 0; flex-shrink: 0; }
   .mobile-header-single__support img { width: 21px; height: 23px; object-fit: contain; }
   .mobile-header-single__install-wrap { position: relative; display: inline-flex; flex: 0 0 26px; height: 32px; align-items: center; justify-content: center; overflow: visible; }
@@ -640,8 +635,8 @@ html[data-brand='phiboss'] :is(
 }
 @media (max-width: 360px) {
   .mobile-header-single { gap: 4px; padding-inline: 8px; }
-  .mobile-header-single__brand { flex-basis: 56px; }
-  .mobile-header-single__brand img { width: 56px; }
+  .mobile-header-single__brand { flex-basis: 64px; }
+  .mobile-header-single__brand img { width: 64px; }
   .mobile-header-single__buy { flex-basis: 54px; }
   .mobile-header-single__amount { font-size: 11px; }
 }

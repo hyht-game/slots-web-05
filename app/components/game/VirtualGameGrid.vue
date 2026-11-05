@@ -38,7 +38,7 @@ const revealedRowIndexes = reactive(new Set<number>())
 const rowAnimationTimers = new Map<number, number>()
 
 const gap = computed(() => {
-  if (props.variant === 'catalog') return viewportWidth.value <= 1000 ? 8 : 12
+  if (props.variant === 'catalog') return viewportWidth.value <= 1000 ? 8 : 10
   if (props.variant === 'search') return viewportWidth.value <= 1000 ? 8.8 : 12
   if (viewportWidth.value >= 1024) return 8
   if (viewportWidth.value >= 640) return 10
@@ -47,9 +47,8 @@ const gap = computed(() => {
 
 const columnCount = computed(() => {
   if (props.variant === 'catalog') {
-    if (viewportWidth.value < 640) return 3
-    const minimumCardWidth = viewportWidth.value <= 1000 ? 140 : 156
-    return Math.max(3, Math.min(8, Math.floor((gridWidth.value + gap.value) / (minimumCardWidth + gap.value))))
+    if (viewportWidth.value <= 1000) return 4
+    return Math.max(4, Math.min(10, Math.floor((gridWidth.value + gap.value) / (138 + gap.value))))
   }
   if (props.variant === 'search') {
     if (viewportWidth.value >= 1920) return 12
@@ -72,10 +71,13 @@ const columnCount = computed(() => {
 })
 
 const rowCount = computed(() => Math.ceil(props.games.length / columnCount.value))
+const cardAspectRatio = computed(() => props.variant === 'catalog'
+  ? viewportWidth.value <= 1000 ? 4 / 5 : 219 / 259
+  : 3 / 4)
 const rowHeight = computed(() => {
   const width = Math.max(gridWidth.value, 1)
   const cardWidth = Math.max(1, (width - gap.value * (columnCount.value - 1)) / columnCount.value)
-  return cardWidth * 4 / 3
+  return cardWidth / cardAspectRatio.value
 })
 const rowStride = computed(() => rowHeight.value + gap.value)
 const totalSize = computed(() => (
@@ -97,6 +99,7 @@ const visibleRows = computed(() => {
 })
 
 const virtualGridStyle = computed(() => ({
+  '--virtual-game-card-aspect-ratio': cardAspectRatio.value,
   height: `${Math.max(0, totalSize.value)}px`,
   position: 'relative' as const,
   width: '100%',
@@ -291,7 +294,7 @@ onBeforeUnmount(() => {
   <div
     ref="gridRef"
     class="virtual-game-grid"
-    :class="{ 'virtual-game-grid--dock-hover': props.dockHover }"
+    :class="{ 'virtual-game-grid--dock-hover': props.dockHover, 'virtual-game-grid--catalog': props.variant === 'catalog' }"
     :style="hasMounted ? virtualGridStyle : undefined"
   >
     <div
@@ -333,6 +336,10 @@ onBeforeUnmount(() => {
 
 .virtual-game-grid__row {
   min-width: 0;
+}
+
+.virtual-game-grid--catalog :deep(.game-card-media) {
+  aspect-ratio: var(--virtual-game-card-aspect-ratio);
 }
 
 .game-card-entry-shell--pending {
