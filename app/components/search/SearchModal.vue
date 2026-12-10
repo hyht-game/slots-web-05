@@ -75,10 +75,8 @@ watch(searchEntryAnimationKey, () => {
   if (searchResultsRef.value) searchResultsRef.value.scrollTop = 0
 })
 
-onMounted(() => {
-  onUnmounted(() => {
-    setPageScrollLocked(false)
-  })
+onUnmounted(() => {
+  setPageScrollLocked(false)
 })
 
 // Esc、焦点陷阱与浏览器返回键统一处理；焦点由弹层自身放到搜索框上。

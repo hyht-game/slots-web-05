@@ -40,7 +40,7 @@ test('uses authenticated player ID, sibling wallet and server-only HMAC', async 
   assert.equal(profile.customAttributes.pending_withdraw_total, 5)
   assert.equal(profile.customAttributes.deposit_count, 2)
   assert.equal(JSON.stringify(profile).includes('test-secret'), false)
-  assert.equal(subject.calls[0][1].headers.Authorization, 'Bearer test')
+  assert.equal(new Headers(subject.calls[0][1].headers).get('authorization'), 'Bearer test')
 })
 
 test('keeps test contacts isolated and rejects failed authentication', async () => {

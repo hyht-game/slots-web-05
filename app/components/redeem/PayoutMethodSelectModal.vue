@@ -35,12 +35,8 @@ watch(() => props.open, open => {
   setPageScrollLocked(open)
 }, { immediate: true })
 
-onMounted(() => {
-  if (!import.meta.client) return
-
-  onUnmounted(() => {
-    setPageScrollLocked(false)
-  })
+onUnmounted(() => {
+  setPageScrollLocked(false)
 })
 
 // Esc、焦点陷阱与浏览器返回键统一处理。

@@ -46,6 +46,7 @@ const { setActiveWallet } = useHeaderWallet()
 const { setPageScrollLocked } = usePageScrollLock()
 const { gameConfig } = useGameConfig()
 const { openGame } = useGameLauncher()
+const brand = useBrand()
 const topGameAssets = useAppConfig().topGameAssets as TopGameLocalAssetManifest
 const activeStepIndex = ref(0)
 const targetRect = ref<GuideTargetRect | null>(null)
@@ -684,7 +685,7 @@ onBeforeUnmount(() => {
               <span class="top-game-launch-guide__click-copy-mobile">TAP TO PLAY</span>
             </span>
             <img
-              src="/brands/phiboss/ios-pwa/hand.webp"
+              :src="brand.assets.iosInstallGuideHand"
               alt=""
               class="top-game-launch-guide__click-hand"
               draggable="false"

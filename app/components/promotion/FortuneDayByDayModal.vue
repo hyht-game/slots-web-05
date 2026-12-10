@@ -323,17 +323,21 @@ watch(() => props.open, async open => {
 
 watch(() => focusDay.value, () => { if (props.open && revealed.value) void scrollCurrentDayIntoSecondRow() })
 
+function handleResize() {
+  if (props.open && revealed.value) void scrollCurrentDayIntoSecondRow({ behavior: 'auto' })
+}
+
 onMounted(() => {
-  const handleResize = () => { if (props.open && revealed.value) void scrollCurrentDayIntoSecondRow({ behavior: 'auto' }) }
   window.addEventListener('resize', handleResize)
-  onUnmounted(() => {
-    window.removeEventListener('resize', handleResize)
-    if (revealTimer) clearTimeout(revealTimer)
-    if (spineFrame !== null) cancelAnimationFrame(spineFrame)
-    clearSpine()
-    stopTimers()
-    setPageScrollLocked(false)
-  })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+  if (revealTimer) clearTimeout(revealTimer)
+  if (spineFrame !== null) cancelAnimationFrame(spineFrame)
+  clearSpine()
+  stopTimers()
+  setPageScrollLocked(false)
 })
 
 defineExpose({ scrollCurrentDayIntoSecondRow })

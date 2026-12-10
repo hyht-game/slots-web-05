@@ -109,6 +109,7 @@ let pointerTickAnimation: Animation | null = null
 let wheelLightSpineOverlay: HTMLElement | null = null
 let wheelSpineMountId = 0
 let modeTransitionId = 0
+let stopViewportProtection: (() => void) | null = null
 
 const activityTourSteps: CarnivalTourStep[] = [
   {
@@ -918,37 +919,32 @@ function getRewardOrigin() {
 
 defineExpose({ finishRewardReveal, getRewardOrigin, playSpinResult })
 
+function handleKeydown(event: KeyboardEvent) {
+  if (!props.open) return
+  if (activityTourOpen.value) {
+    if (event.key === 'Escape') closeActivityTour()
+    else if (event.key === 'ArrowLeft') showPreviousActivityTourStep()
+    else if (event.key === 'ArrowRight') showNextActivityTourStep()
+    return
+  }
+  if (event.key === 'Escape' && !props.busy) emit('close')
+}
+
+function handleTourViewportChange() {
+  if (activityTourOpen.value) window.requestAnimationFrame(updateActivityTourTarget)
+}
+
 onMounted(() => {
-  const handleKeydown = (event: KeyboardEvent) => {
-    if (!props.open) return
-    if (activityTourOpen.value) {
-      if (event.key === 'Escape') closeActivityTour()
-      else if (event.key === 'ArrowLeft') showPreviousActivityTourStep()
-      else if (event.key === 'ArrowRight') showNextActivityTourStep()
-      return
-    }
-    if (event.key === 'Escape' && !props.busy) emit('close')
-  }
-  const handleTourViewportChange = () => {
-    if (activityTourOpen.value) window.requestAnimationFrame(updateActivityTourTarget)
-  }
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('resize', handleTourViewportChange, { passive: true })
   window.addEventListener('orientationchange', handleTourViewportChange, { passive: true })
   window.visualViewport?.addEventListener('resize', handleTourViewportChange, { passive: true })
-  const stopViewportProtection = onViewportZoomProtectionChange(() => {
+  stopViewportProtection = onViewportZoomProtectionChange(() => {
     destroyWheelSpines()
     handleTourViewportChange()
     if (props.open && !shouldReduceSpineForViewportZoom()) {
       void mountWheelSpines()
     }
-  })
-  onUnmounted(() => {
-    window.removeEventListener('keydown', handleKeydown)
-    window.removeEventListener('resize', handleTourViewportChange)
-    window.removeEventListener('orientationchange', handleTourViewportChange)
-    window.visualViewport?.removeEventListener('resize', handleTourViewportChange)
-    stopViewportProtection()
   })
 })
 
@@ -958,6 +954,12 @@ onBeforeUnmount(() => {
   stopCountdown()
   clearLatestResultTimer()
   destroyWheelSpines()
+  window.removeEventListener('keydown', handleKeydown)
+  window.removeEventListener('resize', handleTourViewportChange)
+  window.removeEventListener('orientationchange', handleTourViewportChange)
+  window.visualViewport?.removeEventListener('resize', handleTourViewportChange)
+  stopViewportProtection?.()
+  stopViewportProtection = null
   setPageScrollLocked(false)
 })
 </script>

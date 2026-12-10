@@ -11,11 +11,11 @@ const profileNotificationLabel = computed(() => profileNotificationCount.value >
 
 const menuIconUrl = (path: string) => `${path}${path.includes('?') ? '&' : '?'}rev=20260911a`
 const items = [
-  { label: 'Promos', path: '/promotions', iconDefault: '/icons/mobile-menu/events-default.webp', iconSelected: '/icons/mobile-menu/events-selected.webp' },
-  { label: 'Redeem', path: '/redeem', iconDefault: '/icons/mobile-menu/redeem-default.webp', iconSelected: '/icons/mobile-menu/redeem-selected.webp' },
-  { label: 'Casino', path: '/', iconDefault: '/icons/mobile-menu/home-default.webp', iconSelected: '/icons/mobile-menu/home-selected.webp' },
-  { label: 'Shop', path: '/recharge', iconDefault: '/icons/mobile-menu/buy-default.webp', iconSelected: '/icons/mobile-menu/buy-selected.webp' },
-  { label: 'Profile', path: '/profile', iconDefault: '/icons/mobile-menu/profile-default.webp', iconSelected: '/icons/mobile-menu/profile-selected.webp' },
+  { label: 'Promos', path: '/promotions', iconDefault: '/icons/menu/promos.webp', iconSelected: '/icons/menu/promos-active.webp' },
+  { label: 'Redeem', path: '/redeem', iconDefault: '/icons/menu/redeem.webp', iconSelected: '/icons/menu/redeem-active.webp' },
+  { label: 'Casino', path: '/', iconDefault: '/icons/menu/casino.webp', iconSelected: '/icons/menu/casino-active.webp' },
+  { label: 'Shop', path: '/recharge', iconDefault: '/icons/menu/shop.webp', iconSelected: '/icons/menu/shop-active.webp' },
+  { label: 'Profile', path: '/profile', iconDefault: '/icons/menu/profile.webp', iconSelected: '/icons/menu/profile-active.webp' },
 ] as const
 
 const activePath = computed(() => getActiveParentPath(route.path))

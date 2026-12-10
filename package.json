@@ -15,6 +15,9 @@
     "dev:prod": "nuxt dev --dotenv=.env.production --host",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "test": "node --test tests/*.test.mjs",
+    "typecheck": "vue-tsc --noEmit",
+    "check": "npm run typecheck && npm test && npm run build",
     "postinstall": "nuxt prepare"
   },
   "dependencies": {

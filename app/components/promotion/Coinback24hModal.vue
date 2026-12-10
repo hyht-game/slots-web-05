@@ -31,6 +31,10 @@ function handleTopUp() {
   navigateTo('/recharge')
 }
 
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && props.open) close()
+}
+
 watch(() => props.open, open => {
   if (!import.meta.client) return
 
@@ -39,16 +43,12 @@ watch(() => props.open, open => {
 
 onMounted(() => {
   if (!import.meta.client) return
-
-  const handleKeydown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && props.open) close()
-  }
-
   window.addEventListener('keydown', handleKeydown)
-  onUnmounted(() => {
-    window.removeEventListener('keydown', handleKeydown)
-    setPageScrollLocked(false)
-  })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleKeydown)
+  setPageScrollLocked(false)
 })
 </script>
 

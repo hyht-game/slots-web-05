@@ -6,16 +6,13 @@ import type { GameProviderItem } from '~/api/useGameConfig'
 import { PROMOTION_HOME_POPUP_CONFIG, getPromotionBuyModalByActivityId, getPromotionBuyModalBySlug } from '~/mock/promotion-modals'
 import type { PromotionBuyModal } from '~/mock/promotion-modals'
 import DailyCheckin from '~/components/daily/DailyCheckin.vue'
-import PaymentMethodModal from '~/components/payment/PaymentMethodModal.vue'
-import PaymentRedirectLock from '~/components/payment/PaymentRedirectLock.vue'
-import type { PaymentMethodItem } from '~/api/usePaymentMethods'
 import { useDailyCheckin } from '~/composables/useDailyCheckin'
 import { CYCLE_SIGN_IN_ACTIVITY_ID } from '~/composables/usePromotionRuntime'
 import type { ActivityDetailConfigMap, ActivityDisplayConfigItem, ActivityInfo } from '~/api/useActivityInfo'
 import { getActivityDisplayTimeMs, getActivityOrderedBonusLadder, getActivityOrderedCarnival, getActivityOrderedChooseOneFromThree, getActivityOrderedCycleSignIn, getActivityOrderedDailyFortune, getActivityOrderedRechargeRebate, isActivityDisplayConfigInWindow } from '~/api/useActivityInfo'
 import { REWARD_TYPE } from '~/constants/reward-types'
 import { getProviderImageSrc } from '~/lib/provider-images'
-import { isMobileLikeBrowser, openPendingExternalTab, redirectPendingExternalTab } from '~/lib/utils'
+import { isMobileLikeBrowser } from '~/lib/utils'
 import { PAYMENT_RETURN_PLAYER_DATA_REFRESH_EVENT } from '~/utils/paymentReturnEvents'
 import type { PaymentReturnPlayerDataRefreshDetail } from '~/utils/paymentReturnEvents'
 import { onSharedViewportChange, preloadDailyCheckinSpineForOpen, preloadPromotionModalSpineForOpen, waitForSpineTeardownToSettle } from '~/utils/spineWebcomponents'
@@ -39,8 +36,6 @@ const { isPromotionShowcaseItemVisible, isPromotionSlugVisible, refreshPromotion
 const { claimRewardBox } = useRewardBox()
 const { captureDailyCheckinRewardFlightOrigins, playDailyCheckinRewardFlights } = useDailyCheckinRewardFlights()
 const { refreshShopInfo, shopInfo } = useShopInfo()
-const { createPaymentOrder, isCreatingPaymentOrder } = usePaymentOrders()
-const { paymentMethods, paymentMethodsError, paymentMethodsPending, refreshPaymentMethods } = usePaymentMethods()
 const { consumePlayerDataRefresh, shouldRefreshPlayerData } = usePlayerDataRefreshGate()
 const { installApp } = useInstallAppAction()
 const { isLeaving: isInstallGuideLeaving, isOpen: isInstallGuideOpen } = useInstallGuide()
@@ -55,7 +50,6 @@ const {
 const { width: viewportWidth } = useWindowSize()
 
 const bannerFrameRef = ref<HTMLElement | null>(null)
-const { height: bannerFrameHeight } = useElementSize(bannerFrameRef)
 const mobileMainBannerRef = ref<HTMLElement | null>(null)
 const isDesktopMainBannerVisible = useElementVisibility(bannerFrameRef)
 const isMobileMainBannerVisible = useElementVisibility(mobileMainBannerRef)
@@ -76,7 +70,6 @@ const MOBILE_INITIAL_CONTENT_COUNT = 2
 const shouldRenderMobileHome = computed(() => !hasMounted.value || viewportWidth.value < 1001)
 const shouldRenderDesktopHome = computed(() => !hasMounted.value || viewportWidth.value >= 1001)
 const HOME_PINCH_ZOOM_SCALE_THRESHOLD = 1.02
-const QUICK_BUY_SCROLL_EDGE_THRESHOLD = 12
 const PWA_COLD_START_DEFER_MS = 1200
 const MAX_HOME_AUTO_POPUPS_PER_SEQUENCE = 3
 const ENABLE_TOP_GAMES_RENDERING = true
@@ -104,24 +97,16 @@ const desktopTabsScrollerRef = ref<HTMLElement | null>(null)
 const canMobileTabsScrollNext = ref(false)
 const showMobileTabsHint = ref(false)
 const hasPlayedMobileTabsHint = ref(false)
-const quickBuyTrackRef = ref<HTMLElement | null>(null)
 const mobilePromoTrackRef = ref<HTMLElement | null>(null)
 const isMobilePromoVisible = useElementVisibility(mobilePromoTrackRef)
-const dealsScrollRef = ref<HTMLElement | null>(null)
-const hasQuickBuyOverflow = ref(false)
-const canQuickBuyScrollPrev = ref(false)
-const canQuickBuyScrollNext = ref(false)
-const canDealTicketsScrollNext = ref(false)
 const canMobileGameGridScrollPrev = ref(false)
 const canMobileGameGridScrollNext = ref(false)
 const isHomePinchZooming = ref(false)
 const hasLoadedHomePlayerData = ref(false)
 const lastHomeSyncUserKey = ref('')
 let mobileTabsHintTimer: ReturnType<typeof setTimeout> | null = null
+const pwaColdStartTimers = new Set<number>()
 let dragClickSuppressTimer: number | null = null
-let quickBuyResizeObserver: ResizeObserver | null = null
-let quickBuyScrollStateFrame: number | null = null
-let dealTicketsScrollStateFrame: number | null = null
 let homePinchZoomFrame: number | null = null
 let stopHomeViewportTracking: (() => void) | null = null
 let paymentReturnHomePopupTimers: number[] = []
@@ -144,7 +129,16 @@ function runAfterPwaColdStart(callback: () => void, delay = PWA_COLD_START_DEFER
     return
   }
 
-  window.setTimeout(callback, delay)
+  const timer = window.setTimeout(() => {
+    pwaColdStartTimers.delete(timer)
+    callback()
+  }, delay)
+  pwaColdStartTimers.add(timer)
+}
+
+function clearPwaColdStartTimers() {
+  pwaColdStartTimers.forEach(timer => window.clearTimeout(timer))
+  pwaColdStartTimers.clear()
 }
 
 function getHomeViewportScale() {
@@ -234,16 +228,6 @@ const dragScrollState = {
   pendingY: 0,
   suppressNextClick: false,
 }
-const dealTicketDragState = {
-  element: null as HTMLElement | null,
-  hasDragged: false,
-  pointerId: null as number | null,
-  startScrollTop: 0,
-  startX: 0,
-  startY: 0,
-  suppressClick: false,
-}
-
 function getDragScrollMax(element: HTMLElement) {
   return dragScrollState.axis === 'y'
     ? Math.max(0, element.scrollHeight - element.clientHeight)
@@ -614,82 +598,6 @@ function getMobileTabButtonRef(tagId: string) {
   return (el: any) => { mobileTabButtonRefs.value[tagId] = el as HTMLElement | null }
 }
 
-function setQuickBuyTrackRef(el: Element | ComponentPublicInstance | null) {
-  quickBuyTrackRef.value = el instanceof HTMLElement ? el : null
-}
-
-function syncQuickBuyScrollState(element: HTMLElement) {
-  const scrollLeft = Math.max(0, element.scrollLeft)
-  const maxScrollLeft = Math.max(0, element.scrollWidth - element.clientWidth)
-
-  hasQuickBuyOverflow.value = maxScrollLeft > QUICK_BUY_SCROLL_EDGE_THRESHOLD
-  canQuickBuyScrollPrev.value = scrollLeft > QUICK_BUY_SCROLL_EDGE_THRESHOLD
-  canQuickBuyScrollNext.value = scrollLeft < maxScrollLeft - QUICK_BUY_SCROLL_EDGE_THRESHOLD
-}
-
-function updateQuickBuyScrollState() {
-  const el = quickBuyTrackRef.value
-  if (!el) {
-    hasQuickBuyOverflow.value = false
-    canQuickBuyScrollPrev.value = false
-    canQuickBuyScrollNext.value = false
-    return
-  }
-
-  syncQuickBuyScrollState(el)
-
-  requestAnimationFrame(() => {
-    const latestEl = quickBuyTrackRef.value
-    if (!latestEl) return
-    syncQuickBuyScrollState(latestEl)
-  })
-
-  window.setTimeout(() => {
-    const latestEl = quickBuyTrackRef.value
-    if (!latestEl) return
-    syncQuickBuyScrollState(latestEl)
-  }, 120)
-}
-
-function scheduleQuickBuyScrollStateUpdate() {
-  if (!import.meta.client) return
-  if (quickBuyScrollStateFrame !== null) {
-    window.cancelAnimationFrame(quickBuyScrollStateFrame)
-  }
-
-  quickBuyScrollStateFrame = window.requestAnimationFrame(() => {
-    quickBuyScrollStateFrame = null
-    updateQuickBuyScrollState()
-  })
-}
-
-function syncDealTicketsScrollState(element: HTMLElement) {
-  const maxScrollTop = Math.max(0, element.scrollHeight - element.clientHeight)
-  canDealTicketsScrollNext.value = element.scrollTop < maxScrollTop - 8
-}
-
-function updateDealTicketsScrollState() {
-  const element = dealsScrollRef.value
-  if (!element) {
-    canDealTicketsScrollNext.value = false
-    return
-  }
-
-  syncDealTicketsScrollState(element)
-}
-
-function scheduleDealTicketsScrollStateUpdate() {
-  if (!import.meta.client) return
-  if (dealTicketsScrollStateFrame !== null) {
-    window.cancelAnimationFrame(dealTicketsScrollStateFrame)
-  }
-
-  dealTicketsScrollStateFrame = window.requestAnimationFrame(() => {
-    dealTicketsScrollStateFrame = null
-    updateDealTicketsScrollState()
-  })
-}
-
 function startDesktopDragScroll(event: PointerEvent | MouseEvent, dragElement?: HTMLElement | null, axis: 'x' | 'y' = 'x') {
   const targetElement = dragElement || event.currentTarget as HTMLElement | null
   if (event.button !== 0 || viewportWidth.value < 1001 || !targetElement) return
@@ -804,7 +712,6 @@ function finishDesktopDragScroll(event?: PointerEvent | MouseEvent) {
   dragScrollState.bounceOffset = 0
   dragScrollState.element = null
   dragScrollState.pointerId = null
-  requestAnimationFrame(updateQuickBuyScrollState)
 }
 
 function stopDesktopDragInertia() {
@@ -836,68 +743,6 @@ function blurCardFocus(event: FocusEvent) {
   ;(event.currentTarget as HTMLElement | null)?.blur()
 }
 
-function startDealTicketDrag(event: PointerEvent) {
-  const element = event.currentTarget as HTMLElement | null
-  if (event.button !== 0 || viewportWidth.value < 1001 || !element) return
-
-  dealTicketDragState.element = element
-  dealTicketDragState.hasDragged = false
-  dealTicketDragState.pointerId = event.pointerId
-  dealTicketDragState.startScrollTop = element.scrollTop
-  dealTicketDragState.startX = event.clientX
-  dealTicketDragState.startY = event.clientY
-  dealTicketDragState.suppressClick = false
-
-}
-
-function moveDealTicketDrag(event: PointerEvent) {
-  const element = dealTicketDragState.element
-  if (!element || event.pointerId !== dealTicketDragState.pointerId) return
-
-  const deltaX = event.clientX - dealTicketDragState.startX
-  const deltaY = event.clientY - dealTicketDragState.startY
-  const canScroll = element.scrollHeight > element.clientHeight + 2
-  if (!canScroll) return
-
-  if (!dealTicketDragState.hasDragged && Math.hypot(deltaX, deltaY) < 6) return
-
-  dealTicketDragState.hasDragged = true
-  dealTicketDragState.suppressClick = true
-  element.classList.add('drag-scroll--dragging')
-  if (!element.hasPointerCapture?.(event.pointerId)) {
-    element.setPointerCapture?.(event.pointerId)
-  }
-  element.scrollTop = dealTicketDragState.startScrollTop - deltaY
-  scheduleDealTicketsScrollStateUpdate()
-  event.preventDefault()
-}
-
-function finishDealTicketDrag(event?: PointerEvent) {
-  const element = dealTicketDragState.element
-  if (!element) return
-  if (event && event.pointerId !== dealTicketDragState.pointerId) return
-
-  element.classList.remove('drag-scroll--dragging')
-  if (event && element.hasPointerCapture?.(event.pointerId)) {
-    element.releasePointerCapture(event.pointerId)
-  }
-  scheduleDealTicketsScrollStateUpdate()
-  dealTicketDragState.element = null
-  dealTicketDragState.pointerId = null
-  dealTicketDragState.hasDragged = false
-}
-
-function handleDealTicketClick(event: MouseEvent, sourceOrderId?: number) {
-  if (dealTicketDragState.suppressClick) {
-    event.preventDefault()
-    event.stopPropagation()
-    dealTicketDragState.suppressClick = false
-    return
-  }
-
-  buyDealTicket(sourceOrderId)
-}
-
 const showCheckin = ref(false)
 const activeHomeCheckin = ref(false)
 const isHomeCheckinOpening = ref(false)
@@ -914,12 +759,9 @@ const isPreloadingHomePopup = ref(false)
 const activityDrivenHomePopupItems = ref<HomePopupQueueItem[]>([])
 const currentCycleSignInActivityId = ref<number | null>(null)
 const activeHomePopupUserKey = ref('')
-const pendingQuickBuyOrder = ref<{ orderSource: PaymentOrderSource; sourceOrderId: number } | null>(null)
-const isQuickBuyPaymentRedirecting = ref(false)
 // The auth singleton may already contain a restored browser session while the
 // SSR HTML was rendered as a guest. Delay auth-dependent DOM until mounted.
 const isLoggedIn = computed(() => hasMounted.value && Boolean(user.value))
-const isQuickBuyPaymentMethodModalOpen = computed(() => Boolean(pendingQuickBuyOrder.value))
 const isCheckinFlightPreview = computed(() => import.meta.dev && route.query.checkinPreview === 'day7')
 const shouldPauseHomeAmbientAnimations = computed(() => (
   !isPageVisible.value
@@ -932,10 +774,7 @@ const shouldPauseHomeAmbientAnimations = computed(() => (
   || isNewUserOnboardingActive.value
   || activeHomeCheckin.value
   || Boolean(activeHomePromotionModal.value)
-  || isQuickBuyPaymentMethodModalOpen.value
 ))
-
-usePaymentRedirectReturnUnlock(isQuickBuyPaymentRedirecting)
 
 let homePopupSyncId = 0
 let promoShowcaseModalRequestId = 0
@@ -1129,15 +968,6 @@ const gameTags = computed(() => hasMounted.value && gameConfig.value.tags.length
 const activeTagId = ref('ALL')
 const activeMobileProviderId = ref('ALL')
 const hasManuallySelectedHomeTab = ref(false)
-const dealsPanelBreakpoint = 1280
-const showDealsPanel = computed(() => !hasMounted.value || viewportWidth.value >= dealsPanelBreakpoint)
-const topAsideStyle = computed(() => {
-  if (!showDealsPanel.value || !bannerFrameHeight.value) return undefined
-  return {
-    height: `${bannerFrameHeight.value}px`,
-  }
-})
-
 function isHotWinTag(tagId: string) {
   return normalizeGameCategoryTag(tagId).toUpperCase() === HOT_WIN_TAG_ID
 }
@@ -1835,303 +1665,6 @@ const isCurrentMainBannerInteractive = computed(() => {
   return Boolean(banner.path)
 })
 const mainBannerTransitionName = computed(() => mainBannerDirection.value === 'next' ? 'slide-next' : 'slide-prev')
-
-const featuredDealBackgrounds = ['/images/deals-2.webp', '/images/deals-1.webp'] as const
-const commonDealBackground = '/images/deals-common.webp'
-
-function getDealNumber(value: unknown) {
-  if (typeof value === 'number' && Number.isFinite(value)) return value
-  if (typeof value === 'string' && value.trim()) {
-    const parsed = Number(value.replace(/,/g, ''))
-    return Number.isFinite(parsed) ? parsed : null
-  }
-
-  return null
-}
-
-function formatDealCompactAmount(value: unknown) {
-  const parsed = getDealNumber(value)
-
-  if (parsed === null) return typeof value === 'string' ? value : '0'
-  if (Math.abs(parsed) < 1000) {
-    return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(parsed)
-  }
-  return `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(parsed / 1000)}K`
-}
-
-function formatDealFullAmount(value: unknown) {
-  const parsed = getDealNumber(value)
-
-  if (parsed === null) return typeof value === 'string' ? value : '0'
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(parsed)
-}
-
-function getDealRewardTotal(rewards: { num?: number | string; type?: number | string }[] | undefined, type: number) {
-  let total = 0
-  let hasMatchedReward = false
-
-  for (const reward of rewards ?? []) {
-    if (getDealNumber(reward.type) !== type) continue
-
-    const amount = getDealNumber(reward.num)
-    if (amount === null) continue
-
-    total += amount
-    hasMatchedReward = true
-  }
-
-  return hasMatchedReward ? total : null
-}
-
-function getDealProductRewardTotal(
-  product: NonNullable<typeof shopInfo.value>['products'][number] | undefined,
-  type: number,
-  fallback: string,
-) {
-  if (!product) return fallback
-
-  const baseAmount = getDealRewardTotal(product.rewards, type)
-  const extraAmount = product.extra_reward_available === true
-    ? getDealRewardTotal(product.extra_rewards, type)
-    : null
-
-  return baseAmount !== null || extraAmount !== null
-    ? (baseAmount ?? 0) + (extraAmount ?? 0)
-    : fallback
-}
-
-function formatDealDiscountPercent(value: number) {
-  return new Intl.NumberFormat('en-US', {
-    maximumFractionDigits: value >= 100 ? 0 : 1,
-  }).format(value)
-}
-
-function getDealDiscountLabel(product: NonNullable<typeof shopInfo.value>['products'][number] | undefined) {
-  if (!product || product.extra_reward_available !== true) return ''
-
-  const price = getDealNumber(product.price)
-  const scTotal = getDealNumber(getDealProductRewardTotal(product, REWARD_TYPE.SC, ''))
-  if (!price || price <= 0 || scTotal === null || scTotal <= price) return ''
-
-  const discountPercent = ((scTotal - price) / price) * 100
-  return Number.isFinite(discountPercent) && discountPercent > 0
-    ? `${formatDealDiscountPercent(discountPercent)}% off`
-    : ''
-}
-
-const dealTickets = computed(() => {
-  const offers = shopInfo.value?.offers ?? []
-  const productsById = new Map(
-    (shopInfo.value?.products ?? [])
-      .map(product => [getDealNumber(product.id), product] as const)
-      .filter((item): item is readonly [number, NonNullable<typeof shopInfo.value>['products'][number]] => item[0] !== null),
-  )
-  const sortedOffers = [
-    ...offers.filter(offer => offer.kind === 'featured'),
-    ...offers.filter(offer => offer.kind !== 'featured'),
-  ]
-  let featuredIndex = 0
-
-  return sortedOffers.map((offer) => {
-    const active = offer.kind === 'featured'
-    const background = active
-      ? featuredDealBackgrounds[Math.min(featuredIndex++, featuredDealBackgrounds.length - 1)]
-      : commonDealBackground
-    const product = offer.sourceOrderId ? productsById.get(offer.sourceOrderId) : undefined
-    return {
-      id: offer.id,
-      active,
-      background,
-      gcAmount: formatDealCompactAmount(getDealProductRewardTotal(product, REWARD_TYPE.GC, offer.gcAmount)),
-      price: offer.price,
-      scAmount: formatDealCompactAmount(getDealProductRewardTotal(product, REWARD_TYPE.SC, offer.scAmount)),
-      sourceOrderId: offer.sourceOrderId,
-      title: active
-        ? [
-            offer.featuredBadge || offer.promoLabel || 'BEST DEAL',
-            getDealDiscountLabel(product),
-      ].filter(Boolean).join(' · ')
-        : '',
-      vipLabel: offer.title,
-      vipTag: active ? 'ONLY ONCE' : '',
-    }
-  })
-})
-const dealsPanelTitle = computed(() => dealTickets.value.some(deal => deal.active) ? 'BEST DEALS TODAY' : 'COIN STORE')
-
-const quickBuyOffers = computed(() => {
-  const offers = shopInfo.value?.offers ?? []
-  return [
-    ...offers.filter(offer => offer.kind === 'featured'),
-    ...offers.filter(offer => offer.kind !== 'featured'),
-  ]
-})
-const quickBuyOfferPrices = computed(() => quickBuyOffers.value
-  .map(offer => getQuickBuyPriceNumber(offer.rawPrice ?? offer.price))
-  .filter((price): price is number => price !== null)
-  .sort((a, b) => a - b))
-
-function quickBuyCardClass(offer: { kind?: string; price?: number | string; promoLabel?: string; rawPrice?: number | string }, index: number) {
-  if (!hasQuickBuyPromoVisual(offer)) {
-    return [
-      'quick-buy-card--standard',
-      getQuickBuyCoinTier(offer) === 'medium' ? 'quick-buy-card--coin-medium' : '',
-      getQuickBuyCoinTier(offer) === 'high' ? 'quick-buy-card--coin-high' : '',
-    ].filter(Boolean).join(' ')
-  }
-
-  return index === 0
-    ? 'quick-buy-card--featured-orange'
-    : 'quick-buy-card--featured-purple'
-}
-
-function isQuickBuyPercentPromoLabel(label?: string) {
-  return Boolean(label?.includes('%'))
-}
-
-function getQuickBuyPromoMainLabel(label?: string) {
-  if (!label) return ''
-  return isQuickBuyPercentPromoLabel(label) ? label.split('%')[0] : label
-}
-
-function getQuickBuyProduct(offer: { sourceOrderId?: number }) {
-  if (!offer.sourceOrderId) return undefined
-  return shopInfo.value?.products.find(product => getDealNumber(product.id) === offer.sourceOrderId)
-}
-
-function getQuickBuyGcAmount(offer: { gcAmount: string; sourceOrderId?: number }) {
-  return formatDealFullAmount(getDealProductRewardTotal(
-    getQuickBuyProduct(offer),
-    REWARD_TYPE.GC,
-    offer.gcAmount,
-  ))
-}
-
-function getQuickBuyScAmount(offer: { scAmount: string; sourceOrderId?: number }) {
-  return formatDealCompactAmount(getDealProductRewardTotal(
-    getQuickBuyProduct(offer),
-    REWARD_TYPE.SC,
-    offer.scAmount,
-  ))
-}
-
-function getQuickBuyDiscountLabel(offer: { sourceOrderId?: number }) {
-  return getDealDiscountLabel(getQuickBuyProduct(offer))
-}
-
-function getQuickBuyDiscountMainLabel(offer: { sourceOrderId?: number }) {
-  const label = getQuickBuyDiscountLabel(offer)
-  if (!label) return ''
-
-  return label.split('%')[0]?.trim() || label
-}
-
-function hasQuickBuyPromoVisual(offer: { kind?: string; promoLabel?: string }) {
-  return offer.kind === 'featured' || Boolean(offer.promoLabel)
-}
-
-function getQuickBuyHeroImage(offer: { kind?: string; promoLabel?: string }) {
-  return hasQuickBuyPromoVisual(offer)
-    ? '/images/purchase/card.webp'
-    : getQuickBuyCoinImage(offer)
-}
-
-function getQuickBuyPriceNumber(value?: number | string) {
-  if (typeof value === 'number') return Number.isFinite(value) ? value : null
-  if (typeof value !== 'string') return null
-
-  const parsed = Number(value.replace(/[$,\s]/g, ''))
-  return Number.isFinite(parsed) ? parsed : null
-}
-
-function getQuickBuyCoinImage(_offer?: unknown) {
-  return '/images/purchase/purchase-coin-1.webp'
-}
-
-function getQuickBuyCoinTier(offer: { price?: number | string; rawPrice?: number | string }) {
-  const price = getQuickBuyPriceNumber(offer.rawPrice ?? offer.price)
-  const prices = quickBuyOfferPrices.value
-  if (price === null || prices.length <= 1) return 'medium'
-
-  const fallbackPrice = price
-  const lowThreshold = prices[Math.floor((prices.length - 1) / 3)] ?? fallbackPrice
-  const highThreshold = prices[Math.floor(((prices.length - 1) * 2) / 3)] ?? fallbackPrice
-
-  if (price <= lowThreshold) return 'low'
-  if (price <= highThreshold) return 'medium'
-  return 'high'
-}
-
-function isQuickBuyOfferBuying(sourceOrderId?: number) {
-  return isCreatingPaymentOrder(PAYMENT_ORDER_SOURCE.SHOP, sourceOrderId)
-}
-
-function getQuickBuyPaymentAmount(sourceOrderId?: number) {
-  return quickBuyOffers.value.find(offer => offer.sourceOrderId === sourceOrderId)?.rawPrice
-}
-
-async function buyDealTicket(sourceOrderId?: number) {
-  await buyQuickBuyOffer(sourceOrderId)
-}
-
-async function buyQuickBuyOffer(sourceOrderId?: number) {
-  if (isQuickBuyOfferBuying(sourceOrderId)) return
-
-  if (!isLoggedIn.value) {
-    openAuthModal('register')
-    return
-  }
-
-  if (!sourceOrderId) {
-    toast('This coin package is unavailable right now.', 'error')
-    return
-  }
-
-  pendingQuickBuyOrder.value = {
-    orderSource: PAYMENT_ORDER_SOURCE.SHOP,
-    sourceOrderId,
-  }
-
-  void refreshPaymentMethods({ amount: getQuickBuyPaymentAmount(sourceOrderId), currency: 'USD' }).catch(error => {
-    toast(error instanceof Error ? error.message : 'Unable to load payment methods.', 'error')
-  })
-}
-
-function closeQuickBuyPaymentMethodModal() {
-  if (isQuickBuyPaymentRedirecting.value) return
-  if (paymentMethodsPending.value) return
-  if (pendingQuickBuyOrder.value && isQuickBuyOfferBuying(pendingQuickBuyOrder.value.sourceOrderId)) return
-  pendingQuickBuyOrder.value = null
-}
-
-async function selectQuickBuyPaymentMethod(method: PaymentMethodItem) {
-  if (isQuickBuyPaymentRedirecting.value) return
-  if (paymentMethodsPending.value) return
-  if (!pendingQuickBuyOrder.value) return
-
-  const order = pendingQuickBuyOrder.value
-  const paymentTab = openPendingExternalTab({ mobileOnly: true })
-
-  try {
-    const paymentLink = await createPaymentOrder({
-      order_source: order.orderSource,
-      payment_method: method.method,
-      source_order_id: order.sourceOrderId,
-    })
-
-    pendingQuickBuyOrder.value = null
-    isQuickBuyPaymentRedirecting.value = true
-    await nextTick()
-    if (!redirectPendingExternalTab(paymentTab, paymentLink)) {
-      isQuickBuyPaymentRedirecting.value = false
-      toast('Payment page was closed before it opened. Please try again.', 'info')
-    }
-  } catch (error) {
-    paymentTab && paymentTab.close()
-    isQuickBuyPaymentRedirecting.value = false
-    toast(error instanceof Error ? error.message : 'Unable to open payment page.', 'error')
-  }
-}
 
 type PromoShowcaseItem = {
   id: string
@@ -2906,8 +2439,6 @@ function syncMobilePromoAutoplay() {
 function handlePageVisibilityChange() {
   if (!import.meta.client) return
   isPageVisible.value = !document.hidden
-  if (isPageVisible.value && viewportWidth.value < 1001) {
-  }
   syncTopAutoplay()
   syncMobilePromoAutoplay()
   if (shouldRunActivityCountdownTimer()) {
@@ -3840,37 +3371,6 @@ watch([mobileHomeTabs, viewportWidth], async () => {
   playMobileTabsHint()
 }, { flush: 'post' })
 
-watch([quickBuyOffers, viewportWidth], async () => {
-  await nextTick()
-  scheduleQuickBuyScrollStateUpdate()
-}, { flush: 'post' })
-
-watch([dealTickets, viewportWidth, showDealsPanel], async () => {
-  await nextTick()
-  scheduleDealTicketsScrollStateUpdate()
-}, { flush: 'post' })
-
-watch(quickBuyTrackRef, async (element, previousElement) => {
-  if (!import.meta.client) return
-
-  if (quickBuyResizeObserver && previousElement) {
-    quickBuyResizeObserver.unobserve(previousElement)
-  }
-
-  if (!element) {
-    hasQuickBuyOverflow.value = false
-    canQuickBuyScrollPrev.value = false
-    canQuickBuyScrollNext.value = false
-    return
-  }
-
-  quickBuyResizeObserver ||= new ResizeObserver(scheduleQuickBuyScrollStateUpdate)
-  quickBuyResizeObserver.observe(element)
-
-  await nextTick()
-  scheduleQuickBuyScrollStateUpdate()
-}, { flush: 'post' })
-
 watch(isLoggedIn, loggedIn => {
   if (!authReady.value) return
   if (isCheckinFlightPreview.value) {
@@ -3929,6 +3429,7 @@ watch(authReady, ready => {
 })
 
 onBeforeRouteLeave(() => {
+  clearPwaColdStartTimers()
   stopMainAutoplay()
   stopMobilePromoAutoplay()
   stopActivityCountdownTimer()
@@ -3962,27 +3463,13 @@ onMounted(() => {
   void nextTick(() => {
     scrollMobilePromoTo(0, 'auto')
     updateMobileTabsScrollState()
-    scheduleQuickBuyScrollStateUpdate()
-    scheduleDealTicketsScrollStateUpdate()
     playMobileTabsHint()
   })
 })
 
 onUnmounted(() => {
+  clearPwaColdStartTimers()
   stopDesktopDragInertia()
-  quickBuyResizeObserver?.disconnect()
-  quickBuyResizeObserver = null
-
-  if (quickBuyScrollStateFrame !== null) {
-    window.cancelAnimationFrame(quickBuyScrollStateFrame)
-    quickBuyScrollStateFrame = null
-  }
-
-  if (dealTicketsScrollStateFrame !== null) {
-    window.cancelAnimationFrame(dealTicketsScrollStateFrame)
-    dealTicketsScrollStateFrame = null
-  }
-
   if (mobilePromoScrollFrame !== null) {
     window.cancelAnimationFrame(mobilePromoScrollFrame)
     mobilePromoScrollFrame = null
@@ -4357,27 +3844,19 @@ onUnmounted(() => {
 
     <section v-if="shouldRenderDesktopHome" class="nova-desktop-game-sections app-content-shell hidden min-[1001px]:block px-4 pt-6 lg:px-6">
       <section v-if="gameConfigIsLoading" class="scroll-mt-[112px]">
-        <div class="mb-2 flex items-center justify-between gap-4">
-          <div class="flex min-w-0 items-center gap-3">
-            <img src="/icons/icon-games.svg" alt="Games" class="home-section-icon h-[20px] w-[20px] shrink-0 opacity-95" />
-            <div class="min-w-0">
-              <h2 class="home-section-title truncate text-[18px] font-black tracking-[-0.02em] text-white">Games</h2>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex h-10 items-center justify-center rounded-full border border-white/6 bg-[linear-gradient(180deg,#292D37_0%,#1E2128_100%)] px-5 text-[13px] font-semibold tracking-[0.02em] text-white/28">
-              Loading
-            </span>
-            <span class="inline-flex h-10 w-10 rounded-full border border-white/6 bg-[linear-gradient(180deg,#292D37_0%,#1E2128_100%)] opacity-35"></span>
-            <span class="inline-flex h-10 w-10 rounded-full border border-white/6 bg-[linear-gradient(180deg,#292D37_0%,#1E2128_100%)] opacity-35"></span>
+        <div class="home-loading-header mb-2" aria-hidden="true">
+          <span class="home-loading-heading"></span>
+          <div class="home-loading-actions">
+            <span class="home-loading-pill"></span>
+            <span class="home-loading-action"></span>
+            <span class="home-loading-action"></span>
           </div>
         </div>
 
         <GameListLoading
           :count="9"
           mode="row"
-          class="home-game-loading rounded-[20px] border border-white/6 bg-[#16181E] px-4 py-6"
+          class="home-game-loading"
         />
       </section>
 
@@ -4470,7 +3949,7 @@ onUnmounted(() => {
         v-if="!gameConfigIsLoading && gameSections.length === 0"
         :count="9"
         mode="row"
-        class="home-game-loading rounded-[20px] border border-white/6 bg-[#16181E] px-4 py-6"
+        class="home-game-loading"
       />
     </section>
 
@@ -4590,18 +4069,6 @@ onUnmounted(() => {
     @close="closeHomePromotionModal()"
     @payment-started="handleHomePromotionPaymentStarted"
   />
-
-  <PaymentMethodModal
-    :error="paymentMethodsError"
-    :loading="paymentMethodsPending"
-    :methods="paymentMethods"
-    :open="isQuickBuyPaymentMethodModalOpen"
-    :pending="Boolean(isQuickBuyPaymentRedirecting || (pendingQuickBuyOrder && isQuickBuyOfferBuying(pendingQuickBuyOrder.sourceOrderId)))"
-    @close="closeQuickBuyPaymentMethodModal"
-    @select="selectQuickBuyPaymentMethod"
-  />
-  <PaymentRedirectLock :open="isQuickBuyPaymentRedirecting" />
-
 
 </template>
 

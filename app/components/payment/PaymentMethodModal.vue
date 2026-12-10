@@ -77,11 +77,12 @@ onMounted(() => {
   if (!import.meta.client) return
 
   window.addEventListener('resize', scheduleBodyScrollableCheck)
-  onUnmounted(() => {
-    window.removeEventListener('resize', scheduleBodyScrollableCheck)
-    bodyResizeObserver?.disconnect()
-    setPageScrollLocked(false)
-  })
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', scheduleBodyScrollableCheck)
+  bodyResizeObserver?.disconnect()
+  setPageScrollLocked(false)
 })
 
 // Esc、焦点陷阱与浏览器返回键统一处理。

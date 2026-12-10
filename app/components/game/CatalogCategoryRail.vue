@@ -16,6 +16,7 @@ const emit = defineEmits<{ select: [id: string] }>()
 const railRef = ref<HTMLElement | null>(null)
 const canScrollPrev = ref(false)
 const canScrollNext = ref(false)
+const activeEdge = ref<'left' | 'right' | null>(null)
 let resizeObserver: ResizeObserver | null = null
 
 function updateScrollState() {
@@ -23,6 +24,19 @@ function updateScrollState() {
   if (!rail) return
   canScrollPrev.value = rail.scrollLeft > 2
   canScrollNext.value = rail.scrollLeft < rail.scrollWidth - rail.clientWidth - 2
+
+  const active = rail.querySelector<HTMLElement>('[aria-pressed="true"]')
+  if (!active) {
+    activeEdge.value = null
+    return
+  }
+
+  const activeLeft = active.offsetLeft - rail.scrollLeft
+  const activeRight = activeLeft + active.offsetWidth
+  const edgeTolerance = 3
+  if (Math.abs(activeLeft) <= edgeTolerance) activeEdge.value = 'left'
+  else if (Math.abs(activeRight - rail.clientWidth) <= edgeTolerance) activeEdge.value = 'right'
+  else activeEdge.value = null
 }
 
 function scrollBehavior(): ScrollBehavior {
@@ -68,7 +82,11 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
         :key="category.id"
         type="button"
         class="catalog-category"
-        :class="{ 'catalog-category--active': category.id === activeId }"
+        :class="{
+          'catalog-category--active': category.id === activeId,
+          'catalog-category--edge-left': category.id === activeId && activeEdge === 'left',
+          'catalog-category--edge-right': category.id === activeId && activeEdge === 'right',
+        }"
         :aria-pressed="category.id === activeId"
         @click="emit('select', category.id)"
       >
@@ -138,6 +156,26 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
   box-shadow: inset 0 0 0 1px #a96aff, inset 0 0 23px #9226ff75;
 }
 .catalog-category--active::after { background: #a976fc; inset-block: 0; }
+.catalog-category--active.catalog-category--edge-left,
+.catalog-category--active.catalog-category--edge-right {
+  background: transparent;
+  box-shadow: none;
+}
+.catalog-category--active.catalog-category--edge-left::before,
+.catalog-category--active.catalog-category--edge-right::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: '';
+  background-image: url('/images/games/catalog-active-edge-desktop.webp');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.catalog-category--active.catalog-category--edge-left::before { transform: rotate(180deg); }
+.catalog-category--active.catalog-category--edge-left::after,
+.catalog-category--active.catalog-category--edge-right::after { display: none; }
+.catalog-category > span { position: relative; z-index: 1; }
 .catalog-category__icon { display: grid; place-items: center; width: 84px; height: 78px; }
 .catalog-category__icon img { width: 84px; height: 84px; object-fit: contain; }
 .catalog-category__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; font-weight: 400; }
@@ -180,6 +218,10 @@ onBeforeUnmount(() => resizeObserver?.disconnect())
   .catalog-category { padding: 3px 12px; }
   .catalog-category::after { inset-block: 4px; }
   .catalog-category--active::after { inset-block: 0; }
+  .catalog-category--active.catalog-category--edge-left::before,
+  .catalog-category--active.catalog-category--edge-right::before {
+    background-image: url('/images/games/catalog-active-edge-mobile.webp');
+  }
   .catalog-category__icon { width: 48px; height: 43px; }
   .catalog-category__icon img { width: 48px; height: 48px; }
   .catalog-category__label, .catalog-category__count { font-size: clamp(11px, 2.8vw, 16px); line-height: 1.05; }

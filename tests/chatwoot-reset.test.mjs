@@ -33,7 +33,7 @@ test('reset completes on trusted iframe loaded without another chatwoot:ready', 
   const api = context.exports.default().provide
   await api.openSupportChat()
   assert.equal(opens, 1)
-  emit('very777:support-before-logout')
+  emit('phiboss:support-before-logout')
   assert.equal(resets, 1)
   assert.equal(sdk.user, undefined)
   assert.equal(sdk.identifier, undefined)
